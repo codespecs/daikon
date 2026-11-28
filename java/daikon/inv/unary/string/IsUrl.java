@@ -7,6 +7,7 @@ import daikon.inv.OutputFormat;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.regex.qual.Regex;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
@@ -23,14 +24,14 @@ public class IsUrl extends SingleString {
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
   /** Regex for 16 bits of an IPv6 address, as 1 to 4 hex digits ({@code h16} in RFC 3986). */
-  private static final String H16 = "[0-9a-fA-F]{1,4}";
+  private static final @Regex String H16 = "[0-9a-fA-F]{1,4}";
 
   /** Regex for a dotted-decimal IPv4 address ({@code IPv4address} in RFC 3986). */
-  private static final String IPV4 =
+  private static final @Regex String IPV4 =
       "(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}";
 
   /** Regex for the low-order 32 bits of an IPv6 address ({@code ls32} in RFC 3986). */
-  private static final String LS32 = "(?:" + H16 + ":" + H16 + "|" + IPV4 + ")";
+  private static final @Regex String LS32 = "(?:" + H16 + ":" + H16 + "|" + IPV4 + ")";
 
   /**
    * Returns a regex for 0 to {@code n} groups of {@code h16}, each followed by a colon, and then a
@@ -39,7 +40,8 @@ public class IsUrl extends SingleString {
    * @param n the maximum number of colon-terminated groups before the final group
    * @return a regex for an optional sequence of 1 to {@code n + 1} colon-separated groups
    */
-  private static String h16Prefix(int n) {
+  @SuppressWarnings("regex:return") // a "{0,n}" quantifier with a nonnegative int is legal
+  private static @Regex String h16Prefix(int n) {
     return "(?:(?:" + H16 + ":){0," + n + "}" + H16 + ")?";
   }
 
@@ -47,7 +49,7 @@ public class IsUrl extends SingleString {
    * Regex for an IPv6 address ({@code IPv6address} in RFC 3986), not including brackets. Also used
    * by {@link IsEmail}.
    */
-  static final String IPV6 =
+  static final @Regex String IPV6 =
       "(?:"
           + ("(?:" + H16 + ":){6}" + LS32)
           + ("|::(?:" + H16 + ":){5}" + LS32)
