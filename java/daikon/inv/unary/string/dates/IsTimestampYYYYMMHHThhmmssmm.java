@@ -97,10 +97,25 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringMatches {
   @Override
   public String format_using(
       @GuardSatisfied IsTimestampYYYYMMHHThhmmssmm this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case CSHARPCONTRACT:
+        // C# could use Regex.IsMatch and a calendar check, as isValid does; this is not yet done.
+        return format_unimplemented(format);
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      case DAIKON:
+        return var().name() + " is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.inv.unary.string.dates.IsTimestampYYYYMMHHThhmmssmm.isValid("
+            + var().name_using(format)
+            + ")";
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return var().name() + " is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
   }
 
   /**
