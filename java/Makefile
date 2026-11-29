@@ -1214,7 +1214,11 @@ junit: daikon/Daikon.class
 ifeq (${JAVA24_OR_NEWER}, 1)
 	@# These tests are not in AllTestsSuite, because AllTestsSuite must compile
 	@# under versions of Java that do not have java.lang.classfile.
-	LC_ALL=en_US.UTF-8 ${JAVA_COMMAND} org.junit.runner.JUnitCore daikon.test.AllTestsSuite24
+	@# The large heap is for the DCInstrumentTest24 tests that instrument a method of
+	@# nearly 64K instructions:  bcel-util's StackVer keeps, for each instruction, a copy
+	@# of the execution chain that leads to it, which is quadratic in the method's length.
+	@# They need about 10GB, and without enough heap their results vary from run to run.
+	LC_ALL=en_US.UTF-8 ${JAVA_COMMAND} -Xmx12g org.junit.runner.JUnitCore daikon.test.AllTestsSuite24
 endif
 	@# SplitterFactoryTest is not in AllTestsSuite, because SplitterFactoryTest
 	@# is generated after the rest of Daikon (including AllTestsSuite) is compiled.
