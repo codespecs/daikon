@@ -2189,7 +2189,10 @@ The "defined(INT)" test ensures that it only appears once in the output.
    * @see COLLECT_TYPE(Object, String)
    */
 #if defined(OBJECT) || defined(STRING)
-  @SuppressWarnings("interning") // reflection
+  @SuppressWarnings({
+    "interning", // reflection
+    "nullness:assignment" // the result has a null element for each null element of an array
+  })
 #endif
   @SideEffectFree
   private static _TYPE_NAME @Nullable [] COLLECT_TYPE(@Nullable Object object,
@@ -2204,14 +2207,14 @@ The "defined(INT)" test ensures that it only appears once in the output.
     boolean isArray = object.getClass().isArray();
     if (isArray || daikon.ProglangType.list_implementors.contains(object.getClass().getName())) {
       // Follow the fields from each element of the array or collection.
-      Object[] elts;
+      @Nullable Object[] elts;
       if (isArray) {
         elts = new Object[Array.getLength(object)];
         for (int i = 0 ; i < elts.length ; i++) {
           elts[i] = Array.get(object, i);
         }
       } else {
-        elts = ((Collection<?>)object).toArray();
+        elts = ((Collection<?>)object).toArray(new Object[0]);
       }
       _TYPE[] result = new _TYPE[elts.length];
       for (int i = 0 ; i < elts.length ; i++) {
