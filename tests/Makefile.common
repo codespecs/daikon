@@ -1053,20 +1053,20 @@ ifeq (generated,$(TRACE_SOURCE))
 	  $(PROJECT_FILE).decls-DynComp $(call goal_name,$(PROJECT_FILE).decls-DynComp); fi
 	rm -f $(PROJECT_FILE).decls-DynComp.diff
 	if test -e ${PROJECT_FILE}.txt-cset ; then cp -pf \
-	  $(PROJECT_FILE).txt-cset $(PROJECT_FILE).txt-cset.goal; fi
+	  $(PROJECT_FILE).txt-cset $(call goal_name,$(PROJECT_FILE).txt-cset); fi
 	rm -f $(PROJECT_FILE).txt-cset.diff
 	if test -e ${PROJECT_FILE}.decls-DynComp-nojdk ; then cp -pf \
 	  $(PROJECT_FILE).decls-DynComp-nojdk $(call goal_name,$(PROJECT_FILE).decls-DynComp-nojdk); fi
 	rm -f $(PROJECT_FILE).decls-DynComp-nojdk.diff
 	if test -e ${PROJECT_FILE}.txt-cset-nojdk ; then cp -pf \
-	  $(PROJECT_FILE).txt-cset-nojdk $(PROJECT_FILE).txt-cset-nojdk.goal; fi
+	  $(PROJECT_FILE).txt-cset-nojdk $(call goal_name,$(PROJECT_FILE).txt-cset-nojdk); fi
 	rm -f $(PROJECT_FILE).txt-cset-nojdk.diff
 	if test -e $(PROJECT_FILE).txt-jaif ; then cp -pf \
 	  $(PROJECT_FILE).txt-jaif $(call goal_name,${PROJECT_FILE}.txt-jaif); fi
 	rm -f $(PROJECT_FILE).txt-jaif.diff
 endif
 ifdef ESC_ON
-	cp -pf ${PROJECT_FILE}.txt-esc ${PROJECT_FILE}.txt-esc.goal
+	cp -pf ${PROJECT_FILE}.txt-esc $(call goal_name,${PROJECT_FILE}.txt-esc)
 	rm -f ${PROJECT_FILE}.txt-esc.diff
 endif
 ifndef NO_JML
@@ -1075,20 +1075,20 @@ ifndef NO_JML
 endif
 ifdef ESC_ON
 	if test -e ${PROJECT_FILE}.spinfo-static ; then \
-		cp -pf ${PROJECT_FILE}.spinfo-static ${PROJECT_FILE}.spinfo-static.goal; fi
+		cp -pf ${PROJECT_FILE}.spinfo-static $(call goal_name,${PROJECT_FILE}.spinfo-static); fi
 	rm -f ${PROJECT_FILE}.spinfo-static.diff
 endif
 	if test -e ${PROJECT_FILE}.txt-simplify ; then \
-	  cp -pf ${PROJECT_FILE}.txt-simplify ${PROJECT_FILE}.txt-simplify.goal; fi
+	  cp -pf ${PROJECT_FILE}.txt-simplify $(call goal_name,${PROJECT_FILE}.txt-simplify); fi
 	rm -f ${PROJECT_FILE}.txt-simplify.diff;
 	if test -e ${PROJECT_FILE}.txt-logicalcompare ; then \
-	  cp -pf ${PROJECT_FILE}.txt-logicalcompare ${PROJECT_FILE}.txt-logicalcompare.goal; fi
+	  cp -pf ${PROJECT_FILE}.txt-logicalcompare $(call goal_name,${PROJECT_FILE}.txt-logicalcompare); fi
 	rm -f ${PROJECT_FILE}.txt-logicalcompare.diff;
 	if test -e ${PROJECT_FILE}.txt-simple ; then \
 	  cp -pf ${PROJECT_FILE}.txt-simple $(call goal_name,${PROJECT_FILE}.txt-simple); fi
 	rm -f ${PROJECT_FILE}.txt-simple.diff;
 	if test -e ${PROJECT_FILE}.txt-csharpcontract ; then \
-	  cp -pf ${PROJECT_FILE}.txt-csharpcontract ${PROJECT_FILE}.txt-csharpcontract.goal; fi
+	  cp -pf ${PROJECT_FILE}.txt-csharpcontract $(call goal_name,${PROJECT_FILE}.txt-csharpcontract); fi
 	rm -f ${PROJECT_FILE}.txt-csharpcontract.diff;
 
 update-merge-goal update-merge-goals:
@@ -1108,13 +1108,13 @@ update-dyncomp-goals:
 	  $(PROJECT_FILE).decls-DynComp $(call goal_name,$(PROJECT_FILE).decls-DynComp); fi
 	rm -f $(PROJECT_FILE).decls-DynComp.diff
 	if test -e ${PROJECT_FILE}.txt-cset ; then cp -pf \
-	  $(PROJECT_FILE).txt-cset $(PROJECT_FILE).txt-cset.goal; fi
+	  $(PROJECT_FILE).txt-cset $(call goal_name,$(PROJECT_FILE).txt-cset); fi
 	rm -f $(PROJECT_FILE).txt-cset.diff
 	if test -e ${PROJECT_FILE}.decls-DynComp-nojdk ; then cp -pf \
 	  $(PROJECT_FILE).decls-DynComp-nojdk $(call goal_name,$(PROJECT_FILE).decls-DynComp-nojdk); fi
 	rm -f $(PROJECT_FILE).decls-DynComp-nojdk.diff
 	if test -e ${PROJECT_FILE}.txt-cset-nojdk ; then cp -pf \
-	  $(PROJECT_FILE).txt-cset-nojdk $(PROJECT_FILE).txt-cset-nojdk.goal; fi
+	  $(PROJECT_FILE).txt-cset-nojdk $(call goal_name,$(PROJECT_FILE).txt-cset-nojdk); fi
 	rm -f $(PROJECT_FILE).txt-cset-nojdk.diff
 
 # dump all invariants in the inv file
