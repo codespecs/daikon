@@ -978,25 +978,35 @@ endif
 
 txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 
+# In a pattern rule's prerequisites, write "$$(call goal_name,$$*...)".
+# With secondary expansion, goal_name is called on the actual file name.
+# A plain "$(call goal_name,%...)" would be expanded when this file is read,
+# while "%" is still literal, so it would always yield the ".goal" file and
+# never a Java-version-specific ".goal.jNN" file.
+# Secondary expansion applies to every rule defined after this point, including
+# the rules in each Makefile that includes this one.  In those rules, write "$$"
+# for each literal "$" in a prerequisite.
+.SECONDEXPANSION:
+
 # Special case for merge: we want to keep track of whitespace
-%-merge-jml.diff: $(call goal_name, %-merge-jml) %-merge-jml
+%-merge-jml.diff: $$(call goal_name,$$*-merge-jml) %-merge-jml
 	@echo
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
 	-rm -f $@
-	-diff -u --strip-trailing-cr $(call goal_name, $*-merge-jml) $*-merge-jml > $@ 2>&1
+	-diff -u --strip-trailing-cr $(call goal_name,$*-merge-jml) $*-merge-jml > $@ 2>&1
 	cat $@
 
 # Special case for DynComp: we need to ignore date/time stamp
 # so just skip all comment lines
-%-DynComp.diff: $(call goal_name,%-DynComp) %-DynComp
+%-DynComp.diff: $$(call goal_name,$$*-DynComp) %-DynComp
 	@echo
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
 	-rm -f $@
 	-diff -u --ignore-matching-lines '^//.*' $(call goal_name,$*-DynComp) $*-DynComp > $@ 2>&1
 	cat $@
-%-DynComp-nojdk.diff: $(call goal_name,%-DynComp-nojdk) %-DynComp-nojdk
+%-DynComp-nojdk.diff: $$(call goal_name,$$*-DynComp-nojdk) %-DynComp-nojdk
 	@echo
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
@@ -1011,7 +1021,7 @@ txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 # (Another downside is that starting a new process and re-reading the Makefile
 # may be inefficient, but I don't see a way around that either.)
 %.diff: force
-	@[ -f $*.goal ] || { echo "File $*.goal does not exist!"; exit 1; }
+	@[ -f $(call goal_name,$*) ] || { echo "File $(strip $(call goal_name,$*)) does not exist!"; exit 1; }
 	@([ -f $@ ] && mv -f $@ $@-implementation) || true
 	@echo "Failed to build $*" > $@
 	$(MAKE) $@-implementation
@@ -1019,12 +1029,12 @@ txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 	cat $@
 
 .PHONY: %.diff-implementation
-%.diff-implementation: $(call goal_name,%) %
+%.diff-implementation: $$(call goal_name,$$*) %
 	@echo
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
 	-rm -f $@
-	-diff -bu $(call goal_name, $*) $* > $@ 2>&1
+	-diff -bu $(call goal_name,$*) $* > $@ 2>&1
 
 #  echo "  make update-goals   : copies the output to the .goal file"
 ifndef NO_MERGE
@@ -1053,20 +1063,20 @@ ifeq (generated,$(TRACE_SOURCE))
 	  $(PROJECT_FILE).decls-DynComp $(call goal_name,$(PROJECT_FILE).decls-DynComp); fi
 	rm -f $(PROJECT_FILE).decls-DynComp.diff
 	if test -e ${PROJECT_FILE}.txt-cset ; then cp -pf \
-	  $(PROJECT_FILE).txt-cset $(PROJECT_FILE).txt-cset.goal; fi
+	  $(PROJECT_FILE).txt-cset $(call goal_name,$(PROJECT_FILE).txt-cset); fi
 	rm -f $(PROJECT_FILE).txt-cset.diff
 	if test -e ${PROJECT_FILE}.decls-DynComp-nojdk ; then cp -pf \
 	  $(PROJECT_FILE).decls-DynComp-nojdk $(call goal_name,$(PROJECT_FILE).decls-DynComp-nojdk); fi
 	rm -f $(PROJECT_FILE).decls-DynComp-nojdk.diff
 	if test -e ${PROJECT_FILE}.txt-cset-nojdk ; then cp -pf \
-	  $(PROJECT_FILE).txt-cset-nojdk $(PROJECT_FILE).txt-cset-nojdk.goal; fi
+	  $(PROJECT_FILE).txt-cset-nojdk $(call goal_name,$(PROJECT_FILE).txt-cset-nojdk); fi
 	rm -f $(PROJECT_FILE).txt-cset-nojdk.diff
 	if test -e $(PROJECT_FILE).txt-jaif ; then cp -pf \
 	  $(PROJECT_FILE).txt-jaif $(call goal_name,${PROJECT_FILE}.txt-jaif); fi
 	rm -f $(PROJECT_FILE).txt-jaif.diff
 endif
 ifdef ESC_ON
-	cp -pf ${PROJECT_FILE}.txt-esc ${PROJECT_FILE}.txt-esc.goal
+	cp -pf ${PROJECT_FILE}.txt-esc $(call goal_name,${PROJECT_FILE}.txt-esc)
 	rm -f ${PROJECT_FILE}.txt-esc.diff
 endif
 ifndef NO_JML
@@ -1075,30 +1085,30 @@ ifndef NO_JML
 endif
 ifdef ESC_ON
 	if test -e ${PROJECT_FILE}.spinfo-static ; then \
-		cp -pf ${PROJECT_FILE}.spinfo-static ${PROJECT_FILE}.spinfo-static.goal; fi
+		cp -pf ${PROJECT_FILE}.spinfo-static $(call goal_name,${PROJECT_FILE}.spinfo-static); fi
 	rm -f ${PROJECT_FILE}.spinfo-static.diff
 endif
 	if test -e ${PROJECT_FILE}.txt-simplify ; then \
-	  cp -pf ${PROJECT_FILE}.txt-simplify ${PROJECT_FILE}.txt-simplify.goal; fi
+	  cp -pf ${PROJECT_FILE}.txt-simplify $(call goal_name,${PROJECT_FILE}.txt-simplify); fi
 	rm -f ${PROJECT_FILE}.txt-simplify.diff;
 	if test -e ${PROJECT_FILE}.txt-logicalcompare ; then \
-	  cp -pf ${PROJECT_FILE}.txt-logicalcompare ${PROJECT_FILE}.txt-logicalcompare.goal; fi
+	  cp -pf ${PROJECT_FILE}.txt-logicalcompare $(call goal_name,${PROJECT_FILE}.txt-logicalcompare); fi
 	rm -f ${PROJECT_FILE}.txt-logicalcompare.diff;
 	if test -e ${PROJECT_FILE}.txt-simple ; then \
 	  cp -pf ${PROJECT_FILE}.txt-simple $(call goal_name,${PROJECT_FILE}.txt-simple); fi
 	rm -f ${PROJECT_FILE}.txt-simple.diff;
 	if test -e ${PROJECT_FILE}.txt-csharpcontract ; then \
-	  cp -pf ${PROJECT_FILE}.txt-csharpcontract ${PROJECT_FILE}.txt-csharpcontract.goal; fi
+	  cp -pf ${PROJECT_FILE}.txt-csharpcontract $(call goal_name,${PROJECT_FILE}.txt-csharpcontract); fi
 	rm -f ${PROJECT_FILE}.txt-csharpcontract.diff;
 
 update-merge-goal update-merge-goals:
 ifndef NO_MERGE
 ifdef ESC_ON
-	cp -pf ${PROJECT_FILE}.txt-merge-esc ${PROJECT_FILE}.txt-merge-esc.goal
+	cp -pf ${PROJECT_FILE}.txt-merge-esc $(call goal_name,${PROJECT_FILE}.txt-merge-esc)
 	rm -f ${PROJECT_FILE}.txt-merge-esc.diff
 endif
 ifndef NO_JML
-	cp -pf ${PROJECT_FILE}.txt-merge-jml ${PROJECT_FILE}.txt-merge-jml.goal
+	cp -pf ${PROJECT_FILE}.txt-merge-jml $(call goal_name,${PROJECT_FILE}.txt-merge-jml)
 	rm -f ${PROJECT_FILE}.txt-merge-jml.diff
 endif
 endif
@@ -1108,13 +1118,13 @@ update-dyncomp-goals:
 	  $(PROJECT_FILE).decls-DynComp $(call goal_name,$(PROJECT_FILE).decls-DynComp); fi
 	rm -f $(PROJECT_FILE).decls-DynComp.diff
 	if test -e ${PROJECT_FILE}.txt-cset ; then cp -pf \
-	  $(PROJECT_FILE).txt-cset $(PROJECT_FILE).txt-cset.goal; fi
+	  $(PROJECT_FILE).txt-cset $(call goal_name,$(PROJECT_FILE).txt-cset); fi
 	rm -f $(PROJECT_FILE).txt-cset.diff
 	if test -e ${PROJECT_FILE}.decls-DynComp-nojdk ; then cp -pf \
 	  $(PROJECT_FILE).decls-DynComp-nojdk $(call goal_name,$(PROJECT_FILE).decls-DynComp-nojdk); fi
 	rm -f $(PROJECT_FILE).decls-DynComp-nojdk.diff
 	if test -e ${PROJECT_FILE}.txt-cset-nojdk ; then cp -pf \
-	  $(PROJECT_FILE).txt-cset-nojdk $(PROJECT_FILE).txt-cset-nojdk.goal; fi
+	  $(PROJECT_FILE).txt-cset-nojdk $(call goal_name,$(PROJECT_FILE).txt-cset-nojdk); fi
 	rm -f $(PROJECT_FILE).txt-cset-nojdk.diff
 
 # dump all invariants in the inv file
@@ -1288,7 +1298,7 @@ $(RTC_SCRATCH)/violations.txt: $(SCRATCH_FOR_DAIKON)/.copy-timestamp \
 	cd $(RTC_SCRATCH) && ${JAVA} -ea -cp "$(DAIKON_TESTS_CLASSPATH)" daikon.tools.runtimechecker.WriteViolationFile $(RTC_USER_FLAGS) \
 		$(subst /,.,${MAIN_CLASS}) ${MAIN_ARGS}
 rtc-diff: rtc-violations.txt.diff
-rtc-violations.txt.diff: rtc-violations.txt.goal rtc-violations.txt
+rtc-violations.txt.diff: $(call goal_name,rtc-violations.txt) rtc-violations.txt
 	-rm -f $@
 	-diff -u $^ > $@ 2>&1
 	cat $@
