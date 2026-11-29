@@ -15,18 +15,18 @@ import typequals.prototype.qual.Prototype;
  * String[]} is in some format, such as a number (for example, {@code All the elements of x are
  * numeric}). A subclass defines the format by implementing {@link #matches}.
  *
- * <p>Null elements are ignored. The invariant is not reported if every element is null.
+ * <p>Null elements are ignored. The invariant's confidence depends only on the samples that have a
+ * non-null element, so the invariant is not reported if every element is null.
  */
 public abstract class SingleStringSequenceEltsMatch extends SingleStringSequenceFormat {
   /** UID for serialization. */
   static final long serialVersionUID = 20261128L;
 
   /**
-   * True if no sample has had a non-null element. This is also true if there have been no samples
-   * or if every array has been empty. Without this field, the invariant would be reported for a
-   * variable whose arrays contain only null elements.
+   * The number of samples that have had a non-null element. A sample whose array is empty or
+   * contains only null elements is evidence for nothing, so it is not counted.
    */
-  private boolean allElementsAreNull = true;
+  private int samplesWithNonNullElement = 0;
 
   /**
    * Creates a new SingleStringSequenceEltsMatch.
@@ -63,8 +63,8 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
   @Override
   public InvariantStatus add_modified(@Interned String @Interned [] a, int count) {
     InvariantStatus status = check_modified(a, count);
-    if (allElementsAreNull && status != InvariantStatus.FALSIFIED && hasNonNullElement(a)) {
-      allElementsAreNull = false;
+    if (status != InvariantStatus.FALSIFIED && hasNonNullElement(a)) {
+      samplesWithNonNullElement += count;
     }
     return status;
   }
@@ -72,10 +72,10 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
   @Override
   protected double computeConfidence() {
     // This also covers the cases of no samples and of arrays that are always empty.
-    if (allElementsAreNull) {
+    if (samplesWithNonNullElement == 0) {
       return CONFIDENCE_UNJUSTIFIED;
     }
-    return 1 - Math.pow(.1, ppt.num_samples());
+    return 1 - Math.pow(.1, samplesWithNonNullElement);
   }
 
   @Pure
@@ -86,8 +86,8 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
   }
 
   /**
-   * Returns the invariant formed by merging the given invariants. The result has seen a non-null
-   * element if any of the given invariants has.
+   * Returns the invariant formed by merging the given invariants. The result's count of samples
+   * with a non-null element is the sum of the given invariants' counts.
    *
    * @param invs a list of invariants to merge. The invariants must all be of the same type and
    *     should come from the children of parent_ppt.
@@ -104,11 +104,10 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
     if (result == null) {
       return null;
     }
+    result.samplesWithNonNullElement = 0;
     for (Invariant inv : invs) {
-      if (!((SingleStringSequenceEltsMatch) inv).allElementsAreNull) {
-        result.allElementsAreNull = false;
-        break;
-      }
+      result.samplesWithNonNullElement +=
+          ((SingleStringSequenceEltsMatch) inv).samplesWithNonNullElement;
     }
     return result;
   }

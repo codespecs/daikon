@@ -12,8 +12,10 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string variable is always an email address. Prints as {@code x is
  * an email address}.
  *
- * <p>An email address must be at most 254 characters long, which is the limit that RFC 5321
- * imposes.
+ * <p>An email address must be at most 254 characters long, and its local part (before the "@") must
+ * be at most 64 characters long; these are the limits that RFC 5321 imposes. The last label of a
+ * domain name, such as {@code com} in {@code user@example.com}, must start with a letter, so {@code
+ * user@1.2.3.4} is not an email address, but {@code user@[1.2.3.4]} is.
  */
 public class IsEmail extends SingleStringMatches {
   /** UID for serialization. */
@@ -45,16 +47,19 @@ public class IsEmail extends SingleStringMatches {
                   + "|"
                   // usernames enclosed in double quotes; spaces are permitted within the quotes
                   + "\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x20\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")")
+              // the username is at most 64 characters, as RFC 5321 requires
+              + "(?<=^[\\s\\S]{1,64})"
               + "@"
               // domain
               + ("("
-                  // domain names with alphanumeric characters and hyphens (separated by periods)
-                  + "?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
+                  // domain names with alphanumeric characters and hyphens (separated by periods),
+                  // whose last label (the top-level domain) starts with a letter
+                  + "?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]*[a-z0-9])?"
                   // or
                   + "|"
                   // address literal enclosed in square brackets (RFC 5321 section 4.1.3)
                   + ("\\[(?:"
-                      // IPv4 address
+                      // IPv4 address.  RFC 5321 permits leading zeros, as in "[192.0.002.001]".
                       + "(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
                       // or
                       + "|"

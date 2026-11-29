@@ -15,13 +15,14 @@ import typequals.prototype.qual.Prototype;
  *
  * <p>The URL's host must be a domain name with a top-level domain such as {@code .com}, a bracketed
  * IPv6 address, or an IPv4 address. A domain name must be at most 253 characters long, which is the
- * limit that DNS imposes. An IPv4 address must not be in the loopback, link-local, or private
- * ranges (127.0.0.0/8, 169.254.0.0/16, 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16); its first
- * octet must not be 0, nor 224 or more (multicast and reserved addresses); and it must not end in
- * .0 or .255. Therefore, this invariant does not hold for a variable that holds URLs such as {@code
- * http://localhost:8080/}, {@code http://192.168.1.5/}, or {@code http://224.0.0.1/}. IPv6
- * addresses have no such restriction, so {@code http://[::1]/} is a URL. A port, if present, must
- * be at most 65535.
+ * limit that DNS imposes, and must not contain an underscore. An IPv4 address must not be in the
+ * loopback, link-local, or private ranges (127.0.0.0/8, 169.254.0.0/16, 10.0.0.0/8, 172.16.0.0/12,
+ * and 192.168.0.0/16); its first octet must not be 0, nor 224 or more (multicast and reserved
+ * addresses); and it must not end in .0 or .255. Therefore, this invariant does not hold for a
+ * variable that holds URLs such as {@code http://localhost:8080/}, {@code http://192.168.1.5/}, or
+ * {@code http://224.0.0.1/}. IPv6 addresses have no such restriction, so {@code http://[::1]/} is a
+ * URL. A port, if present, must be at most 65535; it can be empty, as in {@code
+ * http://example.com:/}.
  */
 public class IsUrl extends SingleStringMatches {
 
@@ -120,18 +121,21 @@ public class IsUrl extends SingleStringMatches {
                   // Domain name, at most 253 characters long: it is followed by a port, a path,
                   // a query, a fragment, or the end of the URL.
                   + "(?=[^:/?#]{1,253}+(?![^:/?#]))"
+                  // A label consists of ASCII letters and digits, non-ASCII characters, and
+                  // hyphens.  It cannot contain an underscore, which a host name does not permit.
                   // Each label is written as runs of non-hyphen characters
                   // separated by one or more hyphens (as in "xn--"), so a label neither starts nor
                   // ends with a hyphen.  Because the runs and the separators use disjoint
                   // characters, there is no ambiguity and no exponential backtracking.
-                  + "(?:[\\w\\x{00a1}-\\x{ffff}]+(?:-+[\\w\\x{00a1}-\\x{ffff}]+)*)(?:\\.[\\w\\x{00a1}-\\x{ffff}]+(?:-+[\\w\\x{00a1}-\\x{ffff}]+)*)*"
+                  + "(?:[a-zA-Z0-9\\x{00a1}-\\x{ffff}]+(?:-+[a-zA-Z0-9\\x{00a1}-\\x{ffff}]+)*)(?:\\.[a-zA-Z0-9\\x{00a1}-\\x{ffff}]+(?:-+[a-zA-Z0-9\\x{00a1}-\\x{ffff}]+)*)*"
                   // Top-level domain: letters, or an internationalized domain name in its
                   // ASCII ("xn--") form, such as "xn--p1ai".
                   + "(?:\\.(?:[a-zA-Z\\x{00a1}-\\x{ffff}]{2,}|(?i:xn)--[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*))"
                   // end of IPv6 address OR IPv4 address OR domain name
                   + ")")
-              // Optional port number, from 0 to 65535, possibly with leading zeros
-              + "(?::0*(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d\\d|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4}))?"
+              // Optional port number, from 0 to 65535, possibly with leading zeros.  The port can
+              // be empty, as in "http://example.com:/", which RFC 3986 permits.
+              + "(?::(?:0*(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d\\d|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4}))?)?"
               // Optional path, query, or fragment
               + "(?:[/?#][^\\s]*)?"
               + "$");

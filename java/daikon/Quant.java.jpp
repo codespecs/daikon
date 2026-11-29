@@ -149,22 +149,24 @@ public final class Quant {
   }
 
   /**
-   * Returns true if every non-null element of the given sequence matches the given regular
-   * expression. Null elements are ignored.
+   * Returns true if every non-null element of the given sequence is a string that matches the given
+   * regular expression. Null elements are ignored.
    *
-   * @param seq a sequence of strings, such as {"1", null, "-2.5"}
+   * @param seq a sequence, such as {"1", null, "-2.5"}; its type is {@code Object[]} so that it can
+   *     be the result of {@link #collectObject(Object, String)}
    * @param pattern a regular expression that each non-null element must match in its entirety
-   * @return true if {@code seq} is non-null and every non-null element of {@code seq} matches
-   *     {@code pattern}
+   * @return true if {@code seq} is non-null and every non-null element of {@code seq} is a string
+   *     that matches {@code pattern}
    */
   @EnsuresNonNullIf(result=true, expression="#1")
   @Pure
-  public static boolean eltsMatch(@Nullable String @Nullable [] seq, Pattern pattern) {
+  public static boolean eltsMatch(@Nullable Object @Nullable [] seq, Pattern pattern) {
     if (seq == null) {
       return false;
     }
-    for (String elt : seq) {
-      if (elt != null && !pattern.matcher(elt).matches()) {
+    for (Object elt : seq) {
+      if (elt != null
+          && !(elt instanceof String && pattern.matcher((String) elt).matches())) {
         return false;
       }
     }

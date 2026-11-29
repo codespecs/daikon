@@ -51,6 +51,8 @@ public class HtmlToTexinfoTest {
         "see {@link Foo#bar(int, int)}.", "see @code{Foo.bar(int, int)}.");
     testJavadocHtmlToTexinfoHelper(
         "see {@link Foo#bar(int, int) the bar method}.", "see @code{the bar method}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo the {@code bar} method}.", "see @code{the @code{bar} method}.");
   }
 
   private void testJavadocHtmlToTexinfoHelper(String in, String expected) {

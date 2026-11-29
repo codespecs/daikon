@@ -15,9 +15,9 @@ import typequals.prototype.qual.Prototype;
  * URL}).
  *
  * <p>Such an invariant is not reported for a variable that holds a type name, such as {@code
- * x.getClass().getName()}, nor when a {@link OneOfString} invariant holds over the same variable. A
- * OneOfString invariant such as {@code x == "23"} states every value of the variable, so it implies
- * the property or makes it uninteresting.
+ * x.getClass().getName()}, nor when a {@link OneOfString} invariant over the same variable is
+ * reported. A OneOfString invariant such as {@code x == "23"} states every value of the variable,
+ * so it implies the property or makes it uninteresting.
  */
 public abstract class SingleStringFormat extends SingleString {
   /** UID for serialization. */
@@ -67,7 +67,8 @@ public abstract class SingleStringFormat extends SingleString {
     }
 
     for (Invariant inv : ppt_over1.invs) {
-      if (inv instanceof OneOfString) {
+      // A OneOfString that is not reported does not make this invariant obvious.
+      if (inv instanceof OneOfString && inv.justified() && inv.isObvious() == null) {
         return new DiscardInfo(
             this,
             DiscardCode.obvious,
