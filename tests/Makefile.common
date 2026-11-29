@@ -978,8 +978,15 @@ endif
 
 txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 
+# In a pattern rule's prerequisites, write "$$(call goal_name,$$*...)".
+# With secondary expansion, goal_name is called on the actual file name.
+# A plain "$(call goal_name,%...)" would be expanded when this file is read,
+# while "%" is still literal, so it would always yield the ".goal" file and
+# never a Java-version-specific ".goal.jNN" file.
+.SECONDEXPANSION:
+
 # Special case for merge: we want to keep track of whitespace
-%-merge-jml.diff: $(call goal_name, %-merge-jml) %-merge-jml
+%-merge-jml.diff: $$(call goal_name,$$*-merge-jml) %-merge-jml
 	@echo
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
@@ -989,14 +996,14 @@ txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 
 # Special case for DynComp: we need to ignore date/time stamp
 # so just skip all comment lines
-%-DynComp.diff: $(call goal_name,%-DynComp) %-DynComp
+%-DynComp.diff: $$(call goal_name,$$*-DynComp) %-DynComp
 	@echo
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
 	-rm -f $@
 	-diff -u --ignore-matching-lines '^//.*' $(call goal_name,$*-DynComp) $*-DynComp > $@ 2>&1
 	cat $@
-%-DynComp-nojdk.diff: $(call goal_name,%-DynComp-nojdk) %-DynComp-nojdk
+%-DynComp-nojdk.diff: $$(call goal_name,$$*-DynComp-nojdk) %-DynComp-nojdk
 	@echo
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
@@ -1019,7 +1026,7 @@ txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 	cat $@
 
 .PHONY: %.diff-implementation
-%.diff-implementation: $(call goal_name,%) %
+%.diff-implementation: $$(call goal_name,$$*) %
 	@echo
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
