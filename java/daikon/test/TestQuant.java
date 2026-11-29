@@ -1,5 +1,6 @@
 package daikon.test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -1056,6 +1057,19 @@ public final class TestQuant {
     String[] a4 = new String[] {"hi1", "hi2"};
     assertEquals(a4[0], a3[0]);
     assertEquals(a4[1], a3[1]);
+
+    // The object is the array or collection itself, as in the Java and JML names of Daikon
+    // variables such as "arr[].z".
+    assert_arrays_equals(Quant.collectint(f3.x, "y.z"), new int[] {7, 8, 9});
+    assert_arrays_equals(Quant.collectint(f3a.x, "y.z"), new int[] {7, 8, 9});
+    assertArrayEquals(
+        new Object[] {"hi1", null, "hi2"}, Quant.collectObject(new Baz4[] {z1, null, z2}, "z"));
+    assertArrayEquals(
+        new Object[] {"hi1", null, "hi2"},
+        Quant.collectObject(new String[] {"hi1", null, "hi2"}, "toString()"));
+    assertArrayEquals(
+        new Object[] {"hi1", "hi2"}, Quant.collectObject(new Baz4[] {z1, z2}, "z.toString()"));
+    assertNull(Quant.collectObject(new Baz4[] {z1, z2}, "noSuchField"));
   }
 
   @Test
@@ -1092,6 +1106,7 @@ public final class TestQuant {
     z2.z = "hi2";
     assertEquals("hi1", Quant.collectString_field(z1, "z"));
     assertEquals("hi2", Quant.collectString_field(z2, "z"));
+    assertEquals("hi1", Quant.collectString_field(z1, "z.toString()"));
 
     Foo1.xstatic = new Bar1();
     Foo1.xstatic.yf = new Baz1f();

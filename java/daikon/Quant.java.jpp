@@ -4,6 +4,7 @@ package daikon;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.AbstractCollection;
 import java.util.Arrays;
 import java.util.Collection;
@@ -130,6 +131,31 @@ public final class Quant {
       itor.next();
     }
     return itor.next();
+  }
+
+  /**
+   * Returns the value of the given member of the given object. The member is a field, or a
+   * zero-argument method such as {@code toString()}. If the object is a {@code Class}, a field
+   * member is a static field of that class.
+   *
+   * @param object an object, or a class whose static field to read
+   * @param member a field name such as "x", or a method name followed by "()" such as "toString()"
+   * @return the value of the field, or the result of calling the method
+   * @throws Exception if the object has no such member, the member is inaccessible, or the method
+   *     throws an exception
+   */
+  @SideEffectFree
+  private static @Nullable Object getMember(Object object, String member) throws Exception {
+    if (member.endsWith("()")) {
+      Method method = object.getClass().getMethod(member.substring(0, member.length() - 2));
+      method.setAccessible(true);
+      return method.invoke(object);
+    }
+    Field field = (object instanceof Class<?>)
+      ? ((Class<?>)object).getDeclaredField(member)
+      : object.getClass().getDeclaredField(member);
+    field.setAccessible(true);
+    return field.get(object);
   }
 
   /** True iff the sequence contains no null elements. */

@@ -2146,12 +2146,16 @@ The "defined(INT)" test ensures that it only appears once in the output.
    *
    * <p>Given an object (x, arr, or x, correspondingly, in the above examples) and a "field string"
    * (arr.z, y.z, or y.z, correspondingly, in the above example), the collect method collects the
-   * elements that result from following the fields, one of which is assumed to be an array.
+   * elements that result from following the fields, one of which is assumed to be an array. The
+   * object itself can be the array (or collection), as arr is in the second example; then the
+   * fields are followed from each of its elements, and a null element yields a null result element.
+   * A "field" can also be a zero-argument method, written with "()" as in "y.toString()".
    *
    * <p>
    * requires: fieldStr.length() &gt; 0 and object != null
    * <p>
-   * requires: fieldStr contains only field names, no "[]" strings.
+   * requires: fieldStr contains only field names and method names followed by "()", no "[]"
+   * strings.
    * <p>
    * requires: the method only works for field sequences with exactly one field representing an
    * array. For example, the collection a[].b[].c will fail.
@@ -2197,16 +2201,39 @@ The "defined(INT)" test ensures that it only appears once in the output.
     assert (fields != null);
     assert (fieldsStartIdx >= 0 && fieldsStartIdx < fields.length);
 
+    boolean isArray = object.getClass().isArray();
+    if (isArray || daikon.ProglangType.list_implementors.contains(object.getClass().getName())) {
+      // Follow the fields from each element of the array or collection.
+      Object[] elts;
+      if (isArray) {
+        elts = new Object[Array.getLength(object)];
+        for (int i = 0 ; i < elts.length ; i++) {
+          elts[i] = Array.get(object, i);
+        }
+      } else {
+        elts = ((Collection<?>)object).toArray();
+      }
+      _TYPE[] result = new _TYPE[elts.length];
+      for (int i = 0 ; i < elts.length ; i++) {
+#if defined(OBJECT) || defined(STRING)
+        if (elts[i] == null) {
+          result[i] = null;
+          continue;
+        }
+#endif
+        _TYPE_NAME[] oneEltArray = COLLECT_TYPE(elts[i], fields, fieldsStartIdx);
+        if (oneEltArray == null) {
+          return null;
+        }
+        // assert oneEltArray.length == 1;
+        result[i] = oneEltArray[0];
+      }
+      return result;
+    }
+
     Object fieldObj;
     try {
-      Field field = (object instanceof java.lang.Class<?>)
-        ? ((Class<?>)object).getDeclaredField(fields[fieldsStartIdx])
-        : object.getClass().getDeclaredField(fields[fieldsStartIdx]);
-      field.setAccessible(true);
-      // Class cls = field.getType();
-      fieldObj = field.get(object);
-      // System.out.println("***fieldObj="+fieldObj);
-
+      fieldObj = getMember(object, fields[fieldsStartIdx]);
     } catch (Exception e) {
       return null;
 #if 0
@@ -2258,42 +2285,7 @@ The "defined(INT)" test ensures that it only appears once in the output.
       }
     } else {
       // recursive case: more fields to access after this one
-
-      if (daikon.ProglangType.list_implementors.contains(fieldObj.getClass().getName())) {
-
-        java.util.AbstractCollection<? extends Object> collection = (java.util.AbstractCollection<? extends Object>)fieldObj;
-        _TYPE[] intermediate = new _TYPE[collection.size()];
-        int index = 0;
-        for (Iterator<? extends Object> i = collection.iterator() ; i.hasNext() ; ) {
-          Object obj = i.next();
-          _TYPE_NAME[] oneEltArray = COLLECT_TYPE(obj, fields, fieldsStartIdx + 1);
-          if (oneEltArray == null) {
-            throw new Error("bad fields: " + (obj == null ? "null" : obj.getClass()) + " " + Arrays.toString(fields) + " " + (fieldsStartIdx + 1));
-          }
-          // assert oneEltArray.length == 1;
-          intermediate[index++] = oneEltArray[0];
-        }
-        return intermediate;
-
-      } else if (fieldObj.getClass().isArray()) {
-
-        // collect elements across array
-        _TYPE[] intermediate = new _TYPE[Array.getLength(fieldObj)];
-        for (int i = 0 ; i < intermediate.length ; i++) {
-          Object obj = Array.get(fieldObj, i);
-          _TYPE_NAME[] oneEltArray = COLLECT_TYPE(obj, fields, fieldsStartIdx + 1);
-          if (oneEltArray == null) {
-            throw new Error("bad fields: " + (obj == null ? "null" : obj.getClass()) + " " + Arrays.toString(fields) + " " + (fieldsStartIdx + 1));
-          }
-          // assert oneEltArray.length == 1;
-          intermediate[i] = oneEltArray[0];
-        }
-        return intermediate;
-
-      } else {
-
-        return COLLECT_TYPE(fieldObj, fields, fieldsStartIdx + 1);
-      }
+      return COLLECT_TYPE(fieldObj, fields, fieldsStartIdx + 1);
     }
   }
 
@@ -2305,6 +2297,7 @@ The "defined(INT)" test ensures that it only appears once in the output.
    * has the same value as
    *
    * <pre>x.f.g.h</pre>.
+   * A field can also be a zero-argument method, written with "()" as in "f.toString()".
    * Returns a default value if any field access causes an exception.
    */
   @SideEffectFree
@@ -2327,12 +2320,7 @@ The "defined(INT)" test ensures that it only appears once in the output.
       String fieldName = fieldNames[i];
 
       try {
-        Field field =
-          (fieldObj instanceof java.lang.Class<?>)
-          ? ((Class<?>)fieldObj).getDeclaredField(fieldName)
-          : fieldObj.getClass().getDeclaredField(fieldName);
-        field.setAccessible(true);
-        fieldObj = field.get(fieldObj);
+        fieldObj = getMember(fieldObj, fieldName);
 
         if (fieldObj == null) {
           return BAD_VALUE; // return default value

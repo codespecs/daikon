@@ -2712,11 +2712,10 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
 
     // If this is an array of fields, collect the fields into a collection
     if ((arr_dims > 0) && (var_kind != VarKind.ARRAY) && !var_flags.contains(VarFlags.CLASSNAME)) {
-      String field_name = relative_name;
-      ;
+      String field_name = collect_member_name();
       VarInfo vi = this.enclosing_var;
       for (; vi.var_kind != VarKind.ARRAY; vi = vi.enclosing_var) {
-        field_name = vi.relative_name + "." + field_name;
+        field_name = vi.collect_member_name() + "." + field_name;
       }
       return String.format("daikon.Quant.collectObject(%s, \"%s\")", vi.jml_name(), field_name);
     }
@@ -2758,6 +2757,19 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
       default:
         throw new Error("can't drop through switch statement");
     }
+  }
+
+  /**
+   * Returns this variable's relative name, in the form that {@code daikon.Quant.collectObject}
+   * expects: a field name such as "x", or a method name followed by "()" such as "size()".
+   *
+   * @return this variable's relative name, followed by "()" if this variable is a method's result
+   */
+  private @Nullable String collect_member_name() {
+    if (var_kind == VarKind.FUNCTION && relative_name != null && !relative_name.endsWith("()")) {
+      return relative_name + "()";
+    }
+    return relative_name;
   }
 
   /** Returns the name of this variable in simplify format. */
