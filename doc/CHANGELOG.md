@@ -46,7 +46,8 @@ Daikon:
   invariants that Daikon prints, including combined exit points.
 * Daikon supports the following new invariants, over strings and sequences of
   strings; all of them are enabled by default:
-  * IsUrl
+  * IsUrl (for public web URLs, so not for hosts such as `localhost` or
+    `192.168.1.5`)
   * IsNumeric
   * IsEmail
   * SequenceStringElementsAreUrl

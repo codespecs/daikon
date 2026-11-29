@@ -26,7 +26,7 @@ public class IsNumeric extends SingleStringFormat {
    * trailing "." without any fractional digits. Forbids leading "." without any whole-number
    * digits.
    */
-  public static Pattern PATTERN =
+  public static final Pattern PATTERN =
       Pattern.compile(
           "^"
               // Optional plus or minus sign
@@ -87,8 +87,11 @@ public class IsNumeric extends SingleStringFormat {
   public String format_using(@GuardSatisfied IsNumeric this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
+        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
+        return format_unimplemented(format);
       case ESCJAVA:
-        // ESC/Java cannot reason about string contents.
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
         return format_unimplemented(format);
       case DAIKON:
         return var().name() + " is Numeric";
@@ -98,8 +101,6 @@ public class IsNumeric extends SingleStringFormat {
         return "daikon.inv.unary.string.IsNumeric.PATTERN.matcher("
             + var().name_using(format)
             + ").matches()";
-      case SIMPLIFY:
-        return "(isNumeric " + var().simplify_name() + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }
@@ -140,13 +141,12 @@ public class IsNumeric extends SingleStringFormat {
   }
 
   /**
-   * Merge the invariants in invs to form a new invariant. Each must be a IsNumeric invariant. This
-   * code finds all of the IsNumeric values from each of the invariants and returns the merged
-   * invariant (if any).
+   * Returns the invariant formed by merging the given IsNumeric invariants.
    *
-   * @param invs list of invariants to merge. The invariants must all be of the same type and should
-   *     come from the children of parent_ppt.
-   * @param parent_ppt slice that will contain the new invariant
+   * @param invs a list of invariants to merge. The invariants must all be of the same type and
+   *     should come from the children of parent_ppt.
+   * @param parent_ppt the slice that will contain the new invariant
+   * @return the merged invariant
    */
   @Override
   public @Nullable Invariant merge(List<Invariant> invs, PptSlice parent_ppt) {

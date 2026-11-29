@@ -28,7 +28,7 @@ public class IsEmail extends SingleStringFormat {
    * Matches an email address. Source: <a
    * href="https://emailregex.com/index.html">https://emailregex.com/index.html</a>.
    */
-  public static Pattern PATTERN =
+  public static final Pattern PATTERN =
       Pattern.compile(
           // username
           ("^("

@@ -40,10 +40,10 @@ agora.AgoraTest.stringParameter1(java.lang.String):::EXIT
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
-(isNumeric (select |toString| |s|))
+warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:Simplify) needs to be implemented: s.toString is Numeric
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
 (EQ (select |toString| |s|) (select |toString| |__orig__s|))
-(isNumeric (select |toString| |s|))
+warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:Simplify) needs to be implemented: s.toString is Numeric
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable

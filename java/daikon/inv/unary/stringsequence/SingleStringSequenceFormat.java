@@ -15,9 +15,10 @@ import typequals.prototype.qual.Prototype;
  * Numeric}) or a length (for example, {@code All the elements of x have LENGTH=5}).
  *
  * <p>Such an invariant is not reported for a variable that holds type names, such as {@code
- * x[].getClass().getName()}, nor when an {@link EltOneOfString} invariant holds over the same
- * variable. An EltOneOfString invariant such as {@code x[] elements == "23"} states every value of
- * the elements, so it implies the property or makes it uninteresting.
+ * x[].getClass().getName()}, nor when an {@link EltOneOfString} or {@link OneOfStringSequence}
+ * invariant holds over the same variable. An EltOneOfString invariant such as {@code x[] elements
+ * == "23"}, or a OneOfStringSequence invariant such as {@code x[] == ["10", "20", "30", "40"]},
+ * states every value of the elements, so it implies the property or makes it uninteresting.
  */
 public abstract class SingleStringSequenceFormat extends SingleStringSequence {
   /** UID for serialization. */
@@ -67,11 +68,14 @@ public abstract class SingleStringSequenceFormat extends SingleStringSequence {
     }
 
     for (Invariant inv : ppt_over1.invs) {
-      if (inv instanceof EltOneOfString) {
+      if (inv instanceof EltOneOfString || inv instanceof OneOfStringSequence) {
         return new DiscardInfo(
             this,
             DiscardCode.obvious,
-            getClass().getSimpleName() + " is obvious if EltOneOfString is not discarded");
+            getClass().getSimpleName()
+                + " is obvious if "
+                + inv.getClass().getSimpleName()
+                + " is not discarded");
       }
     }
 

@@ -151,14 +151,13 @@ public class SequenceStringElementsAreEmail extends SingleStringSequenceFormat {
   }
 
   /**
-   * Merge the invariants in invs to form a new invariant. Each must be a
-   * SequenceStringElementsAreEmail invariant. This code finds all of the
-   * SequenceStringElementsAreEmail values from each of the invariants and returns the merged
-   * invariant (if any).
+   * Returns the invariant formed by merging the given SequenceStringElementsAreEmail invariants.
+   * The result has seen a non-null element if any of the given invariants has.
    *
-   * @param invs list of invariants to merge. The invariants must all be of the same type and should
-   *     come from the children of parent_ppt.
-   * @param parent_ppt slice that will contain the new invariant
+   * @param invs a list of invariants to merge. The invariants must all be of the same type and
+   *     should come from the children of parent_ppt.
+   * @param parent_ppt the slice that will contain the new invariant
+   * @return the merged invariant
    */
   @Override
   public @Nullable Invariant merge(List<Invariant> invs, PptSlice parent_ppt) {

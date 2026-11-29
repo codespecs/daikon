@@ -16,8 +16,8 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are URLs. Prints as {@code All the elements of
- * x are URLs}
+ * Indicates that all elements of an array of strings are public web URLs, as defined by {@link
+ * IsUrl}. Prints as {@code All the elements of x are URLs}.
  */
 public class SequenceStringElementsAreUrl extends SingleStringSequenceFormat {
 
@@ -150,13 +150,13 @@ public class SequenceStringElementsAreUrl extends SingleStringSequenceFormat {
   }
 
   /**
-   * Merge the invariants in invs to form a new invariant. Each must be a
-   * SequenceStringElementsAreUrl invariant. This code finds all of the SequenceStringElementsAreUrl
-   * values from each of the invariants and returns the merged invariant (if any).
+   * Returns the invariant formed by merging the given SequenceStringElementsAreUrl invariants. The
+   * result has seen a non-null element if any of the given invariants has.
    *
-   * @param invs list of invariants to merge. The invariants must all be of the same type and should
-   *     come from the children of parent_ppt.
-   * @param parent_ppt slice that will contain the new invariant
+   * @param invs a list of invariants to merge. The invariants must all be of the same type and
+   *     should come from the children of parent_ppt.
+   * @param parent_ppt the slice that will contain the new invariant
+   * @return the merged invariant
    */
   @Override
   public @Nullable Invariant merge(List<Invariant> invs, PptSlice parent_ppt) {
