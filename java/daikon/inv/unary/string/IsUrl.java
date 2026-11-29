@@ -2,18 +2,23 @@ package daikon.inv.unary.string;
 
 import daikon.PptSlice;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.checker.regex.qual.Regex;
-import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
-/** Indicates that the value of a string variable is always a URL. Prints as {@code is Url}. */
-public class IsUrl extends SingleStringFormat {
+/**
+ * Indicates that the value of a string variable is always a public web URL. Prints as {@code x is
+ * Url}.
+ *
+ * <p>The URL's scheme must be http, https, or ftp. Its host must be a bracketed IPv6 address, a
+ * public IPv4 address, or a domain name with a top-level domain such as {@code .com}. Therefore,
+ * this invariant does not hold for a variable that holds URLs such as {@code
+ * http://localhost:8080/} or {@code http://192.168.1.5/}.
+ */
+public class IsUrl extends SingleStringMatches {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -37,7 +42,7 @@ public class IsUrl extends SingleStringFormat {
    * Returns a regex for 0 to {@code n} groups of {@code h16}, each followed by a colon, and then a
    * final {@code h16}; the whole is optional. This is {@code [ *n( h16 ":" ) h16 ]} in RFC 3986.
    *
-   * @param n the maximum number of colon-terminated groups before the final group
+   * @param n a maximum number of colon-terminated groups before the final group
    * @return a regex for an optional sequence of 1 to {@code n + 1} colon-separated groups
    */
   @SuppressWarnings("regex:return") // a "{0,n}" quantifier with a nonnegative int is legal
@@ -66,7 +71,7 @@ public class IsUrl extends SingleStringFormat {
    * Matches a URL. Source: <a
    * href="https://mathiasbynens.be/demo/url-regex">https://mathiasbynens.be/demo/url-regex</a>
    */
-  public static Pattern PATTERN =
+  public static final Pattern PATTERN =
       Pattern.compile(
           "^"
               // Protocol of the URL: 'http', 'https', or 'ftp', followed by '://'.
@@ -151,6 +156,11 @@ public class IsUrl extends SingleStringFormat {
     return new IsUrl(slice);
   }
 
+  @Override
+  protected boolean matches(String v) {
+    return PATTERN.matcher(v).matches();
+  }
+
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsUrl this, OutputFormat format) {
@@ -158,32 +168,5 @@ public class IsUrl extends SingleStringFormat {
       return format_unimplemented(format);
     }
     return var().name() + " is Url";
-  }
-
-  @Override
-  public InvariantStatus check_modified(String v, int count) {
-    Matcher matcher = PATTERN.matcher(v);
-
-    if (matcher.matches()) {
-      return InvariantStatus.NO_CHANGE;
-    }
-    return InvariantStatus.FALSIFIED;
-  }
-
-  @Override
-  public InvariantStatus add_modified(String v, int count) {
-    return check_modified(v, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof IsUrl;
-    return true;
   }
 }

@@ -2,21 +2,16 @@ package daikon.inv.unary.string;
 
 import daikon.PptSlice;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that the string variable always represents a number. Prints as {@code x is Numeric}.
  */
-public class IsNumeric extends SingleStringFormat {
+public class IsNumeric extends SingleStringMatches {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
@@ -26,7 +21,7 @@ public class IsNumeric extends SingleStringFormat {
    * trailing "." without any fractional digits. Forbids leading "." without any whole-number
    * digits.
    */
-  public static Pattern PATTERN =
+  public static final Pattern PATTERN =
       Pattern.compile(
           "^"
               // Optional plus or minus sign
@@ -82,13 +77,21 @@ public class IsNumeric extends SingleStringFormat {
     return new IsNumeric(slice);
   }
 
+  @Override
+  protected boolean matches(String v) {
+    return PATTERN.matcher(v).matches();
+  }
+
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsNumeric this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
+        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
+        return format_unimplemented(format);
       case ESCJAVA:
-        // ESC/Java cannot reason about string contents.
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
         return format_unimplemented(format);
       case DAIKON:
         return var().name() + " is Numeric";
@@ -98,64 +101,8 @@ public class IsNumeric extends SingleStringFormat {
         return "daikon.inv.unary.string.IsNumeric.PATTERN.matcher("
             + var().name_using(format)
             + ").matches()";
-      case SIMPLIFY:
-        return "(isNumeric " + var().simplify_name() + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }
-  }
-
-  @Override
-  public InvariantStatus check_modified(String v, int count) {
-    Matcher matcher = PATTERN.matcher(v);
-
-    if (matcher.matches()) {
-      return InvariantStatus.NO_CHANGE;
-    }
-    return InvariantStatus.FALSIFIED;
-  }
-
-  @Override
-  public InvariantStatus add_modified(String v, int count) {
-    return check_modified(v, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof IsNumeric;
-    return true;
-  }
-
-  @SideEffectFree
-  @Override
-  public IsNumeric clone(@GuardSatisfied IsNumeric this) {
-    IsNumeric result = (IsNumeric) super.clone();
-    return result;
-  }
-
-  /**
-   * Merge the invariants in invs to form a new invariant. Each must be a IsNumeric invariant. This
-   * code finds all of the IsNumeric values from each of the invariants and returns the merged
-   * invariant (if any).
-   *
-   * @param invs list of invariants to merge. The invariants must all be of the same type and should
-   *     come from the children of parent_ppt.
-   * @param parent_ppt slice that will contain the new invariant
-   */
-  @Override
-  public @Nullable Invariant merge(List<Invariant> invs, PptSlice parent_ppt) {
-
-    // Create the initial parent invariant from the first child
-    IsNumeric first = (IsNumeric) invs.get(0);
-    IsNumeric result = first.clone();
-    result.ppt = parent_ppt;
-
-    return result;
   }
 }
