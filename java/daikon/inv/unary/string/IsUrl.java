@@ -10,13 +10,16 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a public web URL. Prints as {@code x is
- * Url}.
+ * Indicates that the value of a string variable is always an http, https, or ftp URL. Prints as
+ * {@code x is a URL}.
  *
- * <p>The URL's scheme must be http, https, or ftp. Its host must be a bracketed IPv6 address, a
- * public IPv4 address, or a domain name with a top-level domain such as {@code .com}. Therefore,
- * this invariant does not hold for a variable that holds URLs such as {@code
- * http://localhost:8080/} or {@code http://192.168.1.5/}.
+ * <p>The URL's host must be a domain name with a top-level domain such as {@code .com}, a bracketed
+ * IPv6 address, or an IPv4 address. An IPv4 address must not be in the loopback, link-local, or
+ * private ranges (127.0.0.0/8, 169.254.0.0/16, 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16), and
+ * must not end in .0 or .255. Therefore, this invariant does not hold for a variable that holds
+ * URLs such as {@code http://localhost:8080/} or {@code http://192.168.1.5/}. IPv6 addresses have
+ * no such restriction, so {@code http://[::1]/} is a URL. A port, if present, must be at most
+ * 65535.
  */
 public class IsUrl extends SingleStringMatches {
 
@@ -100,18 +103,22 @@ public class IsUrl extends SingleStringMatches {
                   + "(?!192\\.168(?:\\.\\d{1,3}){2})"
                   // Private network (2)
                   + "(?!172\\.(?:1[6-9]|2\\d|3[0-1])(?:\\.\\d{1,3}){2})"
-                  // IPv4 address
-                  + "(?:[1-9]\\d?|1\\d\\d|2[01]\\d|22[0-3])(?:\\.(?:1?\\d{1,2}|2[0-4]\\d|25[0-5])){2}(?:\\.(?:[1-9]\\d?|1\\d\\d|2[0-4]\\d|25[0-4]))"
+                  // IPv4 address, without leading zeros in any octet.  The first octet excludes
+                  // multicast and reserved addresses; the last octet excludes 0 and 255.
+                  + "(?:[1-9]\\d?|1\\d\\d|2[01]\\d|22[0-3])(?:\\.(?:[1-9]?\\d|1\\d\\d|2[0-4]\\d|25[0-5])){2}(?:\\.(?:[1-9]\\d?|1\\d\\d|2[0-4]\\d|25[0-4]))"
                   + "|"
                   // Domain name.  Each label is written as runs of non-hyphen characters
                   // separated by one or more hyphens (as in "xn--"), so a label neither starts nor
                   // ends with a hyphen.  Because the runs and the separators use disjoint
                   // characters, there is no ambiguity and no exponential backtracking.
-                  + "(?:[\\w\\x{00a1}-\\x{ffff}]+(?:-+[\\w\\x{00a1}-\\x{ffff}]+)*)(?:\\.[\\w\\x{00a1}-\\x{ffff}]+(?:-+[\\w\\x{00a1}-\\x{ffff}]+)*)*(?:\\.(?:[a-zA-Z\\x{00a1}-\\x{ffff}]{2,}))"
+                  + "(?:[\\w\\x{00a1}-\\x{ffff}]+(?:-+[\\w\\x{00a1}-\\x{ffff}]+)*)(?:\\.[\\w\\x{00a1}-\\x{ffff}]+(?:-+[\\w\\x{00a1}-\\x{ffff}]+)*)*"
+                  // Top-level domain: letters, or an internationalized domain name in its
+                  // ASCII ("xn--") form, such as "xn--p1ai".
+                  + "(?:\\.(?:[a-zA-Z\\x{00a1}-\\x{ffff}]{2,}|(?i:xn)--[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*))"
                   // end of IPv6 address OR IPv4 address OR domain name
                   + ")")
-              // Optional port number
-              + "(?::\\d{1,5})?"
+              // Optional port number, from 0 to 65535, possibly with leading zeros
+              + "(?::0*(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d\\d|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4}))?"
               // Optional path, query, or fragment
               + "(?:[/?#][^\\s]*)?"
               + "$");
@@ -167,6 +174,6 @@ public class IsUrl extends SingleStringMatches {
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return var().name() + " is Url";
+    return var().name() + " is a URL";
   }
 }

@@ -46,9 +46,10 @@ Daikon:
   invariants that Daikon prints, including combined exit points.
 * Daikon supports the following new invariants, over strings and sequences of
   strings; all of them are enabled by default:
-  * IsUrl (for public web URLs, so not for hosts such as `localhost` or
-    `192.168.1.5`)
-  * IsNumeric
+  * IsUrl (for http, https, and ftp URLs, but not for hosts such as
+    `localhost` or `192.168.1.5`)
+  * IsNumeric (for decimal notation such as `-1,234.5`, but not for exponents
+    such as `1.0E10`)
   * IsEmail
   * IsDateYYYYMMDD
   * IsDateDDMMYYYY

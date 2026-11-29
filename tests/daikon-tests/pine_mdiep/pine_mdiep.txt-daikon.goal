@@ -7412,7 +7412,7 @@ s == "150"
 val has only one value
 val[0] >= 0
 minmum one of { 0, 14 }
-errbuf is Numeric
+errbuf is numeric
 errbuf is printable
 varname is printable
 (val[0] == 0) ==> (minmum == 0)

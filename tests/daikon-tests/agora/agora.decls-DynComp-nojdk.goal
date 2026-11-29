@@ -1,5 +1,5 @@
 // Declarations for agora.AgoraTest
-// Declarations written 2026-11-24T21:25:52.206864647 by daikon.DynComp
+// Declarations written 2026-11-28T22:28:41.804163247 by daikon.DynComp
 
 decl-version 2.0
 var-comparability implicit
@@ -58,7 +58,7 @@ variable args[..].toString
   flags synthetic to_string
   comparability 4[6]
 
-ppt agora.AgoraTest.main(java.lang.String[]):::EXIT55
+ppt agora.AgoraTest.main(java.lang.String[]):::EXIT101
 ppt-type subexit
 variable args
   var-kind variable
@@ -124,7 +124,7 @@ variable lst.getClass().getName()
   flags synthetic classname non_null
   comparability 1
 
-ppt agora.AgoraTest.emptySequence(java.util.List):::EXIT57
+ppt agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 ppt-type subexit
 variable this
   var-kind variable
@@ -182,7 +182,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.emptyString(java.lang.String):::EXIT59
+ppt agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 ppt-type subexit
 variable this
   var-kind variable
@@ -226,7 +226,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.stringParameter1(java.lang.String):::EXIT61
+ppt agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 ppt-type subexit
 variable this
   var-kind variable
@@ -270,7 +270,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.stringParameter2(java.lang.String):::EXIT63
+ppt agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 ppt-type subexit
 variable this
   var-kind variable
@@ -292,7 +292,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.stringParameter3(java.lang.String):::ENTER
+ppt agora.AgoraTest.urlParameter(java.lang.String):::ENTER
 ppt-type enter
 variable this
   var-kind variable
@@ -314,7 +314,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.stringParameter3(java.lang.String):::EXIT65
+ppt agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
 ppt-type subexit
 variable this
   var-kind variable
@@ -335,6 +335,238 @@ variable s.toString
   function-args s
   flags synthetic to_string
   comparability 3
+
+ppt agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+ppt-type enter
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 4
+variable s
+  var-kind variable
+  dec-type java.lang.String
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable s.toString
+  var-kind function toString()
+  dec-type java.lang.String
+  rep-type java.lang.String
+  function-args s
+  flags synthetic to_string
+  comparability 3
+
+ppt agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+ppt-type subexit
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 4
+variable s
+  var-kind variable
+  dec-type java.lang.String
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable s.toString
+  var-kind function toString()
+  dec-type java.lang.String
+  rep-type java.lang.String
+  function-args s
+  flags synthetic to_string
+  comparability 3
+
+ppt agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+ppt-type enter
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 4
+variable s
+  var-kind variable
+  dec-type java.lang.String
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable s.toString
+  var-kind function toString()
+  dec-type java.lang.String
+  rep-type java.lang.String
+  function-args s
+  flags synthetic to_string
+  comparability 3
+
+ppt agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT115
+ppt-type subexit
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 4
+variable s
+  var-kind variable
+  dec-type java.lang.String
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable s.toString
+  var-kind function toString()
+  dec-type java.lang.String
+  rep-type java.lang.String
+  function-args s
+  flags synthetic to_string
+  comparability 3
+
+ppt agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+ppt-type enter
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 5
+variable a
+  var-kind variable
+  dec-type java.lang.String[]
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable a.getClass().getName()
+  var-kind function getClass().getName()
+  dec-type java.lang.Class
+  rep-type java.lang.String
+  function-args a
+  flags synthetic classname non_null
+  comparability 1
+variable a[..]
+  var-kind array
+  array 1
+  dec-type java.lang.String[]
+  rep-type hashcode[]
+  comparability 3[6]
+variable a[..].toString
+  var-kind function toString()
+  array 1
+  dec-type java.lang.String[]
+  rep-type java.lang.String[]
+  function-args a[]
+  flags synthetic to_string
+  comparability 4[7]
+
+ppt agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+ppt-type subexit
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 5
+variable a
+  var-kind variable
+  dec-type java.lang.String[]
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable a.getClass().getName()
+  var-kind function getClass().getName()
+  dec-type java.lang.Class
+  rep-type java.lang.String
+  function-args a
+  flags synthetic classname non_null
+  comparability 1
+variable a[..]
+  var-kind array
+  array 1
+  dec-type java.lang.String[]
+  rep-type hashcode[]
+  comparability 3[6]
+variable a[..].toString
+  var-kind function toString()
+  array 1
+  dec-type java.lang.String[]
+  rep-type java.lang.String[]
+  function-args a[]
+  flags synthetic to_string
+  comparability 4[7]
+
+ppt agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+ppt-type enter
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 5
+variable a
+  var-kind variable
+  dec-type java.lang.String[]
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable a.getClass().getName()
+  var-kind function getClass().getName()
+  dec-type java.lang.Class
+  rep-type java.lang.String
+  function-args a
+  flags synthetic classname non_null
+  comparability 1
+variable a[..]
+  var-kind array
+  array 1
+  dec-type java.lang.String[]
+  rep-type hashcode[]
+  comparability 3[6]
+variable a[..].toString
+  var-kind function toString()
+  array 1
+  dec-type java.lang.String[]
+  rep-type java.lang.String[]
+  function-args a[]
+  flags synthetic to_string
+  comparability 4[7]
+
+ppt agora.AgoraTest.nullArray(java.lang.String[]):::EXIT119
+ppt-type subexit
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 5
+variable a
+  var-kind variable
+  dec-type java.lang.String[]
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable a.getClass().getName()
+  var-kind function getClass().getName()
+  dec-type java.lang.Class
+  rep-type java.lang.String
+  function-args a
+  flags synthetic classname non_null
+  comparability 1
+variable a[..]
+  var-kind array
+  array 1
+  dec-type java.lang.String[]
+  rep-type hashcode[]
+  comparability 3[6]
+variable a[..].toString
+  var-kind function toString()
+  array 1
+  dec-type java.lang.String[]
+  rep-type java.lang.String[]
+  function-args a[]
+  flags synthetic to_string
+  comparability 4[7]
 
 ppt agora.AgoraTest.equals(java.lang.Object):::ENTER
 ppt-type enter

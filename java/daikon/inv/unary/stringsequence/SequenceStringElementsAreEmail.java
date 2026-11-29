@@ -9,8 +9,8 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are emails. Prints as {@code All the elements
- * of x are emails}.
+ * Indicates that all elements of an array of strings are email addresses, as defined by {@link
+ * IsEmail}. Prints as {@code All the elements of x are email addresses}.
  */
 public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatch {
 
@@ -74,6 +74,6 @@ public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatc
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return "All the elements of " + var().name() + " are emails";
+    return "All the elements of " + var().name() + " are email addresses";
   }
 }

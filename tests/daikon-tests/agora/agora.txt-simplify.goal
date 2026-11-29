@@ -4,6 +4,15 @@ agora.AgoraTest:::OBJECT
 ===========================================================================
 agora.AgoraTest.AgoraTest():::EXIT
 ===========================================================================
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+warning: method daikon.inv.unary.string.IsEmail.format(OutputFormat:Simplify) needs to be implemented: s.toString is an email address
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT
+(EQ (select |toString| |s|) (select |toString| |__orig__s|))
+warning: method daikon.inv.unary.string.IsEmail.format(OutputFormat:Simplify) needs to be implemented: s.toString is an email address
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
+===========================================================================
 agora.AgoraTest.emptySequence(java.util.List):::ENTER
 (AND (EQ (arrayLength |lst|) 0) (FORALL (|i|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |lst|) 1))) (NEQ (select (select elems |lst|) |i|)  null))))
 (EQ (arrayLength |lst|) 0)
@@ -32,6 +41,32 @@ agora.AgoraTest.main(java.lang.String[]):::EXIT
 (AND (EQ (arrayLength |args|) 0) (FORALL (|i|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |args|) 1))) (NEQ (select (select elems |args|) |i|)  null))))
 (EQ (arrayLength |args|) 0)
 ===========================================================================
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+(EQ (typeof |a|) |T_java.lang.String[]|)
+(FORALL (|i|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |a|) 1))) (EQ (select (select elems |a|) |i|) null)))
+(FORALL (|i|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |a|) 1))) (EQ (select |toString| (select (select elems |a|) |i|)) null)))
+===========================================================================
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT
+(FORALL (|i| |j|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |a|) 1)) (<= 0 |j|) (<= |j| (- (arrayLength |__orig__a|) 1)) (EQ |i| |j|)) (EQ (select (select elems |a|) |i|) (select (select elems |__orig__a|) |j|))))
+(FORALL (|i|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |a|) 1))) (EQ (select (select elems |a|) |i|) null)))
+(FORALL (|i|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |a|) 1))) (EQ (select |toString| (select (select elems |a|) |i|)) null)))
+===========================================================================
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+(EQ (typeof |a|) |T_java.lang.String[]|)
+warning: method daikon.inv.unary.stringsequence.SequenceStringElementsAreNumeric.format(OutputFormat:Simplify) needs to be implemented: All the elements of a[].toString are numeric
+===========================================================================
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT
+(FORALL (|i| |j|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |a|) 1)) (<= 0 |j|) (<= |j| (- (arrayLength |__orig__a|) 1)) (EQ |i| |j|)) (EQ (select (select elems |a|) |i|) (select (select elems |__orig__a|) |j|))))
+warning: method daikon.inv.unary.stringsequence.SequenceStringElementsAreNumeric.format(OutputFormat:Simplify) needs to be implemented: All the elements of a[].toString are numeric
+===========================================================================
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+(EQ (hash |s|) (hashcode 1003))
+(EQ (select |toString| |s|) |_string_42|)
+===========================================================================
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT
+(EQ (select |toString| |s|) (select |toString| |__orig__s|))
+(EQ (select |toString| |s|) |_string_42|)
+===========================================================================
 agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
 ===========================================================================
@@ -40,10 +75,19 @@ agora.AgoraTest.stringParameter1(java.lang.String):::EXIT
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
-warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:Simplify) needs to be implemented: s.toString is Numeric
+warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:Simplify) needs to be implemented: s.toString is numeric
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
 (EQ (select |toString| |s|) (select |toString| |__orig__s|))
-warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:Simplify) needs to be implemented: s.toString is Numeric
+warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:Simplify) needs to be implemented: s.toString is numeric
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+warning: method daikon.inv.unary.string.IsUrl.format(OutputFormat:Simplify) needs to be implemented: s.toString is a URL
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT
+(EQ (select |toString| |s|) (select |toString| |__orig__s|))
+warning: method daikon.inv.unary.string.IsUrl.format(OutputFormat:Simplify) needs to be implemented: s.toString is a URL
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
