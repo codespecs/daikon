@@ -25,7 +25,7 @@ public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatc
   /**
    * Creates a new SequenceStringElementsAreEmail.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceStringElementsAreEmail(PptSlice ppt) {
     super(ppt);

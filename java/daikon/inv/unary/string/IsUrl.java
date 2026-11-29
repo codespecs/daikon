@@ -15,14 +15,17 @@ import typequals.prototype.qual.Prototype;
  *
  * <p>The URL's host must be a domain name with a top-level domain such as {@code .com}, a bracketed
  * IPv6 address, or an IPv4 address. A domain name must be at most 253 characters long, which is the
- * limit that DNS imposes, and must not contain an underscore. An IPv4 address must not be in the
- * loopback, link-local, or private ranges (127.0.0.0/8, 169.254.0.0/16, 10.0.0.0/8, 172.16.0.0/12,
- * and 192.168.0.0/16); its first octet must not be 0, nor 224 or more (multicast and reserved
- * addresses); and it must not end in .0 or .255. Therefore, this invariant does not hold for a
- * variable that holds URLs such as {@code http://localhost:8080/}, {@code http://192.168.1.5/}, or
- * {@code http://224.0.0.1/}. IPv6 addresses have no such restriction, so {@code http://[::1]/} is a
- * URL. A port, if present, must be at most 65535; it can be empty, as in {@code
- * http://example.com:/}.
+ * limit that DNS imposes, and must not contain an underscore. A domain name must not end with a
+ * dot, so the fully qualified name {@code http://example.com./} is not a URL. This invariant does
+ * not check the limit of 63 characters that DNS imposes on each label of a domain name. An IPv4
+ * address must not be in the loopback, link-local, or private ranges (127.0.0.0/8, 169.254.0.0/16,
+ * 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16); its first octet must not be 0, nor 224 or more
+ * (multicast and reserved addresses); and it must not end in .0 or .255. Therefore, this invariant
+ * does not hold for a variable that holds URLs such as {@code http://localhost:8080/}, {@code
+ * http://192.168.1.5/}, or {@code http://224.0.0.1/}. IPv6 addresses have no such restriction, so
+ * {@code http://[::1]/} is a URL, but an IPv6 address must not have a zone identifier, as in {@code
+ * http://[fe80::1%25eth0]/}. A port, if present, must be at most 65535; it can be empty, as in
+ * {@code http://example.com:/}.
  */
 public class IsUrl extends SingleStringMatches {
 
@@ -147,7 +150,7 @@ public class IsUrl extends SingleStringMatches {
   /**
    * Creates a new IsUrl.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private IsUrl(PptSlice ppt) {
     super(ppt);

@@ -25,7 +25,7 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMa
   /**
    * Creates a new SequenceStringElementsAreNumeric.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceStringElementsAreNumeric(PptSlice ppt) {
     super(ppt);

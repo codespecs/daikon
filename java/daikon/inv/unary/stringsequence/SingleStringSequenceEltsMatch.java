@@ -31,7 +31,7 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
   /**
    * Creates a new SingleStringSequenceEltsMatch.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SingleStringSequenceEltsMatch(PptSlice ppt) {
     super(ppt);

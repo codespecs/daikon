@@ -50,7 +50,7 @@ public class IsNumeric extends SingleStringMatches {
   /**
    * Creates a new IsNumeric.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private IsNumeric(PptSlice ppt) {
     super(ppt);

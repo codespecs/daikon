@@ -15,7 +15,8 @@ import typequals.prototype.qual.Prototype;
  * <p>An email address must be at most 254 characters long, and its local part (before the "@") must
  * be at most 64 characters long; these are the limits that RFC 5321 imposes. The last label of a
  * domain name, such as {@code com} in {@code user@example.com}, must start with a letter, so {@code
- * user@1.2.3.4} is not an email address, but {@code user@[1.2.3.4]} is.
+ * user@1.2.3.4} is not an email address, but {@code user@[1.2.3.4]} is. This invariant does not
+ * check the limit of 63 characters that DNS imposes on each label of a domain name.
  */
 public class IsEmail extends SingleStringMatches {
   /** UID for serialization. */
@@ -82,7 +83,7 @@ public class IsEmail extends SingleStringMatches {
   /**
    * Creates a new IsEmail.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private IsEmail(PptSlice ppt) {
     super(ppt);

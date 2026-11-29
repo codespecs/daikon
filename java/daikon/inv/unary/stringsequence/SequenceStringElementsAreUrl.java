@@ -25,7 +25,7 @@ public class SequenceStringElementsAreUrl extends SingleStringSequenceEltsMatch 
   /**
    * Creates a new SequenceStringElementsAreUrl.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceStringElementsAreUrl(PptSlice ppt) {
     super(ppt);

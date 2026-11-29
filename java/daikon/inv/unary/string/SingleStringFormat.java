@@ -26,7 +26,7 @@ public abstract class SingleStringFormat extends SingleString {
   /**
    * Creates a new SingleStringFormat.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SingleStringFormat(PptSlice ppt) {
     super(ppt);

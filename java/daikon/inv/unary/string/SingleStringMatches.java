@@ -18,7 +18,7 @@ public abstract class SingleStringMatches extends SingleStringFormat {
   /**
    * Creates a new SingleStringMatches.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SingleStringMatches(PptSlice ppt) {
     super(ppt);
