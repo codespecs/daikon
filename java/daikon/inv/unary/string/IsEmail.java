@@ -2,12 +2,9 @@ package daikon.inv.unary.string;
 
 import daikon.PptSlice;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -15,7 +12,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string type variable is always an email. Represented as {@code x is
  * Email}.
  */
-public class IsEmail extends SingleStringFormat {
+public class IsEmail extends SingleStringMatches {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
@@ -103,6 +100,11 @@ public class IsEmail extends SingleStringFormat {
     return new IsEmail(slice);
   }
 
+  @Override
+  protected boolean matches(String v) {
+    return PATTERN.matcher(v).matches();
+  }
+
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsEmail this, OutputFormat format) {
@@ -110,32 +112,5 @@ public class IsEmail extends SingleStringFormat {
       return format_unimplemented(format);
     }
     return var().name() + " is Email";
-  }
-
-  @Override
-  public InvariantStatus check_modified(String v, int count) {
-    Matcher matcher = PATTERN.matcher(v);
-
-    if (matcher.matches()) {
-      return InvariantStatus.NO_CHANGE;
-    }
-    return InvariantStatus.FALSIFIED;
-  }
-
-  @Override
-  public InvariantStatus add_modified(String v, int count) {
-    return check_modified(v, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof IsEmail;
-    return true;
   }
 }

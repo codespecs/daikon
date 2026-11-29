@@ -2,13 +2,10 @@ package daikon.inv.unary.string;
 
 import daikon.PptSlice;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.checker.regex.qual.Regex;
-import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -21,7 +18,7 @@ import typequals.prototype.qual.Prototype;
  * this invariant does not hold for a variable that holds URLs such as {@code
  * http://localhost:8080/} or {@code http://192.168.1.5/}.
  */
-public class IsUrl extends SingleStringFormat {
+public class IsUrl extends SingleStringMatches {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -159,6 +156,11 @@ public class IsUrl extends SingleStringFormat {
     return new IsUrl(slice);
   }
 
+  @Override
+  protected boolean matches(String v) {
+    return PATTERN.matcher(v).matches();
+  }
+
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsUrl this, OutputFormat format) {
@@ -166,32 +168,5 @@ public class IsUrl extends SingleStringFormat {
       return format_unimplemented(format);
     }
     return var().name() + " is Url";
-  }
-
-  @Override
-  public InvariantStatus check_modified(String v, int count) {
-    Matcher matcher = PATTERN.matcher(v);
-
-    if (matcher.matches()) {
-      return InvariantStatus.NO_CHANGE;
-    }
-    return InvariantStatus.FALSIFIED;
-  }
-
-  @Override
-  public InvariantStatus add_modified(String v, int count) {
-    return check_modified(v, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof IsUrl;
-    return true;
   }
 }
