@@ -26,7 +26,9 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringFormat {
   /** Boolean. True iff IsTimestampYYYYMMHHThhmmssmm invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /** Matches a timestamp in the form {@code YYYY-MM-DDTHH:MM:SS.mmmZ}. Milliseconds are optional. */
+  /**
+   * Matches a timestamp in the form {@code YYYY-MM-DDTHH:MM:SS.mmmZ}. Milliseconds are optional.
+   */
   public static final Pattern PATTERN =
       Pattern.compile(
           "^"
