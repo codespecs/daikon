@@ -40,6 +40,9 @@ fi
 
 make compile daikon.jar
 
+# Unit tests
+make junit
+
 # Scripts
 make -C scripts kmeans
 make -C tests/script-tests/dtrace-diff
