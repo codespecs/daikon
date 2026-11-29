@@ -983,6 +983,9 @@ txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 # A plain "$(call goal_name,%...)" would be expanded when this file is read,
 # while "%" is still literal, so it would always yield the ".goal" file and
 # never a Java-version-specific ".goal.jNN" file.
+# Secondary expansion applies to every rule defined after this point, including
+# the rules in each Makefile that includes this one.  In those rules, write "$$"
+# for each literal "$" in a prerequisite.
 .SECONDEXPANSION:
 
 # Special case for merge: we want to keep track of whitespace
@@ -991,7 +994,7 @@ txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
 	-rm -f $@
-	-diff -u --strip-trailing-cr $(call goal_name, $*-merge-jml) $*-merge-jml > $@ 2>&1
+	-diff -u --strip-trailing-cr $(call goal_name,$*-merge-jml) $*-merge-jml > $@ 2>&1
 	cat $@
 
 # Special case for DynComp: we need to ignore date/time stamp
@@ -1018,7 +1021,7 @@ txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 # (Another downside is that starting a new process and re-reading the Makefile
 # may be inefficient, but I don't see a way around that either.)
 %.diff: force
-	@[ -f $*.goal ] || { echo "File $*.goal does not exist!"; exit 1; }
+	@[ -f $(call goal_name,$*) ] || { echo "File $(strip $(call goal_name,$*)) does not exist!"; exit 1; }
 	@([ -f $@ ] && mv -f $@ $@-implementation) || true
 	@echo "Failed to build $*" > $@
 	$(MAKE) $@-implementation
@@ -1031,7 +1034,7 @@ txt-jaif-diff: $(PROJECT_FILE).txt-jaif.diff
 	@echo "### textual diff (${PROJECT_FILE})"
 	@echo
 	-rm -f $@
-	-diff -bu $(call goal_name, $*) $* > $@ 2>&1
+	-diff -bu $(call goal_name,$*) $* > $@ 2>&1
 
 #  echo "  make update-goals   : copies the output to the .goal file"
 ifndef NO_MERGE
@@ -1295,7 +1298,7 @@ $(RTC_SCRATCH)/violations.txt: $(SCRATCH_FOR_DAIKON)/.copy-timestamp \
 	cd $(RTC_SCRATCH) && ${JAVA} -ea -cp "$(DAIKON_TESTS_CLASSPATH)" daikon.tools.runtimechecker.WriteViolationFile $(RTC_USER_FLAGS) \
 		$(subst /,.,${MAIN_CLASS}) ${MAIN_ARGS}
 rtc-diff: rtc-violations.txt.diff
-rtc-violations.txt.diff: rtc-violations.txt.goal rtc-violations.txt
+rtc-violations.txt.diff: $(call goal_name,rtc-violations.txt) rtc-violations.txt
 	-rm -f $@
 	-diff -u $^ > $@ 2>&1
 	cat $@
