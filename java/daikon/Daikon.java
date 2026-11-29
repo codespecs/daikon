@@ -150,6 +150,7 @@ import daikon.inv.unary.sequence.SeqIndexIntLessEqual;
 import daikon.inv.unary.sequence.SeqIndexIntLessThan;
 import daikon.inv.unary.sequence.SeqIndexIntNonEqual;
 import daikon.inv.unary.string.CompleteOneOfString;
+import daikon.inv.unary.string.FixedLengthString;
 import daikon.inv.unary.string.IsEmail;
 import daikon.inv.unary.string.IsNumeric;
 import daikon.inv.unary.string.IsUrl;
@@ -165,6 +166,7 @@ import daikon.inv.unary.string.dates.IsTimestampYYYYMMHHThhmmssmm;
 import daikon.inv.unary.stringsequence.CommonStringSequence;
 import daikon.inv.unary.stringsequence.EltOneOfString;
 import daikon.inv.unary.stringsequence.OneOfStringSequence;
+import daikon.inv.unary.stringsequence.SequenceFixedLengthString;
 import daikon.inv.unary.stringsequence.SequenceStringElementsAreEmail;
 import daikon.inv.unary.stringsequence.SequenceStringElementsAreNumeric;
 import daikon.inv.unary.stringsequence.SequenceStringElementsAreUrl;
@@ -1577,6 +1579,7 @@ public final class Daikon {
 
       // String formats
       proto_invs.add(IsUrl.get_proto());
+      proto_invs.add(FixedLengthString.get_proto());
       proto_invs.add(IsNumeric.get_proto());
       proto_invs.add(IsEmail.get_proto());
       proto_invs.add(IsDateYYYYMMDD.get_proto());
@@ -1654,6 +1657,7 @@ public final class Daikon {
       proto_invs.add(CommonStringSequence.get_proto());
 
       // String formats
+      proto_invs.add(SequenceFixedLengthString.get_proto());
       proto_invs.add(SequenceStringElementsAreUrl.get_proto());
       proto_invs.add(SequenceStringElementsAreNumeric.get_proto());
       proto_invs.add(SequenceStringElementsAreEmail.get_proto());

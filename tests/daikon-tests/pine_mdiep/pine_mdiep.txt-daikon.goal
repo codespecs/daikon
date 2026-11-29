@@ -5171,6 +5171,7 @@ menu->keys->bind.nch == 2
 menu->keys->bind.ch has only one value
 menu->keys->column == 0
 menu->formatted_hm == 0
+LENGTH(name)==1
 name is printable
 label is printable
 (menu->keys->bind.cmd & keynum) == 0
