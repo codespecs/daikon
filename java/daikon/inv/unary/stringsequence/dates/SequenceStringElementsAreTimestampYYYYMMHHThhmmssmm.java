@@ -17,7 +17,7 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that all elements of an array of strings are timestamps. Prints as {@code All the
- * elements of x are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Milliseconds are optional)}.
+ * elements of x are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)}.
  */
 public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
     extends SingleStringSequenceFormat {
@@ -94,7 +94,7 @@ public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
     }
     return "All the elements of "
         + var().name()
-        + " are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Milliseconds are optional)";
+        + " are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)";
   }
 
   @Override

@@ -15,7 +15,7 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that the value of a string variable is always a timestamp. Prints as {@code x is
- * Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Milliseconds are optional)}.
+ * Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)}.
  */
 public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringFormat {
   /** UID for serialization. */
@@ -26,7 +26,7 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringFormat {
   /** Boolean. True iff IsTimestampYYYYMMHHThhmmssmm invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /** Matches a timestamp in the form {@code YYYY-MM-DDTHH:MM:SS.mmZ}. Milliseconds are optional. */
+  /** Matches a timestamp in the form {@code YYYY-MM-DDTHH:MM:SS.mmmZ}. Milliseconds are optional. */
   public static final Pattern PATTERN =
       Pattern.compile(
           "^"
@@ -95,7 +95,7 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringFormat {
       return format_unimplemented(format);
     }
     return var().name()
-        + " is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Milliseconds are optional)";
+        + " is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)";
   }
 
   /**

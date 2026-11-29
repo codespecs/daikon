@@ -148,21 +148,28 @@ public final class Quant {
   }
 
   /**
-   * Returns true if every non-null element of the given sequence has the given length.
+   * Returns true if every non-null element of the given sequence is a string with the given length.
+   *
+   * <p>The parameter type is {@code Object[]} rather than {@code String[]} so that this method
+   * also accepts the result of {@link #collectObject(Object, String)}, which is used for field
+   * projections such as {@code a[].f}.
    *
    * @param seq a sequence of strings
    * @param length the length that each non-null element of {@code seq} must have
-   * @return true if every non-null element of {@code seq} has length {@code length}; false if
-   *     {@code seq} is null
+   * @return true if every non-null element of {@code seq} is a string of length {@code length};
+   *     false if {@code seq} is null
    */
   @EnsuresNonNullIf(result=true, expression="#1")
   @Pure
-  public static boolean eltsHaveLength(@Nullable String @Nullable [] seq, int length) {
+  public static boolean eltsHaveLength(@Nullable Object @Nullable [] seq, int length) {
     if (seq == null) {
       return false;
     }
-    for (String elt : seq) {
-      if (elt != null && elt.length() != length) {
+    for (Object elt : seq) {
+      if (elt == null) {
+        continue;
+      }
+      if (!(elt instanceof String) || ((String) elt).length() != length) {
         return false;
       }
     }

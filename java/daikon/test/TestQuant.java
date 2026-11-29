@@ -321,6 +321,10 @@ public final class TestQuant {
     assertFalse(Quant.eltsHaveLength(new String[] {"abc", "wxyz"}, 3));
     assertFalse(Quant.eltsHaveLength(new String[] {""}, 3));
     assertFalse(Quant.eltsHaveLength(null, 3));
+    // An Object[], as produced by Quant.collectObject for a field projection.
+    assertTrue(Quant.eltsHaveLength(new Object[] {"abc", null, "xyz"}, 3));
+    assertFalse(Quant.eltsHaveLength(new Object[] {"abc", "wxyz"}, 3));
+    assertFalse(Quant.eltsHaveLength(new Object[] {"abc", 123}, 3));
   }
 
   @Test
