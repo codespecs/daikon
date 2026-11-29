@@ -9,7 +9,13 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the string variable always represents a number. Prints as {@code x is Numeric}.
+ * Indicates that the value of a string variable is always a number in decimal notation, such as
+ * {@code -1,234.5}. Prints as {@code x is numeric}.
+ *
+ * <p>The number has an optional sign, an integer part, and an optional fractional part. The integer
+ * part has no leading zeros, and it can have a comma every three digits. Other notations are not
+ * numeric for this invariant: for example, {@code 007}, {@code 1e5}, {@code 1.0E10}, {@code NaN},
+ * and {@code Infinity}.
  */
 public class IsNumeric extends SingleStringMatches {
   /** UID for serialization. */
@@ -94,7 +100,7 @@ public class IsNumeric extends SingleStringMatches {
         // ESC/Java and Simplify cannot reason about string contents.
         return format_unimplemented(format);
       case DAIKON:
-        return var().name() + " is Numeric";
+        return var().name() + " is numeric";
       case DBCJAVA:
       case JAVA:
       case JML:

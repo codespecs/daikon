@@ -9,8 +9,8 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string type variable is always an email. Represented as {@code x is
- * Email}.
+ * Indicates that the value of a string variable is always an email address. Prints as {@code x is
+ * an email address}.
  */
 public class IsEmail extends SingleStringMatches {
   /** UID for serialization. */
@@ -111,6 +111,6 @@ public class IsEmail extends SingleStringMatches {
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return var().name() + " is Email";
+    return var().name() + " is an email address";
   }
 }

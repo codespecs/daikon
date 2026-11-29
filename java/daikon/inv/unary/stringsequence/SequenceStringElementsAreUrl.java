@@ -9,8 +9,8 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are public web URLs, as defined by {@link
- * IsUrl}. Prints as {@code All the elements of x are URLs}.
+ * Indicates that all elements of an array of strings are http, https, or ftp URLs, as defined by
+ * {@link IsUrl}. Prints as {@code All the elements of x are URLs}.
  */
 public class SequenceStringElementsAreUrl extends SingleStringSequenceEltsMatch {
 

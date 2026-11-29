@@ -4328,7 +4328,7 @@ return.denom == 0
 orig(ratStr) has only one value
 ===========================================================================
 PolyCalc.RatNum.parse(java.lang.String):::EXIT267
-ratStr.toString is Numeric
+ratStr.toString is numeric
 return.denom == 1
 ===========================================================================
 PolyCalc.RatNum.parse(java.lang.String):::EXIT273
@@ -5282,71 +5282,71 @@ this.numer != this.denom
 PolyCalc.RatNum.unparse():::EXIT137
 (this.numer >= 1)  <==>  (this.numer >= this.denom)
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(denom < 0)"
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not((denom == 0))"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(orig((denom == 0)))"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="(this.denom != 0)&&(this.numer < 0)"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not((this.denom != 0)&&(this.numer < 0))"
 this.numer >= 0
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="orig((this.denom != 0)&&(this.numer < 0))"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(orig((this.denom != 0)&&(this.numer < 0)))"
 this.numer >= 0
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="(this.denom == 0)||(this.numer > 0)"
 this.numer >= 1
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 this.numer >= this.denom
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not((this.denom == 0)||(this.numer > 0))"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="orig((this.denom == 0)||(this.numer > 0))"
 this.numer >= 1
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 this.numer >= this.denom
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(orig((this.denom == 0)||(this.numer > 0)))"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(rn.isNaN())"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(orig(rn.isNaN()))"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(isNaN())"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(orig(isNaN()))"
 this.denom == 1
-return.toString is Numeric
+return.toString is numeric
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT137;condition="not(denom != 1)"
 ===========================================================================
@@ -5532,7 +5532,7 @@ this.numer == orig(this.numer)
 this.denom == orig(this.denom)
 this.denom == 1
 return != null
-return.toString is Numeric
+return.toString is numeric
 return.toString is printable
 ===========================================================================
 PolyCalc.RatNum.unparse():::EXIT;condition="orig(denom != 1)"
@@ -5548,7 +5548,7 @@ this.numer == orig(this.numer)
 this.denom == orig(this.denom)
 this.denom == 1
 return != null
-return.toString is Numeric
+return.toString is numeric
 return.toString is printable
 ===========================================================================
 PolyCalc.RatPoly:::OBJECT

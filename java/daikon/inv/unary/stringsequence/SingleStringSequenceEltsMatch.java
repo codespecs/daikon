@@ -3,7 +3,6 @@ package daikon.inv.unary.stringsequence;
 import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
-import daikon.inv.ValueSet.ValueSetStringArray;
 import java.util.List;
 import org.checkerframework.checker.interning.qual.Interned;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -23,8 +22,9 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
   static final long serialVersionUID = 20261128L;
 
   /**
-   * True if every element of every sample is null. Without this field, the invariant would be
-   * reported for a variable whose arrays contain only null elements.
+   * True if no sample has had a non-null element. This is also true if there have been no samples
+   * or if every array has been empty. Without this field, the invariant would be reported for a
+   * variable whose arrays contain only null elements.
    */
   private boolean allElementsAreNull = true;
 
@@ -63,7 +63,7 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
   @Override
   public InvariantStatus add_modified(@Interned String @Interned [] a, int count) {
     InvariantStatus status = check_modified(a, count);
-    if (status != InvariantStatus.FALSIFIED && hasNonNullElement(a)) {
+    if (allElementsAreNull && status != InvariantStatus.FALSIFIED && hasNonNullElement(a)) {
       allElementsAreNull = false;
     }
     return status;
@@ -71,21 +71,10 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
 
   @Override
   protected double computeConfidence() {
-    // If there are no samples over the variable, the invariant is unjustified.
-    if (ppt.num_samples() == 0) {
-      return CONFIDENCE_UNJUSTIFIED;
-    }
-
-    // If the array never has any elements, the invariant is unjustified.
-    ValueSetStringArray vs = (ValueSetStringArray) var().get_value_set();
-    if (vs.elem_cnt() == 0) {
-      return CONFIDENCE_UNJUSTIFIED;
-    }
-
+    // This also covers the cases of no samples and of arrays that are always empty.
     if (allElementsAreNull) {
       return CONFIDENCE_UNJUSTIFIED;
     }
-
     return 1 - Math.pow(.1, ppt.num_samples());
   }
 

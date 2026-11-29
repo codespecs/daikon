@@ -9,8 +9,8 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the characters of all the elements of an array of strings are always numeric.
- * Prints as {@code All the elements of x are Numeric}.
+ * Indicates that all elements of an array of strings are numbers in decimal notation, as defined by
+ * {@link IsNumeric}. Prints as {@code All the elements of x are numeric}.
  */
 public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMatch {
 
@@ -74,6 +74,6 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMa
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return "All the elements of " + var().name() + " are Numeric";
+    return "All the elements of " + var().name() + " are numeric";
   }
 }
