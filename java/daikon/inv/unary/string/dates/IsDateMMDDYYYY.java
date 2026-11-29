@@ -4,12 +4,10 @@ import static daikon.inv.unary.string.dates.DateRegexes.*;
 
 import daikon.PptSlice;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import daikon.inv.unary.string.SingleStringFormat;
+import daikon.inv.unary.string.SingleStringMatches;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -17,7 +15,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string variable is always a date following the format MM/DD/YYYY,
  * MM-DD-YYYY, or MM.DD.YYYY. Prints as {@code x is a Date. Format: MM/DD/YYYY}.
  */
-public class IsDateMMDDYYYY extends SingleStringFormat {
+public class IsDateMMDDYYYY extends SingleStringMatches {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
@@ -78,6 +76,11 @@ public class IsDateMMDDYYYY extends SingleStringFormat {
     return new IsDateMMDDYYYY(slice);
   }
 
+  @Override
+  protected boolean matches(String v) {
+    return isValid(v);
+  }
+
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsDateMMDDYYYY this, OutputFormat format) {
@@ -97,30 +100,5 @@ public class IsDateMMDDYYYY extends SingleStringFormat {
   public static boolean isValid(String v) {
     return PATTERN.matcher(v).matches()
         && isCalendarDate(v.substring(6, 10), v.substring(0, 2), v.substring(3, 5));
-  }
-
-  @Override
-  public InvariantStatus check_modified(String v, int count) {
-    if (isValid(v)) {
-      return InvariantStatus.NO_CHANGE;
-    }
-    return InvariantStatus.FALSIFIED;
-  }
-
-  @Override
-  public InvariantStatus add_modified(String v, int count) {
-    return check_modified(v, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof IsDateMMDDYYYY;
-    return true;
   }
 }

@@ -4,6 +4,15 @@ this has only one value
 ===========================================================================
 agora.AgoraTest.AgoraTest():::EXIT
 ===========================================================================
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+s.toString is an email address
+s.toString is printable
+===========================================================================
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is an email address
+s.toString is printable
+===========================================================================
 agora.AgoraTest.emptySequence(java.util.List):::ENTER
 lst[] == []
 lst[].getClass().getName() == []
@@ -32,6 +41,32 @@ args[] == orig(args[])
 args[] == []
 args[].toString == []
 ===========================================================================
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+a[] elements == null
+a[].toString elements == null
+===========================================================================
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+a[] elements == null
+a[].toString elements == null
+===========================================================================
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+All the elements of a[].toString are numeric
+===========================================================================
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+All the elements of a[].toString are numeric
+===========================================================================
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+s has only one value
+s.toString == "42"
+===========================================================================
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString == "42"
+===========================================================================
 agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 s.toString is printable
 ===========================================================================
@@ -40,10 +75,19 @@ s.toString == orig(s.toString)
 s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
-s.toString is Numeric
+s.toString is numeric
 s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
 s.toString == orig(s.toString)
-s.toString is Numeric
+s.toString is numeric
+s.toString is printable
+===========================================================================
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+s.toString is a URL
+s.toString is printable
+===========================================================================
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is a URL
 s.toString is printable

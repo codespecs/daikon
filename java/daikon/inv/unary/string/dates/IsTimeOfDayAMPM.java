@@ -4,13 +4,10 @@ import static daikon.inv.unary.string.dates.DateRegexes.*;
 
 import daikon.PptSlice;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import daikon.inv.unary.string.SingleStringFormat;
-import java.util.regex.Matcher;
+import daikon.inv.unary.string.SingleStringMatches;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -18,7 +15,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string variable is always a time in 12-hour format. Prints as
  * {@code x is time of day: HH:MM PM 12-hour format, optional leading 0}.
  */
-public class IsTimeOfDayAMPM extends SingleStringFormat {
+public class IsTimeOfDayAMPM extends SingleStringMatches {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
@@ -72,6 +69,11 @@ public class IsTimeOfDayAMPM extends SingleStringFormat {
     return new IsTimeOfDayAMPM(slice);
   }
 
+  @Override
+  protected boolean matches(String v) {
+    return PATTERN.matcher(v).matches();
+  }
+
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsTimeOfDayAMPM this, OutputFormat format) {
@@ -81,32 +83,5 @@ public class IsTimeOfDayAMPM extends SingleStringFormat {
     return var().name()
         + " is time of day: HH:MM PM 12-hour format, optional leading 0, mandatory meridiems"
         + " (AM/PM)";
-  }
-
-  @Override
-  public InvariantStatus check_modified(String v, int count) {
-    Matcher matcher = PATTERN.matcher(v);
-
-    if (matcher.matches()) {
-      return InvariantStatus.NO_CHANGE;
-    }
-    return InvariantStatus.FALSIFIED;
-  }
-
-  @Override
-  public InvariantStatus add_modified(String v, int count) {
-    return check_modified(v, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof IsTimeOfDayAMPM;
-    return true;
   }
 }

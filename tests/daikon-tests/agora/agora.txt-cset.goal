@@ -54,13 +54,57 @@ Variable sets for agora.AgoraTest.stringParameter2(java.lang.String s) exit
   [1] [String s.toString]
   [1] [this]
 
-Variable sets for agora.AgoraTest.stringParameter3(java.lang.String s) enter
+Variable sets for agora.AgoraTest.urlParameter(java.lang.String s) enter
   [1] [Parameter s]
   [1] [String s.toString]
   [1] [this]
-Variable sets for agora.AgoraTest.stringParameter3(java.lang.String s) exit
+Variable sets for agora.AgoraTest.urlParameter(java.lang.String s) exit
   [1] [Parameter s]
   [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.emailParameter(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.emailParameter(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.oneNumericValue(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.oneNumericValue(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.numericArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.numericArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.nullArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.nullArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
   [1] [this]
 
 Variable sets for agora.AgoraTest.equals(java.lang.Object obj) enter

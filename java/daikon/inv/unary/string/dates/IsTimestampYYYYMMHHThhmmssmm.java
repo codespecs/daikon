@@ -4,12 +4,10 @@ import static daikon.inv.unary.string.dates.DateRegexes.*;
 
 import daikon.PptSlice;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import daikon.inv.unary.string.SingleStringFormat;
+import daikon.inv.unary.string.SingleStringMatches;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -17,7 +15,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string variable is always a timestamp. Prints as {@code x is
  * Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)}.
  */
-public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringFormat {
+public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringMatches {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
@@ -89,6 +87,11 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringFormat {
     return new IsTimestampYYYYMMHHThhmmssmm(slice);
   }
 
+  @Override
+  protected boolean matches(String v) {
+    return isValid(v);
+  }
+
   @SideEffectFree
   @Override
   public String format_using(
@@ -113,30 +116,5 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringFormat {
     }
     // The value starts with YYYY-MM-DD.
     return isCalendarDate(v.substring(0, 4), v.substring(5, 7), v.substring(8, 10));
-  }
-
-  @Override
-  public InvariantStatus check_modified(String v, int count) {
-    if (isValid(v)) {
-      return InvariantStatus.NO_CHANGE;
-    }
-    return InvariantStatus.FALSIFIED;
-  }
-
-  @Override
-  public InvariantStatus add_modified(String v, int count) {
-    return check_modified(v, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof IsTimestampYYYYMMHHThhmmssmm;
-    return true;
   }
 }
