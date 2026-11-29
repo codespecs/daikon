@@ -70,6 +70,13 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
   }
 
   @Override
+  public InvariantStatus add_unmodified(@Interned String @Interned [] a, int count) {
+    // An unmodified sample is evidence too, just as SingleStringMatches counts it via
+    // ppt.num_samples().
+    return add_modified(a, count);
+  }
+
+  @Override
   protected double computeConfidence() {
     // This also covers the cases of no samples and of arrays that are always empty.
     if (samplesWithNonNullElement == 0) {

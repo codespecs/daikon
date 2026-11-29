@@ -24,7 +24,8 @@ public class HtmlToTexinfo {
   static {
     // Javadoc actually permits matched braces.  Expand this in the future when needed.
     // javadocInlineTag = Pattern.compile("\\{@code ([^{}]*?)\\}");
-    javadocInlineTag = Pattern.compile("\\{@(code|link)[ \n]+([^{}]*?(\\{[^{}]*?\\}[^{}]*?)?)\\}");
+    // The tag's text may contain any number of brace pairs, but they may not be nested.
+    javadocInlineTag = Pattern.compile("\\{@(code|link)[ \n]+([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\}");
   }
 
   /**
@@ -33,12 +34,24 @@ public class HtmlToTexinfo {
    * <p>In particular, handles extra tags that may occur in Javadoc code.
    */
   public static String javadocHtmlToTexinfo(String s) {
+    return javadocHtmlToTexinfo(s, false);
+  }
 
+  /**
+   * Converts Javadoc-flavored HTML to Texinfo.
+   *
+   * @param s Javadoc-flavored HTML
+   * @param quoteAt if true, quote each "@" outside inline tags, so that it appears literally in the
+   *     output. If false, pass each such "@" through, so that it can start a Texinfo command such as
+   *     {@code @xref}.
+   * @return {@code s}, converted to Texinfo
+   */
+  private static String javadocHtmlToTexinfo(String s, boolean quoteAt) {
     StringBuilder result = new StringBuilder();
     int pos = 0;
     Matcher m = javadocInlineTag.matcher(s);
     while (m.find(pos)) {
-      result.append(htmlToTexinfo(s.substring(pos, m.start())));
+      result.append(htmlToTexinfo(s.substring(pos, m.start()), quoteAt));
       String tagText = s.substring(m.start(2), m.end(2));
       result.append("@code{");
       if (s.substring(m.start(1), m.end(1)).equals("link")) {
@@ -49,7 +62,7 @@ public class HtmlToTexinfo {
       result.append("}");
       pos = m.end();
     }
-    result.append(htmlToTexinfo(s.substring(pos, s.length())));
+    result.append(htmlToTexinfo(s.substring(pos, s.length()), quoteAt));
     return result.toString();
   }
 
@@ -59,6 +72,7 @@ public class HtmlToTexinfo {
    * "#" written as ".". For example, the text of {@code {@link Foo#bar(int, int) the bar method}}
    * is "the bar method", and the text of {@code {@link Foo#bar(int, int)}} is "Foo.bar(int, int)".
    * A label can contain inline tags such as {@code {@code ...}}, which are converted to Texinfo.
+   * Each "@" in a label, outside such tags, is quoted.
    *
    * @param tagText a {@code {@link ...}} tag's text, between the whitespace that follows the tag
    *     name and the closing brace, such as "Foo#bar(int, int) the bar method"
@@ -81,7 +95,7 @@ public class HtmlToTexinfo {
     }
     String label = tagText.substring(refEnd).trim();
     if (!label.isEmpty()) {
-      return javadocHtmlToTexinfo(label);
+      return javadocHtmlToTexinfo(label, true);
     }
     String ref = tagText.substring(0, refEnd);
     if (ref.startsWith("#")) {
@@ -99,6 +113,17 @@ public class HtmlToTexinfo {
    */
   private static String quoteTexinfo(String text) {
     return text.replace("@", "@@").replace("{", "@{").replace("}", "@}");
+  }
+
+  /**
+   * Converts HTML to Texinfo.
+   *
+   * @param s HTML
+   * @param quoteAt if true, quote each "@" in {@code s}, so that it appears literally in the output
+   * @return {@code s}, converted to Texinfo
+   */
+  private static String htmlToTexinfo(String s, boolean quoteAt) {
+    return htmlToTexinfo(quoteAt ? s.replace("@", "@@") : s);
   }
 
   /** Converts HTML to Texinfo. */
