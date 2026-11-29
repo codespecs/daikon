@@ -2148,8 +2148,15 @@ The "defined(INT)" test ensures that it only appears once in the output.
    * (arr.z, y.z, or y.z, correspondingly, in the above example), the collect method collects the
    * elements that result from following the fields, one of which is assumed to be an array. The
    * object itself can be the array (or collection), as arr is in the second example; then the
-   * fields are followed from each of its elements, and a null element yields a null result element.
-   * A "field" can also be a zero-argument method, written with "()" as in "y.toString()".
+   * fields are followed from each of its elements. In collectObject and collectString, a null
+   * element, or a null value reached by following the fields from an element, yields a null result
+   * element. In the other collect methods, which return an array of primitives, it makes the result
+   * null.
+   *
+   * <p>A "field" can also be a zero-argument method, written with "()" as in "y.toString()". A field
+   * or method can be declared in a superclass, and a method also in an interface; neither needs to
+   * be public. This method calls the methods that fieldStr names, so it is side-effect-free only if
+   * they are.
    *
    * <p>
    * requires: fieldStr.length() &gt; 0 and object != null
@@ -2161,7 +2168,8 @@ The "defined(INT)" test ensures that it only appears once in the output.
    * array. For example, the collection a[].b[].c will fail.
    *
    * @return if the resulting collection is of non-primitive type, then returns an array of type
-   * Object[]. Returns null if any array or field access causes an exception.
+   * Object[]. Returns null if any array or field access causes an exception, or if following the
+   * fields from an element of the array yields another array or collection.
    */
 #if defined(OBJECT) || defined(STRING)
   @SuppressWarnings("interning") // reflection
@@ -2218,18 +2226,29 @@ The "defined(INT)" test ensures that it only appears once in the output.
       }
       _TYPE[] result = new _TYPE[elts.length];
       for (int i = 0 ; i < elts.length ; i++) {
-#if defined(OBJECT) || defined(STRING)
-        if (elts[i] == null) {
-          result[i] = null;
-          continue;
-        }
-#endif
-        _TYPE_NAME[] oneEltArray = COLLECT_TYPE(elts[i], fields, fieldsStartIdx);
-        if (oneEltArray == null) {
+        // Follow the remaining fields, none of which is an array, from the element.
+        Object value = elts[i];
+        try {
+          for (int j = fieldsStartIdx ; value != null && j < fields.length ; j++) {
+            value = getMember(value, fields[j]);
+          }
+        } catch (Exception e) {
           return null;
         }
-        // assert oneEltArray.length == 1;
-        result[i] = oneEltArray[0];
+        if (value == null) {
+#if defined(OBJECT) || defined(STRING)
+          result[i] = null;
+          continue;
+#else
+          return null;
+#endif
+        }
+        if (value.getClass().isArray()
+            || daikon.ProglangType.list_implementors.contains(value.getClass().getName())) {
+          // A second array or collection, which this method does not support.
+          return null;
+        }
+        result[i] = GETVALUE(value);
       }
       return result;
     }
@@ -2300,7 +2319,8 @@ The "defined(INT)" test ensures that it only appears once in the output.
    * has the same value as
    *
    * <pre>x.f.g.h</pre>.
-   * A field can also be a zero-argument method, written with "()" as in "f.toString()".
+   * A field can also be a zero-argument method, written with "()" as in "f.toString()". This method
+   * calls the methods that fieldStr names, so it is side-effect-free only if they are.
    * Returns a default value if any field access causes an exception.
    */
   @SideEffectFree
