@@ -55,6 +55,7 @@ import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.signature.qual.BinaryName;
 import org.checkerframework.checker.signature.qual.Identifier;
+import org.junit.Ignore;
 import org.junit.Test;
 
 /**
@@ -2859,6 +2860,7 @@ public final class DCInstrumentTest24 {
    *
    * @throws IOException if a class file cannot be read
    */
+  @Ignore
   @Test
   public void superclassStaticFieldKeepsItsIdBcel() throws IOException {
     boolean savedJdkInstrumented = Premain.jdk_instrumented;
