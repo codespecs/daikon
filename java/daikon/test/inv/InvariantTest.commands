@@ -257,6 +257,83 @@ check: "user@@example.com"; falsified; a is Email
 check: ".user@example.com"; falsified; a is Email
 end
 
+daikon.inv.unary.string.dates.IsDateDDMMYYYY
+string
+add: "25/12/2020"; no_change; a is a Date. Format: DD/MM/YYYY
+add: "29.02.2020"; no_change; a is a Date. Format: DD/MM/YYYY
+add: "31-01-1999"; no_change; a is a Date. Format: DD/MM/YYYY
+add: "05/06/2050"; no_change; a is a Date. Format: DD/MM/YYYY
+check: "29/02/2021"; falsified; a is a Date. Format: DD/MM/YYYY
+check: "31/04/2020"; falsified; a is a Date. Format: DD/MM/YYYY
+check: "12/25/2020"; falsified; a is a Date. Format: DD/MM/YYYY
+check: "25/12/2051"; falsified; a is a Date. Format: DD/MM/YYYY
+check: "25/12/1899"; falsified; a is a Date. Format: DD/MM/YYYY
+check: "5/6/2020"; falsified; a is a Date. Format: DD/MM/YYYY
+end
+
+daikon.inv.unary.string.dates.IsDateMMDDYYYY
+string
+add: "12/25/2020"; no_change; a is a Date. Format: MM/DD/YYYY
+add: "02-29-2000"; no_change; a is a Date. Format: MM/DD/YYYY
+add: "01.31.1999"; no_change; a is a Date. Format: MM/DD/YYYY
+check: "02/29/1900"; falsified; a is a Date. Format: MM/DD/YYYY
+check: "04/31/2020"; falsified; a is a Date. Format: MM/DD/YYYY
+check: "25/12/2020"; falsified; a is a Date. Format: MM/DD/YYYY
+end
+
+daikon.inv.unary.string.dates.IsDateYYYYMMDD
+string
+add: "2020-12-25"; no_change; a is a Date. Format: YYYY-MM-DD
+add: "20200229"; no_change; a is a Date. Format: YYYY-MM-DD
+add: "1999/01/31"; no_change; a is a Date. Format: YYYY-MM-DD
+add: "2050.06.30"; no_change; a is a Date. Format: YYYY-MM-DD
+check: "2021-02-29"; falsified; a is a Date. Format: YYYY-MM-DD
+check: "20210431"; falsified; a is a Date. Format: YYYY-MM-DD
+check: "2020-13-01"; falsified; a is a Date. Format: YYYY-MM-DD
+check: "2020-12-25T00:00"; falsified; a is a Date. Format: YYYY-MM-DD
+end
+
+daikon.inv.unary.string.dates.IsTimeOfDay
+string
+add: "9:05"; no_change; a is time of day: HH:MM 24-hour format, optional leading 0
+add: "23:59"; no_change; a is time of day: HH:MM 24-hour format, optional leading 0
+add: "00:00"; no_change; a is time of day: HH:MM 24-hour format, optional leading 0
+check: "24:00"; falsified; a is time of day: HH:MM 24-hour format, optional leading 0
+check: "12:60"; falsified; a is time of day: HH:MM 24-hour format, optional leading 0
+check: "12:30:00"; falsified; a is time of day: HH:MM 24-hour format, optional leading 0
+check: "1:30 PM"; falsified; a is time of day: HH:MM 24-hour format, optional leading 0
+end
+
+daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds
+string
+add: "9:05:00"; no_change; a is time of day: HH:MM:SS 24-hour format with optional leading 0
+add: "23:59:59"; no_change; a is time of day: HH:MM:SS 24-hour format with optional leading 0
+check: "23:59"; falsified; a is time of day: HH:MM:SS 24-hour format with optional leading 0
+check: "23:59:60"; falsified; a is time of day: HH:MM:SS 24-hour format with optional leading 0
+check: "24:00:00"; falsified; a is time of day: HH:MM:SS 24-hour format with optional leading 0
+end
+
+daikon.inv.unary.string.dates.IsTimeOfDayAMPM
+string
+add: "1:30 PM"; no_change; a is time of day: HH:MM PM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)
+add: "12:00am"; no_change; a is time of day: HH:MM PM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)
+add: "09:15 AM"; no_change; a is time of day: HH:MM PM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)
+check: "13:00 PM"; falsified; a is time of day: HH:MM PM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)
+check: "0:30 AM"; falsified; a is time of day: HH:MM PM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)
+check: "1:30"; falsified; a is time of day: HH:MM PM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)
+end
+
+daikon.inv.unary.string.dates.IsTimestampYYYYMMHHThhmmssmm
+string
+add: "2020-12-25T13:45:30Z"; no_change; a is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
+add: "2020-02-29T00:00:00.123Z"; no_change; a is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
+check: "2021-02-29T00:00:00Z"; falsified; a is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
+check: "2020-12-25 13:45:30Z"; falsified; a is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
+check: "2020-12-25T24:00:00Z"; falsified; a is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
+check: "2020-12-25T13:45:30"; falsified; a is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
+check: "2020-12-25T13:45:30.12Z"; falsified; a is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
+end
+
 daikon.inv.unary.stringsequence.SequenceStringElementsAreNumeric
 string_array
 add: [ "22" "-3.14" "1,234" ]; no_change; All the elements of a[] are Numeric
@@ -274,6 +351,48 @@ daikon.inv.unary.stringsequence.SequenceStringElementsAreEmail
 string_array
 add: [ "user@example.com" "a.b@[192.0.2.1]" ]; no_change; All the elements of a[] are emails
 check: [ "user@example.com" "user@[tag:abc]def]" ]; falsified; All the elements of a[] are emails
+end
+
+daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateDDMMYYYY
+string_array
+add: [ "25/12/2020" "29.02.2020" ]; no_change; All the elements of a[] are dates. Format: DD/MM/YYYY
+check: [ "25/12/2020" "29/02/2021" ]; falsified; All the elements of a[] are dates. Format: DD/MM/YYYY
+end
+
+daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateMMDDYYYY
+string_array
+add: [ "12/25/2020" "02-29-2000" ]; no_change; All the elements of a[] are dates. Format: MM/DD/YYYY
+check: [ "12/25/2020" "04/31/2020" ]; falsified; All the elements of a[] are dates. Format: MM/DD/YYYY
+end
+
+daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMMDD
+string_array
+add: [ "2020-12-25" "20200229" ]; no_change; All the elements of a[] are dates. Format: YYYY-MM-DD
+check: [ "2020-12-25" "2021-02-29" ]; falsified; All the elements of a[] are dates. Format: YYYY-MM-DD
+end
+
+daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDay
+string_array
+add: [ "9:05" "23:59" ]; no_change; All the elements of a[] are TimeOfDays: HH:MM 24-hour format, optional leading 0
+check: [ "9:05" "24:00" ]; falsified; All the elements of a[] are TimeOfDays: HH:MM 24-hour format, optional leading 0
+end
+
+daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDayWithSeconds
+string_array
+add: [ "9:05:00" "23:59:59" ]; no_change; All the elements of a[] are TimeOfDays: HH:MM:SS 24-hour format with optional leading 0
+check: [ "9:05:00" "23:59" ]; falsified; All the elements of a[] are TimeOfDays: HH:MM:SS 24-hour format with optional leading 0
+end
+
+daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDayAMPM
+string_array
+add: [ "1:30 PM" "12:00am" ]; no_change; All the elements of a[] are TimeOfDays: HH:MM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)
+check: [ "1:30 PM" "13:00 PM" ]; falsified; All the elements of a[] are TimeOfDays: HH:MM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)
+end
+
+daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
+string_array
+add: [ "2020-12-25T13:45:30Z" "2020-02-29T00:00:00.123Z" ]; no_change; All the elements of a[] are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
+check: [ "2020-12-25T13:45:30Z" "2021-02-29T00:00:00Z" ]; falsified; All the elements of a[] are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)
 end
 
 daikon.inv.binary.twoScalar.IntEqual

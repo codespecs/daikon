@@ -49,9 +49,23 @@ Daikon:
   * IsUrl
   * IsNumeric
   * IsEmail
+  * IsDateYYYYMMDD
+  * IsDateDDMMYYYY
+  * IsDateMMDDYYYY
+  * IsTimeOfDay
+  * IsTimeOfDayWithSeconds
+  * IsTimeOfDayAMPM
+  * IsTimestampYYYYMMHHThhmmssmm
   * SequenceStringElementsAreUrl
   * SequenceStringElementsAreNumeric
   * SequenceStringElementsAreEmail
+  * SequenceStringElementsAreDateYYYYMMDD
+  * SequenceStringElementsAreDateDDMMYYYY
+  * SequenceStringElementsAreDateMMDDYYYY
+  * SequenceStringElementsAreTimeOfDay
+  * SequenceStringElementsAreTimeOfDayWithSeconds
+  * SequenceStringElementsAreTimeOfDayAMPM
+  * SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
 
 Scripts:
 
