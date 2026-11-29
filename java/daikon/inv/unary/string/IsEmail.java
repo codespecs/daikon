@@ -33,8 +33,12 @@ public class IsEmail extends SingleStringMatches {
                   + "?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
                   // or
                   + "|"
-                  // usernames enclosed in double quotes; spaces are permitted within the quotes
-                  + "\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x20\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")")
+                  // usernames enclosed in double quotes; spaces are permitted within the quotes.
+                  // The two alternatives are disjoint (only the second starts with a backslash),
+                  // so the possessive "*+" does not change the language.  It makes the engine
+                  // match iteratively rather than recursing once per character, which would
+                  // overflow the stack on long inputs.
+                  + "\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x20\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*+\")")
               + "@"
               // domain
               + ("("

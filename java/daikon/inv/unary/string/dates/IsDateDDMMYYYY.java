@@ -8,6 +8,7 @@ import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -112,6 +113,7 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
    * @param v a string
    * @return true if {@code v} is a valid date in this invariant's format
    */
+  @Pure
   public static boolean isValid(String v) {
     return PATTERN.matcher(v).matches()
         && isCalendarDate(v.substring(6, 10), v.substring(3, 5), v.substring(0, 2));

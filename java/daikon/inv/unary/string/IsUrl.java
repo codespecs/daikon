@@ -19,7 +19,8 @@ import typequals.prototype.qual.Prototype;
  * must not end in .0 or .255. Therefore, this invariant does not hold for a variable that holds
  * URLs such as {@code http://localhost:8080/} or {@code http://192.168.1.5/}. IPv6 addresses have
  * no such restriction, so {@code http://[::1]/} is a URL. A port, if present, must be at most
- * 65535.
+ * 65535. Each percent sign in the path, query, or fragment must begin a percent escape of two
+ * hexadecimal digits, so {@code http://example.com/%zz} is not a URL.
  */
 public class IsUrl extends SingleStringMatches {
 
@@ -83,7 +84,10 @@ public class IsUrl extends SingleStringMatches {
               // Optional user information, for URLs containing "...username:password@...".
               // Only the characters that RFC 3986 permits in userinfo (unreserved, sub-delims,
               // ":", and percent escapes), so that it cannot consume a "/" that ends the authority.
-              + "(?:(?:[\\w.~!$&'()*+,;=:-]|%[0-9a-fA-F]{2})+@)?"
+              // The two alternatives are disjoint and neither matches "@", so the possessive "++"
+              // does not change the language.  It makes the engine match iteratively rather than
+              // recursing once per character, which would overflow the stack on long inputs.
+              + "(?:(?:[\\w.~!$&'()*+,;=:-]|%[0-9a-fA-F]{2})++@)?"
 
               // IPv6 address in brackets, OR IPv4 address, OR domain name
               + ("(?:"
@@ -119,8 +123,10 @@ public class IsUrl extends SingleStringMatches {
                   + ")")
               // Optional port number, from 0 to 65535, possibly with leading zeros
               + "(?::0*(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d\\d|6[0-4]\\d{3}|[1-5]\\d{4}|\\d{1,4}))?"
-              // Optional path, query, or fragment
-              + "(?:[/?#][^\\s]*)?"
+              // Optional path, query, or fragment.  Every "%" must start a percent escape of two
+              // hexadecimal digits (RFC 3986 section 2.1).  As above, the alternatives are disjoint,
+              // so the possessive "*+" avoids deep recursion without changing the language.
+              + "(?:[/?#](?:[^\\s%]|%[0-9a-fA-F]{2})*+)?"
               + "$");
 
   //
