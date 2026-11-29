@@ -34,9 +34,14 @@ public class IsUrl extends SingleStringMatches {
   /** Matches 16 bits of an IPv6 address, as 1 to 4 hex digits ({@code h16} in RFC 3986). */
   private static final @Regex String H16 = "[0-9a-fA-F]{1,4}";
 
+  /**
+   * Matches one decimal octet of an IPv4 address, without leading zeros ({@code dec-octet} in RFC
+   * 3986).
+   */
+  private static final @Regex String DEC_OCTET = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
+
   /** Matches a dotted-decimal IPv4 address ({@code IPv4address} in RFC 3986). */
-  private static final @Regex String IPV4 =
-      "(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}";
+  private static final @Regex String IPV4 = DEC_OCTET + "(?:\\." + DEC_OCTET + "){3}";
 
   /** Matches the low-order 32 bits of an IPv6 address ({@code ls32} in RFC 3986). */
   private static final @Regex String LS32 = "(?:" + H16 + ":" + H16 + "|" + IPV4 + ")";
@@ -83,7 +88,9 @@ public class IsUrl extends SingleStringMatches {
               // Optional user information, for URLs containing "...username:password@...".
               // Only the characters that RFC 3986 permits in userinfo (unreserved, sub-delims,
               // ":", and percent escapes), so that it cannot consume a "/" that ends the authority.
-              + "(?:(?:[\\w.~!$&'()*+,;=:-]|%[0-9a-fA-F]{2})+@)?"
+              // The length is bounded because Java's regex engine recurses once per repetition of
+              // a group, so an unbounded repetition could overflow the stack on a long input.
+              + "(?:(?:[\\w.~!$&'()*+,;=:-]|%[0-9a-fA-F]{2}){1,255}@)?"
 
               // IPv6 address in brackets, OR IPv4 address, OR domain name
               + ("(?:"

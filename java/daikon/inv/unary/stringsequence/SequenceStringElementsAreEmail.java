@@ -9,7 +9,7 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are email addresses, as defined by {@link
+ * Indicates that all elements of an array of strings are email addresses, as defined by {@code
  * IsEmail}. Prints as {@code All the elements of x are email addresses}.
  */
 public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatch {

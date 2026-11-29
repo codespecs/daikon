@@ -33,8 +33,12 @@ public class IsEmail extends SingleStringMatches {
                   + "?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
                   // or
                   + "|"
-                  // usernames enclosed in double quotes; spaces are permitted within the quotes
-                  + "\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x20\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])*\")")
+                  // usernames enclosed in double quotes; spaces are permitted within the quotes.
+                  // The length is bounded because Java's regex engine recurses once per
+                  // repetition of a group, so an unbounded repetition could overflow the stack on a
+                  // long input.  The bound of 64 comes from RFC 5321's limit of 64 octets for the
+                  // local part.
+                  + "\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x20\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f]){0,64}\")")
               + "@"
               // domain
               + ("("
@@ -52,8 +56,10 @@ public class IsEmail extends SingleStringMatches {
                       + ("IPv6:" + IsUrl.IPV6)
                       // or
                       + "|"
-                      // general address literal: a tag other than "IPv6", a colon, and content
-                      + "(?!IPv6:)[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x5e-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+"
+                      // general address literal: a tag other than "IPv6", a colon, and content.
+                      // As for the quoted local part, the length is bounded to avoid overflowing
+                      // the stack; 255 is RFC 5321's limit on the length of a domain.
+                      + "(?!IPv6:)[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x5e-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f]){1,255}"
                       + ")\\]")
                   + ")")
               + "$",

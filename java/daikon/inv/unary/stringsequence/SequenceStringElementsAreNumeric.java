@@ -10,7 +10,7 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that all elements of an array of strings are numbers in decimal notation, as defined by
- * {@link IsNumeric}. Prints as {@code All the elements of x are numeric}.
+ * {@code IsNumeric}. Prints as {@code All the elements of x are numeric}.
  */
 public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMatch {
 

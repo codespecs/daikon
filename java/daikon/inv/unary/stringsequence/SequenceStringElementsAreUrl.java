@@ -10,7 +10,7 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that all elements of an array of strings are http, https, or ftp URLs, as defined by
- * {@link IsUrl}. Prints as {@code All the elements of x are URLs}.
+ * {@code IsUrl}. Prints as {@code All the elements of x are URLs}.
  */
 public class SequenceStringElementsAreUrl extends SingleStringSequenceEltsMatch {
 

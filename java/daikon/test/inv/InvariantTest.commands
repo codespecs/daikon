@@ -244,6 +244,7 @@ check: "http://example.com:65536/"; falsified; a is a URL
 check: "http://example.xn--/"; falsified; a is a URL
 check: "http://[2001:db8:::1]/"; falsified; a is a URL
 check: "http://[1:2:3:4:5:6:7:8:9]/"; falsified; a is a URL
+check: "http://[::ffff:01.2.3.4]/"; falsified; a is a URL
 check: "example.com"; falsified; a is a URL
 check: "mailto:user@example.com"; falsified; a is a URL
 end
@@ -255,6 +256,7 @@ add: "First.Last+tag@sub.example.co.uk"; no_change; a is an email address
 add: "user@[192.0.2.1]"; no_change; a is an email address
 add: "user@[IPv6:2001:db8::1]"; no_change; a is an email address
 add: "user@[tag:abc]"; no_change; a is an email address
+add: "\"John Doe\"@example.com"; no_change; a is an email address
 check: "user@[tag:abc]def]"; falsified; a is an email address
 check: "user@[tag:a[b]"; falsified; a is an email address
 check: "user@example"; falsified; a is an email address
