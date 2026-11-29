@@ -14,12 +14,16 @@ public class HtmlToTexinfo {
 
   private static final String lineSep = System.lineSeparator();
 
+  /**
+   * Matches a Javadoc {@code {@code ...}} or {@code {@link ...}} inline tag. Group 1 is the tag's
+   * text, which is rendered in Texinfo as code.
+   */
   public static @Regex(1) Pattern javadocAtCode;
 
   static {
     // Javadoc actually permits matched braces.  Expand this in the future when needed.
     // javadocAtCode = Pattern.compile("\\{@code ([^{}]*?)\\}");
-    javadocAtCode = Pattern.compile("\\{@code[ \n]+([^{}]*?(\\{[^{}]*?\\}[^{}]*?)?)\\}");
+    javadocAtCode = Pattern.compile("\\{@(?:code|link)[ \n]+([^{}]*?(\\{[^{}]*?\\}[^{}]*?)?)\\}");
   }
 
   /**
