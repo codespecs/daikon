@@ -1218,6 +1218,8 @@ ifeq (${JAVA24_OR_NEWER}, 1)
 	@# nearly 64K instructions:  bcel-util's StackVer keeps, for each instruction, a copy
 	@# of the execution chain that leads to it, which is quadratic in the method's length.
 	@# They need about 10GB, and without enough heap their results vary from run to run.
+	@# When Daikon uses a bcel-util release that contains
+	@# https://github.com/plume-lib/bcel-util/pull/620, remove -Xmx12g.
 	LC_ALL=en_US.UTF-8 ${JAVA_COMMAND} -Xmx12g org.junit.runner.JUnitCore daikon.test.AllTestsSuite24
 endif
 	@# SplitterFactoryTest is not in AllTestsSuite, because SplitterFactoryTest
