@@ -6249,7 +6249,6 @@ this.terms.wrapped[] == []
 this.terms.wrapped[].getClass().getName() == []
 return has only one value
 return.toString == "0"
-return.toString is Numeric
 ===========================================================================
 PolyCalc.RatPoly.unparse():::EXIT196
 size(this.terms.wrapped[]) >= 1
@@ -6260,7 +6259,6 @@ this.terms.wrapped == orig(this.terms.wrapped)
 this.terms.wrapped[] == orig(this.terms.wrapped[])
 (size(this.terms.wrapped[]) == 0)  ==>  (return has only one value)
 (size(this.terms.wrapped[]) == 0)  ==>  (return.toString == "0")
-(size(this.terms.wrapped[]) == 0)  ==>  (return.toString is Numeric)
 (size(this.terms.wrapped[]) == 0)  ==>  (size(this.terms.wrapped[]) is a pointer)
 (size(this.terms.wrapped[]) == 0)  ==>  (this.terms.wrapped[] == [])
 (size(this.terms.wrapped[]) == 0)  ==>  (this.terms.wrapped[].getClass().getName() == [])

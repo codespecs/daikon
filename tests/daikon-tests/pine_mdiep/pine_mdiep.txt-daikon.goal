@@ -557,7 +557,6 @@ number == 23
 ===========================================================================
 global.comatose():::EXIT
 return == "23"
-return is Numeric
 ===========================================================================
 global.config_screen():::ENTER
 tt has only one value
