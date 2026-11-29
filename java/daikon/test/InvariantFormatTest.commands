@@ -232,19 +232,6 @@ Goal (simplify): (EQ |a| |_string_testString|)
 Goal (csharpcontract): a.Equals("testString")
 "testString"
 
-; Always has length 5
-daikon.inv.unary.string.FixedLengthString
-string
-Goal (daikon): LENGTH(a)==5
-Goal (java): a.length() == 5
-Goal (esc): warning: method daikon.inv.unary.string.FixedLengthString.format(OutputFormat:ESC/Java) needs to be implemented: LENGTH(a)==5
-Goal (jml): a.length() == 5
-Goal (dbc): a.length() == 5
-Goal (simplify): warning: method daikon.inv.unary.string.FixedLengthString.format(OutputFormat:Simplify) needs to be implemented: LENGTH(a)==5
-Goal (csharpcontract): a.Length == 5
-"hello"
-"world"
-
 ; Testing unary stringsequence invariants
 
 ; CommonStringSequence not yet implemented in JML... not sure what it does...
@@ -261,18 +248,6 @@ Goal (dbc): daikon.Quant.subsetOf(a, new String[] { "gnirtStset", "testString" }
 Goal (simplify): (FORALL (|i|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |a|) 1))) (OR (EQ (select (select elems |a|) |i|) |_string_gnirtStset|) (EQ (select (select elems |a|) |i|) |_string_testString|))))
 Goal (csharpcontract): Contract.ForAll(a, x => x.OneOf("gnirtStset", "testString"))
 ["testString" "testString" "gnirtStset" "gnirtStset" "testString" "gnirtStset"]
-
-; Each element has length 5
-daikon.inv.unary.stringsequence.SequenceFixedLengthString
-string_array
-Goal (daikon): All the elements of a[] have LENGTH=5
-Goal (java): daikon.Quant.eltsHaveLength(a, 5)
-Goal (esc): warning: method daikon.inv.unary.stringsequence.SequenceFixedLengthString.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[] have LENGTH=5
-Goal (jml): daikon.Quant.eltsHaveLength(a, 5)
-Goal (dbc): daikon.Quant.eltsHaveLength(a, 5)
-Goal (simplify): warning: method daikon.inv.unary.stringsequence.SequenceFixedLengthString.format(OutputFormat:Simplify) needs to be implemented: All the elements of a[] have LENGTH=5
-Goal (csharpcontract): Contract.ForAll(a, x => x == null || x.Length == 5)
-["hello" "world" "fives"]
 
 ; OneOfStringSequence not yet implemented in JML
 

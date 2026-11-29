@@ -147,35 +147,6 @@ public final class Quant {
     return true;
   }
 
-  /**
-   * Returns true if every non-null element of the given sequence is a string with the given length.
-   *
-   * <p>The parameter type is {@code Object[]} rather than {@code String[]} so that this method
-   * also accepts the result of {@link #collectObject(Object, String)}, which is used for field
-   * projections such as {@code a[].f}.
-   *
-   * @param seq a sequence of strings
-   * @param length the length that each non-null element of {@code seq} must have
-   * @return true if every non-null element of {@code seq} is a string of length {@code length};
-   *     false if {@code seq} is null
-   */
-  @EnsuresNonNullIf(result=true, expression="#1")
-  @Pure
-  public static boolean eltsHaveLength(@Nullable Object @Nullable [] seq, int length) {
-    if (seq == null) {
-      return false;
-    }
-    for (Object elt : seq) {
-      if (elt == null) {
-        continue;
-      }
-      if (!(elt instanceof String) || ((String) elt).length() != length) {
-        return false;
-      }
-    }
-    return true;
-  }
-
 #define BOOLEAN
 #include "daikon/QuantBody.java.jpp"
 #undef BOOLEAN
