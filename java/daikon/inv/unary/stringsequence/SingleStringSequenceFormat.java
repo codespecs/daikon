@@ -12,7 +12,7 @@ import typequals.prototype.qual.Prototype;
 /**
  * Abstract base class for invariants that state that every element of one variable of type {@code
  * String[]} has some property, such as a format (for example, {@code All the elements of x are
- * Numeric}) or a length (for example, {@code All the elements of x have LENGTH=5}).
+ * numeric} or {@code All the elements of x are URLs}).
  *
  * <p>Such an invariant is not reported for a variable that holds type names, such as {@code
  * x[].getClass().getName()}, nor when an {@link EltOneOfString} or {@link OneOfStringSequence}

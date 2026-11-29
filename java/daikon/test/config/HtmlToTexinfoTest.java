@@ -45,6 +45,12 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper(
         "     * {@code {e1, e2, e3, ...} subset of x[]}.",
         "     * @code{@{e1, e2, e3, ...@} subset of x[]}.");
+    testJavadocHtmlToTexinfoHelper("as defined by {@link IsUrl}.", "as defined by @code{IsUrl}.");
+    testJavadocHtmlToTexinfoHelper("see {@link #matches}.", "see @code{matches}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo#bar(int, int)}.", "see @code{Foo.bar(int, int)}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo#bar(int, int) the bar method}.", "see @code{the bar method}.");
   }
 
   private void testJavadocHtmlToTexinfoHelper(String in, String expected) {

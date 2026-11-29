@@ -8,7 +8,7 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Abstract base class for invariants that state that every value of one variable of type {@code
- * String} is in some format, such as a number (for example, {@code x is Numeric}). A subclass
+ * String} is in some format, such as a number (for example, {@code x is numeric}). A subclass
  * defines the format by implementing {@link #matches}.
  */
 public abstract class SingleStringMatches extends SingleStringFormat {

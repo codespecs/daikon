@@ -11,6 +11,9 @@ import typequals.prototype.qual.Prototype;
 /**
  * Indicates that the value of a string variable is always an email address. Prints as {@code x is
  * an email address}.
+ *
+ * <p>An email address must be at most 254 characters long, which is the limit that RFC 5321
+ * imposes.
  */
 public class IsEmail extends SingleStringMatches {
   /** UID for serialization. */
@@ -24,11 +27,18 @@ public class IsEmail extends SingleStringMatches {
   /**
    * Matches an email address. Source: <a
    * href="https://emailregex.com/index.html">https://emailregex.com/index.html</a>.
+   *
+   * <p>Java's regex engine recurses once per iteration of a repeated group, so a repeated group
+   * that can match an unbounded part of the input could overflow the stack. The length limit
+   * prevents that.
    */
   public static final Pattern PATTERN =
       Pattern.compile(
-          // username
-          ("^("
+          "^"
+              // at most 254 characters, as RFC 5321 requires
+              + "(?=[\\s\\S]{1,254}+\\z)"
+              // username
+              + ("("
                   // usernames with alphanumeric characters and some special characters
                   + "?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
                   // or
@@ -108,9 +118,24 @@ public class IsEmail extends SingleStringMatches {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsEmail this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case CSHARPCONTRACT:
+        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
+        return format_unimplemented(format);
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      case DAIKON:
+        return var().name() + " is an email address";
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.inv.unary.string.IsEmail.PATTERN.matcher("
+            + var().name_using(format)
+            + ").matches()";
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return var().name() + " is an email address";
   }
 }

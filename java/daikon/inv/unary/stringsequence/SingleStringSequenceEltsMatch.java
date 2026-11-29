@@ -13,7 +13,7 @@ import typequals.prototype.qual.Prototype;
 /**
  * Abstract base class for invariants that state that every element of one variable of type {@code
  * String[]} is in some format, such as a number (for example, {@code All the elements of x are
- * Numeric}). A subclass defines the format by implementing {@link #matches}.
+ * numeric}). A subclass defines the format by implementing {@link #matches}.
  *
  * <p>Null elements are ignored. The invariant is not reported if every element is null.
  */

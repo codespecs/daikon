@@ -16,14 +16,15 @@ public class HtmlToTexinfo {
 
   /**
    * Matches a Javadoc {@code {@code ...}} or {@code {@link ...}} inline tag. Group 1 is the tag's
-   * text, which is rendered in Texinfo as code.
+   * name, {@code code} or {@code link}. Group 2 is the tag's text, from which {@link
+   * #javadocHtmlToTexinfo} produces Texinfo code.
    */
-  public static @Regex(1) Pattern javadocAtCode;
+  public static @Regex(2) Pattern javadocAtCode;
 
   static {
     // Javadoc actually permits matched braces.  Expand this in the future when needed.
     // javadocAtCode = Pattern.compile("\\{@code ([^{}]*?)\\}");
-    javadocAtCode = Pattern.compile("\\{@(?:code|link)[ \n]+([^{}]*?(\\{[^{}]*?\\}[^{}]*?)?)\\}");
+    javadocAtCode = Pattern.compile("\\{@(code|link)[ \n]+([^{}]*?(\\{[^{}]*?\\}[^{}]*?)?)\\}");
   }
 
   /**
@@ -39,7 +40,10 @@ public class HtmlToTexinfo {
     while (m.find(pos)) {
       result.append(htmlToTexinfo(s.substring(pos, m.start())));
       result.append("@code{");
-      String codeText = s.substring(m.start(1), m.end(1));
+      String codeText = s.substring(m.start(2), m.end(2));
+      if (s.substring(m.start(1), m.end(1)).equals("link")) {
+        codeText = linkText(codeText);
+      }
       String codeTextQuoted = codeText.replace("{", "@{").replace("}", "@}");
       result.append(codeTextQuoted);
       result.append("}");
@@ -47,6 +51,42 @@ public class HtmlToTexinfo {
     }
     result.append(htmlToTexinfo(s.substring(pos, s.length())));
     return result.toString();
+  }
+
+  /**
+   * Returns the text that Javadoc displays for a {@code {@link ...}} tag. That is the tag's label
+   * if it has one, and otherwise its reference, without a leading "#" and with "#" written as ".".
+   * For example, the text of {@code {@link Foo#bar(int, int) the bar method}} is "the bar method",
+   * and the text of {@code {@link Foo#bar(int, int)}} is "Foo.bar(int, int)".
+   *
+   * @param tagText the text of a {@code {@link ...}} tag, between the whitespace that follows the
+   *     tag name and the closing brace, such as "Foo#bar(int, int) the bar method"
+   * @return the text that Javadoc displays for the tag
+   */
+  private static String linkText(String tagText) {
+    // The reference ends at the first whitespace that is not within parentheses.
+    int refEnd = 0;
+    int parenDepth = 0;
+    while (refEnd < tagText.length()) {
+      char c = tagText.charAt(refEnd);
+      if (c == '(') {
+        parenDepth++;
+      } else if (c == ')') {
+        parenDepth--;
+      } else if (parenDepth == 0 && Character.isWhitespace(c)) {
+        break;
+      }
+      refEnd++;
+    }
+    String label = tagText.substring(refEnd).trim();
+    if (!label.isEmpty()) {
+      return label;
+    }
+    String ref = tagText.substring(0, refEnd);
+    if (ref.startsWith("#")) {
+      ref = ref.substring(1);
+    }
+    return ref.replace('#', '.');
   }
 
   /** Converts HTML to Texinfo. */

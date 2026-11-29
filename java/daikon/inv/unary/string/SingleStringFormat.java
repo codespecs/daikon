@@ -11,8 +11,8 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Abstract base class for invariants that state that every value of one variable of type {@code
- * String} has some property, such as a format (for example, {@code x is Numeric}) or a length (for
- * example, {@code LENGTH(x)==5}).
+ * String} has some property, such as a format (for example, {@code x is numeric} or {@code x is a
+ * URL}).
  *
  * <p>Such an invariant is not reported for a variable that holds a type name, such as {@code
  * x.getClass().getName()}, nor when a {@link OneOfString} invariant holds over the same variable. A
