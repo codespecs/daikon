@@ -1,13 +1,12 @@
 package daikon.inv.unary.stringsequence.dates;
 
 import daikon.PptSlice;
-import daikon.inv.DiscardInfo;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
 import daikon.inv.ValueSet.ValueSetStringArray;
 import daikon.inv.unary.string.dates.IsTimeOfDayAMPM;
-import daikon.inv.unary.stringsequence.SingleStringSequence;
+import daikon.inv.unary.stringsequence.SingleStringSequenceFormat;
 import java.util.List;
 import java.util.regex.Matcher;
 import org.checkerframework.checker.interning.qual.Interned;
@@ -22,7 +21,7 @@ import typequals.prototype.qual.Prototype;
  * All the elements of x are TimeOfDays: HH:MM 12-hour format, optional leading 0, mandatory
  * meridiems (AM/PM)}.
  */
-public class SequenceStringElementsAreTimeOfDayAMPM extends SingleStringSequence {
+public class SequenceStringElementsAreTimeOfDayAMPM extends SingleStringSequenceFormat {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
@@ -64,21 +63,18 @@ public class SequenceStringElementsAreTimeOfDayAMPM extends SingleStringSequence
     return proto;
   }
 
-  /** returns whether or not this invariant is enabled */
+  /** Returns true if this invariant is enabled. */
   @Override
   public boolean enabled() {
     return dkconfig_enabled;
   }
 
-  /** instantiate an invariant on the specified slice */
+  /** Returns a new invariant over the given slice. */
   @Override
   protected SequenceStringElementsAreTimeOfDayAMPM instantiate_dyn(
       @Prototype SequenceStringElementsAreTimeOfDayAMPM this, PptSlice slice) {
     return new SequenceStringElementsAreTimeOfDayAMPM(slice);
   }
-
-  // Don't write clone, because this.intersect is read-only
-  // protected Object clone();
 
   @Override
   public String repr(@GuardSatisfied SequenceStringElementsAreTimeOfDayAMPM this) {
@@ -139,16 +135,6 @@ public class SequenceStringElementsAreTimeOfDayAMPM extends SingleStringSequence
     }
 
     return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  /**
-   * DiscardInfo is not used for this invariant
-   *
-   * @return null
-   */
-  @Pure
-  public @Nullable DiscardInfo isObviousImplied() {
-    return null;
   }
 
   @Pure

@@ -3153,6 +3153,7 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
    * Returns true if this variable represents the type of a variable (eg, a.getClass().getName()).
    * This version finds prestate variables such as 'org(a.getClass().getName())'.
    */
+  @Pure
   public boolean has_typeof() {
     if (isPrestate()) {
       return postState.has_typeof();

@@ -1,13 +1,12 @@
 package daikon.inv.unary.stringsequence.dates;
 
 import daikon.PptSlice;
-import daikon.inv.DiscardInfo;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
 import daikon.inv.ValueSet.ValueSetStringArray;
 import daikon.inv.unary.string.dates.IsDateMMDDYYYY;
-import daikon.inv.unary.stringsequence.SingleStringSequence;
+import daikon.inv.unary.stringsequence.SingleStringSequenceFormat;
 import java.util.List;
 import org.checkerframework.checker.interning.qual.Interned;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
@@ -20,7 +19,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that all the elements of an array of strings are dates following the format MM/DD/YYYY.
  * Represented as {@code All the elements of x are dates. Format: MM/DD/YYYY}.
  */
-public class SequenceStringElementsAreDateMMDDYYYY extends SingleStringSequence {
+public class SequenceStringElementsAreDateMMDDYYYY extends SingleStringSequenceFormat {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -63,21 +62,18 @@ public class SequenceStringElementsAreDateMMDDYYYY extends SingleStringSequence 
     return proto;
   }
 
-  /** returns whether or not this invariant is enabled */
+  /** Returns true if this invariant is enabled. */
   @Override
   public boolean enabled() {
     return dkconfig_enabled;
   }
 
-  /** instantiate an invariant on the specified slice */
+  /** Returns a new invariant over the given slice. */
   @Override
   protected SequenceStringElementsAreDateMMDDYYYY instantiate_dyn(
       @Prototype SequenceStringElementsAreDateMMDDYYYY this, PptSlice slice) {
     return new SequenceStringElementsAreDateMMDDYYYY(slice);
   }
-
-  // Don't write clone, because this.intersect is read-only
-  // protected Object clone();
 
   @Override
   public String repr(@GuardSatisfied SequenceStringElementsAreDateMMDDYYYY this) {
@@ -135,16 +131,6 @@ public class SequenceStringElementsAreDateMMDDYYYY extends SingleStringSequence 
     }
 
     return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  /**
-   * DiscardInfo is not used for this invariant
-   *
-   * @return null
-   */
-  @Pure
-  public @Nullable DiscardInfo isObviousImplied() {
-    return null;
   }
 
   @Pure

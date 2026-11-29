@@ -15,7 +15,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string type variable is always an email. Represented as {@code x is
  * Email}.
  */
-public class IsEmail extends SingleString {
+public class IsEmail extends SingleStringFormat {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
@@ -25,7 +25,7 @@ public class IsEmail extends SingleString {
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
   /**
-   * Regular expression that matches email addresses. Source: <a
+   * Matches an email address. Source: <a
    * href="https://emailregex.com/index.html">https://emailregex.com/index.html</a>.
    */
   public static Pattern PATTERN =
@@ -56,7 +56,7 @@ public class IsEmail extends SingleString {
                       // or
                       + "|"
                       // general address literal: a tag other than "IPv6", a colon, and content
-                      + "(?!IPv6:)[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x53-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+"
+                      + "(?!IPv6:)[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x5e-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f])+"
                       + ")\\]")
                   + ")")
               + "$",

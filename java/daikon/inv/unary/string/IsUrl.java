@@ -13,7 +13,7 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /** Indicates that the value of a string variable is always a URL. Prints as {@code is Url}. */
-public class IsUrl extends SingleString {
+public class IsUrl extends SingleStringFormat {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -23,14 +23,14 @@ public class IsUrl extends SingleString {
   /** Boolean. True iff IsUrl invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /** Regex for 16 bits of an IPv6 address, as 1 to 4 hex digits ({@code h16} in RFC 3986). */
+  /** Matches 16 bits of an IPv6 address, as 1 to 4 hex digits ({@code h16} in RFC 3986). */
   private static final @Regex String H16 = "[0-9a-fA-F]{1,4}";
 
-  /** Regex for a dotted-decimal IPv4 address ({@code IPv4address} in RFC 3986). */
+  /** Matches a dotted-decimal IPv4 address ({@code IPv4address} in RFC 3986). */
   private static final @Regex String IPV4 =
       "(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)(?:\\.(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)){3}";
 
-  /** Regex for the low-order 32 bits of an IPv6 address ({@code ls32} in RFC 3986). */
+  /** Matches the low-order 32 bits of an IPv6 address ({@code ls32} in RFC 3986). */
   private static final @Regex String LS32 = "(?:" + H16 + ":" + H16 + "|" + IPV4 + ")";
 
   /**
@@ -46,8 +46,8 @@ public class IsUrl extends SingleString {
   }
 
   /**
-   * Regex for an IPv6 address ({@code IPv6address} in RFC 3986), not including brackets. Also used
-   * by {@link IsEmail}.
+   * Matches an IPv6 address ({@code IPv6address} in RFC 3986), not including brackets. Also used by
+   * {@link IsEmail}.
    */
   static final @Regex String IPV6 =
       "(?:"
@@ -63,7 +63,7 @@ public class IsUrl extends SingleString {
           + ")";
 
   /**
-   * Regex that matches a URL. Source: <a
+   * Matches a URL. Source: <a
    * href="https://mathiasbynens.be/demo/url-regex">https://mathiasbynens.be/demo/url-regex</a>
    */
   public static Pattern PATTERN =

@@ -1,13 +1,12 @@
 package daikon.inv.unary.stringsequence.dates;
 
 import daikon.PptSlice;
-import daikon.inv.DiscardInfo;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
 import daikon.inv.ValueSet.ValueSetStringArray;
 import daikon.inv.unary.string.dates.IsTimestampYYYYMMHHThhmmssmm;
-import daikon.inv.unary.stringsequence.SingleStringSequence;
+import daikon.inv.unary.stringsequence.SingleStringSequenceFormat;
 import java.util.List;
 import org.checkerframework.checker.interning.qual.Interned;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
@@ -17,10 +16,11 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are timestamps. Prints as `All the elements of
- * x are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Miliseconds are optional)`
+ * Indicates that all elements of an array of strings are timestamps. Prints as {@code All the
+ * elements of x are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Milliseconds are optional)}.
  */
-public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm extends SingleStringSequence {
+public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
+    extends SingleStringSequenceFormat {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -66,21 +66,18 @@ public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm extends SingleS
     return proto;
   }
 
-  /** returns whether or not this invariant is enabled */
+  /** Returns true if this invariant is enabled. */
   @Override
   public boolean enabled() {
     return dkconfig_enabled;
   }
 
-  /** instantiate an invariant on the specified slice */
+  /** Returns a new invariant over the given slice. */
   @Override
   protected SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm instantiate_dyn(
       @Prototype SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm this, PptSlice slice) {
     return new SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm(slice);
   }
-
-  // Don't write clone, because this.intersect is read-only
-  // protected Object clone();
 
   @Override
   public String repr(@GuardSatisfied SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm this) {
@@ -97,7 +94,7 @@ public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm extends SingleS
     }
     return "All the elements of "
         + var().name()
-        + " are Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Miliseconds are optional)";
+        + " are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Milliseconds are optional)";
   }
 
   @Override
@@ -141,16 +138,6 @@ public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm extends SingleS
     }
 
     return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  /**
-   * DiscardInfo is not used for this invariant
-   *
-   * @return null
-   */
-  @Pure
-  public @Nullable DiscardInfo isObviousImplied() {
-    return null;
   }
 
   @Pure

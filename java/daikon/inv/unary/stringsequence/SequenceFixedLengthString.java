@@ -21,7 +21,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that all the elements of an array of strings have a fixed length n. Prints as {@code
  * All the elements of x have LENGTH=n}.
  */
-public class SequenceFixedLengthString extends SingleStringSequence {
+public class SequenceFixedLengthString extends SingleStringSequenceFormat {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20220423L;
@@ -62,21 +62,18 @@ public class SequenceFixedLengthString extends SingleStringSequence {
     return proto;
   }
 
-  /** returns whether or not this invariant is enabled */
+  /** Returns true if this invariant is enabled. */
   @Override
   public boolean enabled() {
     return dkconfig_enabled;
   }
 
-  /** instantiate an invariant on the specified slice */
+  /** Returns a new invariant over the given slice. */
   @Override
   protected SequenceFixedLengthString instantiate_dyn(
       @Prototype SequenceFixedLengthString this, PptSlice slice) {
     return new SequenceFixedLengthString(slice);
   }
-
-  // Don't write clone, because this.intersect is read-only
-  // protected Object clone();
 
   @Override
   public String repr(@GuardSatisfied SequenceFixedLengthString this) {
@@ -86,10 +83,37 @@ public class SequenceFixedLengthString extends SingleStringSequence {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied SequenceFixedLengthString this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case DAIKON:
+        return "All the elements of " + var().name() + " have LENGTH=" + elements_length;
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.Quant.eltsHaveLength("
+            + var().name_using(format)
+            + ", "
+            + elements_length
+            + ")";
+      case CSHARPCONTRACT:
+        {
+          String[] split = var().csharp_array_split();
+          return "Contract.ForAll("
+              + split[0]
+              + ", x => x"
+              + split[1]
+              + " == null || x"
+              + split[1]
+              + ".Length == "
+              + elements_length
+              + ")";
+        }
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return "All the elements of " + var().name() + " have LENGTH=" + elements_length;
   }
 
   /**
@@ -171,16 +195,6 @@ public class SequenceFixedLengthString extends SingleStringSequence {
     return 1 - Math.pow(.1, ppt.num_samples());
   }
 
-  /**
-   * DiscardInfo is not used for this invariant
-   *
-   * @return null
-   */
-  @Pure
-  public @Nullable DiscardInfo isObviousImplied() {
-    return null;
-  }
-
   @Pure
   @Override
   public boolean isSameFormula(Invariant other) {
@@ -206,10 +220,11 @@ public class SequenceFixedLengthString extends SingleStringSequence {
   // invariant when a date invariant that implies it holds.
 
   /**
-   * SequenceFixedLengthString invariant will not be reported if EltOneOfString is not falsified, or
-   * if a fixed-length date invariant (SequenceStringElementsAreDateMMDDYYYY or
-   * SequenceStringElementsAreDateDDMMYYYY) holds. SequenceStringElementsAreDateYYYYMMDD does not
-   * imply this invariant, because it permits dates both with and without separators.
+   * In addition to the cases in {@link SingleStringSequenceFormat#isObviousDynamically}, a
+   * SequenceFixedLengthString invariant is not reported if a fixed-length date invariant
+   * (SequenceStringElementsAreDateMMDDYYYY or SequenceStringElementsAreDateDDMMYYYY) holds.
+   * SequenceStringElementsAreDateYYYYMMDD does not imply this invariant, because it permits dates
+   * both with and without separators.
    */
   @Pure
   @Override
@@ -227,12 +242,6 @@ public class SequenceFixedLengthString extends SingleStringSequence {
     }
 
     for (Invariant inv : ppt_over1.invs) {
-      if (inv instanceof EltOneOfString) {
-        return new DiscardInfo(
-            this,
-            DiscardCode.obvious,
-            "SequenceFixedLengthString is obvious if EltOneOfString is not discarded");
-      }
       if (inv instanceof SequenceStringElementsAreDateMMDDYYYY
           || inv instanceof SequenceStringElementsAreDateDDMMYYYY) {
         return new DiscardInfo(

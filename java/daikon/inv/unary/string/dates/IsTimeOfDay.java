@@ -6,7 +6,7 @@ import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import daikon.inv.unary.string.SingleString;
+import daikon.inv.unary.string.SingleStringFormat;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
@@ -18,7 +18,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string variable is always a time in 24-hour format. Prints as
  * {@code x is time of day: HH:MM 24-hour format, optional leading 0}.
  */
-public class IsTimeOfDay extends SingleString {
+public class IsTimeOfDay extends SingleStringFormat {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 

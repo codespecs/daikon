@@ -16,15 +16,15 @@ import typequals.prototype.qual.Prototype;
 /**
  * Indicates that the string variable always represents a number. Prints as {@code x is Numeric}.
  */
-public class IsNumeric extends SingleString {
+public class IsNumeric extends SingleStringFormat {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
   /**
-   * Regular expression that match positive and negative decimal numbers with optional fractional
-   * part (decimal places). Permits "," every three digits. Forbids leading zero except before a
-   * decimal point. Forbids trailing "." without any fractional digits. Forbids leading "." without
-   * any whole-number digits.
+   * Matches positive and negative decimal numbers with optional fractional part (decimal places).
+   * Permits "," every three digits. Forbids leading zero except before a decimal point. Forbids
+   * trailing "." without any fractional digits. Forbids leading "." without any whole-number
+   * digits.
    */
   public static Pattern PATTERN =
       Pattern.compile(

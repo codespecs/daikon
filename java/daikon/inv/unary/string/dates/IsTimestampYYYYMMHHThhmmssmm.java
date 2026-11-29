@@ -6,7 +6,7 @@ import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import daikon.inv.unary.string.SingleString;
+import daikon.inv.unary.string.SingleStringFormat;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.dataflow.qual.Pure;
@@ -15,9 +15,9 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that the value of a string variable is always a timestamp. Prints as {@code x is
- * Timestamp Format: YYYY-MM-DDTHH:MM:SS.mmZ (Millsiseconds are optional)}.
+ * Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmZ (Milliseconds are optional)}.
  */
-public class IsTimestampYYYYMMHHThhmmssmm extends SingleString {
+public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringFormat {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 

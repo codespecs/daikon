@@ -1,13 +1,12 @@
 package daikon.inv.unary.stringsequence.dates;
 
 import daikon.PptSlice;
-import daikon.inv.DiscardInfo;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
 import daikon.inv.ValueSet.ValueSetStringArray;
 import daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds;
-import daikon.inv.unary.stringsequence.SingleStringSequence;
+import daikon.inv.unary.stringsequence.SingleStringSequenceFormat;
 import java.util.List;
 import java.util.regex.Matcher;
 import org.checkerframework.checker.interning.qual.Interned;
@@ -22,7 +21,7 @@ import typequals.prototype.qual.Prototype;
  * seconds. Prints as {@code All the elements of x are TimeOfDays: HH:MM:SS 24-hour format with
  * optional leading 0}.
  */
-public class SequenceStringElementsAreTimeOfDayWithSeconds extends SingleStringSequence {
+public class SequenceStringElementsAreTimeOfDayWithSeconds extends SingleStringSequenceFormat {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -68,21 +67,18 @@ public class SequenceStringElementsAreTimeOfDayWithSeconds extends SingleStringS
     return proto;
   }
 
-  /** returns whether or not this invariant is enabled */
+  /** Returns true if this invariant is enabled. */
   @Override
   public boolean enabled() {
     return dkconfig_enabled;
   }
 
-  /** instantiate an invariant on the specified slice */
+  /** Returns a new invariant over the given slice. */
   @Override
   protected SequenceStringElementsAreTimeOfDayWithSeconds instantiate_dyn(
       @Prototype SequenceStringElementsAreTimeOfDayWithSeconds this, PptSlice slice) {
     return new SequenceStringElementsAreTimeOfDayWithSeconds(slice);
   }
-
-  // Don't write clone, because this.intersect is read-only
-  // protected Object clone();
 
   @Override
   public String repr(@GuardSatisfied SequenceStringElementsAreTimeOfDayWithSeconds this) {
@@ -143,16 +139,6 @@ public class SequenceStringElementsAreTimeOfDayWithSeconds extends SingleStringS
     }
 
     return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  /**
-   * DiscardInfo is not used for this invariant
-   *
-   * @return null
-   */
-  @Pure
-  public @Nullable DiscardInfo isObviousImplied() {
-    return null;
   }
 
   @Pure

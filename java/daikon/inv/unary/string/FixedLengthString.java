@@ -19,7 +19,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string variable always has a fixed length n. Prints as {@code
  * LENGTH(x)==n}.
  */
-public class FixedLengthString extends SingleString {
+public class FixedLengthString extends SingleStringFormat {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -76,10 +76,22 @@ public class FixedLengthString extends SingleString {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied FixedLengthString this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case DAIKON:
+        return "LENGTH(" + var().name() + ")==" + length;
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return var().name_using(format) + ".length() == " + length;
+      case CSHARPCONTRACT:
+        return var().csharp_name() + ".Length == " + length;
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return "LENGTH(" + var().name() + ")==" + length;
   }
 
   @Override
@@ -136,9 +148,10 @@ public class FixedLengthString extends SingleString {
   // invariant when a date invariant that implies it holds.
 
   /**
-   * FixedLengthString invariant will not be reported if OneOfString is not falsified, or if a
-   * fixed-length date invariant (IsDateMMDDYYYY or IsDateDDMMYYYY) holds. IsDateYYYYMMDD does not
-   * imply this invariant, because it permits dates both with and without separators.
+   * In addition to the cases in {@link SingleStringFormat#isObviousDynamically}, a
+   * FixedLengthString invariant is not reported if a fixed-length date invariant (IsDateMMDDYYYY or
+   * IsDateDDMMYYYY) holds. IsDateYYYYMMDD does not imply this invariant, because it permits dates
+   * both with and without separators.
    */
   @Pure
   @Override
@@ -156,12 +169,6 @@ public class FixedLengthString extends SingleString {
     }
 
     for (Invariant inv : ppt_over1.invs) {
-      if (inv instanceof OneOfString) {
-        return new DiscardInfo(
-            this,
-            DiscardCode.obvious,
-            "FixedLengthString is obvious if OneOfString is not discarded");
-      }
       if (inv instanceof IsDateMMDDYYYY || inv instanceof IsDateDDMMYYYY) {
         return new DiscardInfo(
             this,

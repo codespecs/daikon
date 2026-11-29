@@ -1,7 +1,6 @@
 package daikon.inv.unary.stringsequence;
 
 import daikon.PptSlice;
-import daikon.inv.DiscardInfo;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
@@ -20,7 +19,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the characters of all the elements of an array of strings are always numeric.
  * Prints as {@code All the elements of x are Numeric}.
  */
-public class SequenceStringElementsAreNumeric extends SingleStringSequence {
+public class SequenceStringElementsAreNumeric extends SingleStringSequenceFormat {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -63,21 +62,18 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequence {
     return proto;
   }
 
-  /** returns whether or not this invariant is enabled */
+  /** Returns true if this invariant is enabled. */
   @Override
   public boolean enabled() {
     return dkconfig_enabled;
   }
 
-  /** instantiate an invariant on the specified slice */
+  /** Returns a new invariant over the given slice. */
   @Override
   protected SequenceStringElementsAreNumeric instantiate_dyn(
       @Prototype SequenceStringElementsAreNumeric this, PptSlice slice) {
     return new SequenceStringElementsAreNumeric(slice);
   }
-
-  // Don't write clone, because this.intersect is read-only
-  // protected Object clone();
 
   @Override
   public String repr(@GuardSatisfied SequenceStringElementsAreNumeric this) {
@@ -137,16 +133,6 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequence {
     }
 
     return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  /**
-   * DiscardInfo is not used for this invariant
-   *
-   * @return null
-   */
-  @Pure
-  public @Nullable DiscardInfo isObviousImplied() {
-    return null;
   }
 
   @Pure

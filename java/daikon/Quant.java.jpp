@@ -147,6 +147,28 @@ public final class Quant {
     return true;
   }
 
+  /**
+   * Returns true if every non-null element of the given sequence has the given length.
+   *
+   * @param seq a sequence of strings
+   * @param length the length that each non-null element of {@code seq} must have
+   * @return true if every non-null element of {@code seq} has length {@code length}; false if
+   *     {@code seq} is null
+   */
+  @EnsuresNonNullIf(result=true, expression="#1")
+  @Pure
+  public static boolean eltsHaveLength(@Nullable String @Nullable [] seq, int length) {
+    if (seq == null) {
+      return false;
+    }
+    for (String elt : seq) {
+      if (elt != null && elt.length() != length) {
+        return false;
+      }
+    }
+    return true;
+  }
+
 #define BOOLEAN
 #include "daikon/QuantBody.java.jpp"
 #undef BOOLEAN

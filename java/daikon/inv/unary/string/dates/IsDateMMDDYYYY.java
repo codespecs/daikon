@@ -6,7 +6,7 @@ import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import daikon.inv.unary.string.SingleString;
+import daikon.inv.unary.string.SingleStringFormat;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.dataflow.qual.Pure;
@@ -17,7 +17,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string variable is always a date following the format MM/DD/YYYY,
  * MM-DD-YYYY, or MM.DD.YYYY. Prints as {@code x is a Date. Format: MM/DD/YYYY}.
  */
-public class IsDateMMDDYYYY extends SingleString {
+public class IsDateMMDDYYYY extends SingleStringFormat {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
@@ -27,7 +27,7 @@ public class IsDateMMDDYYYY extends SingleString {
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
   /**
-   * This regex matches a date in MM/DD/YYYY format (Year min: 1900, Year max: 2050). For example:
+   * Matches a date in MM/DD/YYYY format (Year min: 1900, Year max: 2050). For example:
    * "12/01/1900", "01.25.2019", "10-30-2050".
    */
   public static final Pattern PATTERN =
