@@ -1080,6 +1080,13 @@ public final class TestQuant {
     assertArrayEquals(
         new Object[] {"hi1", "hi2"}, Quant.collectObject(new Baz4[] {z1, z2}, "z.toString()"));
     assertNull(Quant.collectObject(new Baz4[] {z1, z2}, "noSuchField"));
+    // Any Collection is traversed, not only the classes in ProglangType.list_implementors.
+    assertArrayEquals(
+        new Object[] {"hi1", "hi2"},
+        Quant.collectObject(new java.util.LinkedHashSet<>(Arrays.asList(z1, z2)), "z"));
+    // A value of the wrong type for the collect method yields null.
+    assertNull(Quant.collectint(new Baz4[] {z1, z2}, "z"));
+    assertNull(Quant.collectString(new Sub5[] {new Sub5()}, "x"));
 
     // A null value reached from an element yields a null result element, but only in collectObject
     // and collectString.

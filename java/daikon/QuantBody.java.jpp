@@ -2213,7 +2213,9 @@ The "defined(INT)" test ensures that it only appears once in the output.
     assert (fieldsStartIdx >= 0 && fieldsStartIdx < fields.length);
 
     boolean isArray = object.getClass().isArray();
-    if (isArray || daikon.ProglangType.list_implementors.contains(object.getClass().getName())) {
+    if (isArray
+        || object instanceof Collection<?>
+        || daikon.ProglangType.list_implementors.contains(object.getClass().getName())) {
       // Follow the fields from each element of the array or collection.
       @Nullable Object[] elts;
       if (isArray) {
@@ -2244,11 +2246,17 @@ The "defined(INT)" test ensures that it only appears once in the output.
 #endif
         }
         if (value.getClass().isArray()
+            || value instanceof Collection<?>
             || daikon.ProglangType.list_implementors.contains(value.getClass().getName())) {
           // A second array or collection, which this method does not support.
           return null;
         }
-        result[i] = GETVALUE(value);
+        try {
+          result[i] = GETVALUE(value);
+        } catch (ClassCastException e) {
+          // The value has the wrong type for this collect method.
+          return null;
+        }
       }
       return result;
     }
