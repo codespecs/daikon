@@ -12,8 +12,8 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a date following the format DD/MM/YYYY,
- * DD-MM-YYYY, or DD.MM.YYYY. Prints as {@code x is a Date. Format: DD/MM/YYYY}.
+ * Indicates that the value of a string variable is always a date in the format DD/MM/YYYY,
+ * DD-MM-YYYY, or DD.MM.YYYY. Prints as {@code x is a date in DD/MM/YYYY format}.
  */
 public class IsDateDDMMYYYY extends SingleStringMatches {
   /** UID for serialization. */
@@ -87,7 +87,7 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return var().name() + " is a Date. Format: DD/MM/YYYY";
+    return var().name() + " is a date in DD/MM/YYYY format";
   }
 
   /**

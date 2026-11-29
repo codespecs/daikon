@@ -12,8 +12,9 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a timestamp. Prints as {@code x is
- * Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)}.
+ * Indicates that the value of a string variable is always a timestamp, such as 2020-12-25T13:45:30Z
+ * or 2020-02-29T00:00:00.123Z. The milliseconds are optional. Prints as {@code x is a timestamp in
+ * YYYY-MM-DDTHH:MM:SS[.mmm]Z format}.
  */
 public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringMatches {
   /** UID for serialization. */
@@ -99,8 +100,7 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringMatches {
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return var().name()
-        + " is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)";
+    return var().name() + " is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
   }
 
   /**

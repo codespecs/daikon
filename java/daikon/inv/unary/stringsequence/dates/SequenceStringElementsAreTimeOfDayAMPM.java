@@ -10,9 +10,9 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are hours in 12-hour format. Prints as {@code
- * All the elements of x are TimeOfDays: HH:MM 12-hour format, optional leading 0, mandatory
- * meridiems (AM/PM)}.
+ * Indicates that all the non-null elements of an array of strings are times of day in 12-hour HH:MM
+ * AM/PM format, as defined by {@link IsTimeOfDayAMPM}. Prints as {@code All the elements of x are
+ * times of day in 12-hour HH:MM AM/PM format}.
  */
 public class SequenceStringElementsAreTimeOfDayAMPM extends SingleStringSequenceEltsMatch {
   /** UID for serialization. */
@@ -77,6 +77,6 @@ public class SequenceStringElementsAreTimeOfDayAMPM extends SingleStringSequence
     }
     return "All the elements of "
         + var().name()
-        + " are TimeOfDays: HH:MM 12-hour format, optional leading 0, mandatory meridiems (AM/PM)";
+        + " are times of day in 12-hour HH:MM AM/PM format";
   }
 }

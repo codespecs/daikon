@@ -12,8 +12,9 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a time in 12-hour format. Prints as
- * {@code x is time of day: HH:MM PM 12-hour format, optional leading 0}.
+ * Indicates that the value of a string variable is always a time of day in 12-hour format, such as
+ * 1:30 PM or 12:00am. The leading 0 of the hour is optional, and AM or PM is required. Prints as
+ * {@code x is a time of day in 12-hour HH:MM AM/PM format}.
  */
 public class IsTimeOfDayAMPM extends SingleStringMatches {
   /** UID for serialization. */
@@ -80,8 +81,6 @@ public class IsTimeOfDayAMPM extends SingleStringMatches {
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return var().name()
-        + " is time of day: HH:MM PM 12-hour format, optional leading 0, mandatory meridiems"
-        + " (AM/PM)";
+    return var().name() + " is a time of day in 12-hour HH:MM AM/PM format";
   }
 }

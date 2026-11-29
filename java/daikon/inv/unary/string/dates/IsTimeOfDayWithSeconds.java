@@ -12,8 +12,9 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a time in 24-hour format, including
- * seconds. Prints as {@code x is time of day: HH:MM:SS 24-hour format with optional leading 0}.
+ * Indicates that the value of a string variable is always a time of day in 24-hour format,
+ * including seconds, such as 9:05:00 or 23:59:59. The leading 0 of the hour is optional. Prints as
+ * {@code x is a time of day in 24-hour HH:MM:SS format}.
  */
 public class IsTimeOfDayWithSeconds extends SingleStringMatches {
   /** UID for serialization. */
@@ -80,6 +81,6 @@ public class IsTimeOfDayWithSeconds extends SingleStringMatches {
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return var().name() + " is time of day: HH:MM:SS 24-hour format with optional leading 0";
+    return var().name() + " is a time of day in 24-hour HH:MM:SS format";
   }
 }
