@@ -25,7 +25,7 @@ public class HtmlToTexinfo {
     // Javadoc actually permits matched braces.  Expand this in the future when needed.
     // javadocInlineTag = Pattern.compile("\\{@code ([^{}]*?)\\}");
     // The tag's text may contain any number of brace pairs, but they may not be nested.
-    javadocInlineTag = Pattern.compile("\\{@(code|link)[ \n]+([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\}");
+    javadocInlineTag = Pattern.compile("\\{@(code|link)\\s+([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\}");
   }
 
   /**
@@ -79,16 +79,21 @@ public class HtmlToTexinfo {
    * @return the text that Javadoc displays for the tag, as Texinfo
    */
   private static String linkToTexinfo(String tagText) {
-    // The reference ends at the first whitespace that is not within parentheses.
+    // The reference ends at the first whitespace that is not within parentheses or angle brackets.
     int refEnd = 0;
     int parenDepth = 0;
+    int angleDepth = 0;
     while (refEnd < tagText.length()) {
       char c = tagText.charAt(refEnd);
       if (c == '(') {
         parenDepth++;
       } else if (c == ')') {
         parenDepth--;
-      } else if (parenDepth == 0 && Character.isWhitespace(c)) {
+      } else if (c == '<') {
+        angleDepth++;
+      } else if (c == '>') {
+        angleDepth--;
+      } else if (parenDepth == 0 && angleDepth == 0 && Character.isWhitespace(c)) {
         break;
       }
       refEnd++;
