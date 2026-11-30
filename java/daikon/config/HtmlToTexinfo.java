@@ -119,9 +119,9 @@ public class HtmlToTexinfo {
    * Converts HTML to Texinfo.
    *
    * @param s HTML
-   * @param quoteAt if true, quote each "@" in {@code s}, so that it appears literally in the output.
-   *     If false, pass each "@" through, and treat {@code @ref}, {@code @xref}, and {@code @pxref}
-   *     as Texinfo cross-reference commands whose braces are not quoted.
+   * @param quoteAt if true, quote each "@" in {@code s}, so that it appears literally in the
+   *     output. If false, pass each "@" through, and treat {@code @ref}, {@code @xref}, and
+   *     {@code @pxref} as Texinfo cross-reference commands whose braces are not quoted.
    * @return {@code s}, converted to Texinfo
    */
   private static String htmlToTexinfo(String s, boolean quoteAt) {
