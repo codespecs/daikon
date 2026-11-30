@@ -42,8 +42,8 @@ public class HtmlToTexinfo {
    *
    * @param s Javadoc-flavored HTML
    * @param quoteAt if true, quote each "@" outside inline tags, so that it appears literally in the
-   *     output. If false, pass each such "@" through, so that it can start a Texinfo command such as
-   *     {@code @xref}.
+   *     output. If false, pass each such "@" through, so that it can start a Texinfo command such
+   *     as {@code @xref}.
    * @return {@code s}, converted to Texinfo
    */
   private static String javadocHtmlToTexinfo(String s, boolean quoteAt) {
