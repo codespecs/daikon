@@ -25,7 +25,7 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMa
   /**
    * Creates a new SequenceStringElementsAreNumeric.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceStringElementsAreNumeric(PptSlice ppt) {
     super(ppt);
@@ -71,9 +71,24 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMa
   @Override
   public String format_using(
       @GuardSatisfied SequenceStringElementsAreNumeric this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case CSHARPCONTRACT:
+        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
+        return format_unimplemented(format);
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      case DAIKON:
+        return "All the elements of " + var().name() + " are numeric";
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.Quant.eltsMatch("
+            + var().name_using(format)
+            + ", daikon.inv.unary.string.IsNumeric.PATTERN)";
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return "All the elements of " + var().name() + " are numeric";
   }
 }

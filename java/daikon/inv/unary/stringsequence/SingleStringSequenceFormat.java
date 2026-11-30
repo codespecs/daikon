@@ -12,13 +12,13 @@ import typequals.prototype.qual.Prototype;
 /**
  * Abstract base class for invariants that state that every element of one variable of type {@code
  * String[]} has some property, such as a format (for example, {@code All the elements of x are
- * Numeric}) or a length (for example, {@code All the elements of x have LENGTH=5}).
+ * numeric} or {@code All the elements of x are URLs}).
  *
  * <p>Such an invariant is not reported for a variable that holds type names, such as {@code
  * x[].getClass().getName()}, nor when an {@link EltOneOfString} or {@link OneOfStringSequence}
- * invariant holds over the same variable. An EltOneOfString invariant such as {@code x[] elements
- * == "23"}, or a OneOfStringSequence invariant such as {@code x[] == ["10", "20", "30", "40"]},
- * states every value of the elements, so it implies the property or makes it uninteresting.
+ * invariant over the same variable is reported. An EltOneOfString invariant such as {@code x[]
+ * elements == "23"}, or a OneOfStringSequence invariant such as {@code x[] == ["10", "20", "30",
+ * "40"]}, states every value of the elements, so it implies the property or makes it uninteresting.
  */
 public abstract class SingleStringSequenceFormat extends SingleStringSequence {
   /** UID for serialization. */
@@ -27,7 +27,7 @@ public abstract class SingleStringSequenceFormat extends SingleStringSequence {
   /**
    * Creates a new SingleStringSequenceFormat.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SingleStringSequenceFormat(PptSlice ppt) {
     super(ppt);
@@ -68,7 +68,11 @@ public abstract class SingleStringSequenceFormat extends SingleStringSequence {
     }
 
     for (Invariant inv : ppt_over1.invs) {
-      if (inv instanceof EltOneOfString || inv instanceof OneOfStringSequence) {
+      // An EltOneOfString or OneOfStringSequence that is not reported does not make this invariant
+      // obvious.
+      if ((inv instanceof EltOneOfString || inv instanceof OneOfStringSequence)
+          && inv.justified()
+          && inv.isObvious() == null) {
         return new DiscardInfo(
             this,
             DiscardCode.obvious,

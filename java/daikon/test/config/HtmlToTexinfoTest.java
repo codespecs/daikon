@@ -45,6 +45,22 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper(
         "     * {@code {e1, e2, e3, ...} subset of x[]}.",
         "     * @code{@{e1, e2, e3, ...@} subset of x[]}.");
+    testJavadocHtmlToTexinfoHelper("as defined by {@link IsUrl}.", "as defined by @code{IsUrl}.");
+    testJavadocHtmlToTexinfoHelper("see {@link #matches}.", "see @code{matches}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo#bar(int, int)}.", "see @code{Foo.bar(int, int)}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo#bar(int, int) the bar method}.", "see @code{the bar method}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo the {@code bar} method}.", "see @code{the @code{bar} method}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo {@code a} and {@code b}}.", "see @code{@code{a} and @code{b}}.");
+    testJavadocHtmlToTexinfoHelper(
+        "write to {@link Foo user@example.com}.", "write to @code{user@@example.com}.");
+    testJavadocHtmlToTexinfoHelper(
+        "such as {@code user@[1.2.3.4]}.", "such as @code{user@@[1.2.3.4]}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo#bar(@Nullable)}.", "see @code{Foo.bar(@@Nullable)}.");
   }
 
   private void testJavadocHtmlToTexinfoHelper(String in, String expected) {
