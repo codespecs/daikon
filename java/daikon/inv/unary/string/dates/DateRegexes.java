@@ -2,6 +2,7 @@ package daikon.inv.unary.string.dates;
 
 import java.time.YearMonth;
 import org.checkerframework.checker.regex.qual.Regex;
+import org.checkerframework.dataflow.qual.Pure;
 
 /** Regular expressions, and related helper methods, used by date invariants. */
 public class DateRegexes {
@@ -67,6 +68,7 @@ public class DateRegexes {
    * @param day the day of the month, as a string of digits
    * @return true if the date exists in the calendar
    */
+  @Pure
   public static boolean isCalendarDate(String year, String month, String day) {
     return YearMonth.of(Integer.parseInt(year), Integer.parseInt(month))
         .isValidDay(Integer.parseInt(day));

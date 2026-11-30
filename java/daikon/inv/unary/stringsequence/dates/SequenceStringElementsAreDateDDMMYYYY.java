@@ -10,8 +10,9 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all the elements of an array of strings are dates following the format DD/MM/YYYY.
- * Prints as {@code All the elements of x are dates. Format: DD/MM/YYYY}.
+ * Indicates that all the non-null elements of an array of strings are dates in DD/MM/YYYY format,
+ * as defined by {@link IsDateDDMMYYYY}. Prints as {@code All the elements of x are dates in
+ * DD/MM/YYYY format}.
  */
 public class SequenceStringElementsAreDateDDMMYYYY extends SingleStringSequenceEltsMatch {
 
@@ -75,6 +76,6 @@ public class SequenceStringElementsAreDateDDMMYYYY extends SingleStringSequenceE
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return "All the elements of " + var().name() + " are dates. Format: DD/MM/YYYY";
+    return "All the elements of " + var().name() + " are dates in DD/MM/YYYY format";
   }
 }

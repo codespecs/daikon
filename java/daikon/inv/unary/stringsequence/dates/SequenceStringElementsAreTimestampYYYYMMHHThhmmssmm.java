@@ -10,8 +10,9 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are timestamps. Prints as {@code All the
- * elements of x are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)}.
+ * Indicates that all the non-null elements of an array of strings are timestamps in
+ * YYYY-MM-DDTHH:MM:SS[.mmm]Z format, as defined by {@link IsTimestampYYYYMMHHThhmmssmm}. Prints as
+ * {@code All the elements of x are timestamps in YYYY-MM-DDTHH:MM:SS[.mmm]Z format}.
  */
 public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
     extends SingleStringSequenceEltsMatch {
@@ -82,6 +83,6 @@ public class SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
     }
     return "All the elements of "
         + var().name()
-        + " are Timestamps. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)";
+        + " are timestamps in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
   }
 }

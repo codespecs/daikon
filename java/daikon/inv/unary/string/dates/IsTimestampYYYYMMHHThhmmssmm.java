@@ -8,12 +8,14 @@ import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a timestamp. Prints as {@code x is
- * Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)}.
+ * Indicates that the value of a string variable is always a timestamp, such as 2020-12-25T13:45:30Z
+ * or 2020-02-29T00:00:00.123Z. The milliseconds are optional. Prints as {@code x is a timestamp in
+ * YYYY-MM-DDTHH:MM:SS[.mmm]Z format}.
  */
 public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringMatches {
   /** UID for serialization. */
@@ -96,11 +98,25 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringMatches {
   @Override
   public String format_using(
       @GuardSatisfied IsTimestampYYYYMMHHThhmmssmm this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case CSHARPCONTRACT:
+        // C# could use Regex.IsMatch and a calendar check, as isValid does; this is not yet done.
+        return format_unimplemented(format);
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      case DAIKON:
+        return var().name() + " is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.inv.unary.string.dates.IsTimestampYYYYMMHHThhmmssmm.isValid("
+            + var().name_using(format)
+            + ")";
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return var().name()
-        + " is Timestamp. Format: YYYY-MM-DDTHH:MM:SS.mmmZ (Milliseconds are optional)";
   }
 
   /**
@@ -110,6 +126,7 @@ public class IsTimestampYYYYMMHHThhmmssmm extends SingleStringMatches {
    * @param v a string
    * @return true if {@code v} is a valid timestamp in this invariant's format
    */
+  @Pure
   public static boolean isValid(String v) {
     if (!PATTERN.matcher(v).matches()) {
       return false;

@@ -8,12 +8,13 @@ import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a date following the format YYYY/MM/DD,
- * YYYY-MM-DD, or YYYY.MM.DD. Prints as {@code x is a Date. Format: YYYY-MM-DD}.
+ * Indicates that the value of a string variable is always a date in the format YYYY/MM/DD,
+ * YYYY-MM-DD, YYYY.MM.DD, or YYYYMMDD. Prints as {@code x is a date in YYYY-MM-DD format}.
  */
 public class IsDateYYYYMMDD extends SingleStringMatches {
   /** UID for serialization. */
@@ -87,10 +88,25 @@ public class IsDateYYYYMMDD extends SingleStringMatches {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsDateYYYYMMDD this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case CSHARPCONTRACT:
+        // C# could use Regex.IsMatch and a calendar check, as isValid does; this is not yet done.
+        return format_unimplemented(format);
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      case DAIKON:
+        return var().name() + " is a date in YYYY-MM-DD format";
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.inv.unary.string.dates.IsDateYYYYMMDD.isValid("
+            + var().name_using(format)
+            + ")";
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return var().name() + " is a Date. Format: YYYY-MM-DD";
   }
 
   /**
@@ -100,6 +116,7 @@ public class IsDateYYYYMMDD extends SingleStringMatches {
    * @param v a string
    * @return true if {@code v} is a valid date in this invariant's format
    */
+  @Pure
   public static boolean isValid(String v) {
     if (!PATTERN.matcher(v).matches()) {
       return false;

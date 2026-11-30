@@ -47,7 +47,7 @@ Daikon:
 * Daikon supports the following new invariants, over strings and sequences of
   strings; all of them are enabled by default:
   * IsUrl (for http, https, and ftp URLs, but not for hosts such as
-    `localhost` or `192.168.1.5`)
+    `localhost`, `192.168.1.5`, or `224.0.0.1`)
   * FixedLengthString
   * IsNumeric (for decimal notation such as `-1,234.5`, but not for exponents
     such as `1.0E10`)

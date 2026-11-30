@@ -10,9 +10,9 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are hours in 24-hour format, including
- * seconds. Prints as {@code All the elements of x are TimeOfDays: HH:MM:SS 24-hour format with
- * optional leading 0}.
+ * Indicates that all the non-null elements of an array of strings are times of day in 24-hour
+ * HH:MM:SS format, as defined by {@link IsTimeOfDayWithSeconds}. Prints as {@code All the elements
+ * of x are times of day in 24-hour HH:MM:SS format}.
  */
 public class SequenceStringElementsAreTimeOfDayWithSeconds extends SingleStringSequenceEltsMatch {
 
@@ -79,8 +79,6 @@ public class SequenceStringElementsAreTimeOfDayWithSeconds extends SingleStringS
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return "All the elements of "
-        + var().name()
-        + " are TimeOfDays: HH:MM:SS 24-hour format with optional leading 0";
+    return "All the elements of " + var().name() + " are times of day in 24-hour HH:MM:SS format";
   }
 }

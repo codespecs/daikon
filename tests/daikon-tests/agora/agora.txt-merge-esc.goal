@@ -78,7 +78,7 @@ public class AgoraTest {
     a.emailParameter("first.last@example.org");
     a.emailParameter("a+b@sub.example.net");
 
-    // A single numeric value.  "s == 42" makes "s is numeric" redundant.
+    // A single numeric value.  `s.toString == "42"` makes `s.toString is numeric` redundant.
     a.oneNumericValue("42");
     a.oneNumericValue("42");
     a.oneNumericValue("42");

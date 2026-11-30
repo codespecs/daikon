@@ -12,8 +12,9 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a time in 24-hour format. Prints as
- * {@code x is time of day: HH:MM 24-hour format, optional leading 0}.
+ * Indicates that the value of a string variable is always a time of day in 24-hour format, such as
+ * 9:05 or 23:59. The leading 0 of the hour is optional. Prints as {@code x is a time of day in
+ * 24-hour HH:MM format}.
  */
 public class IsTimeOfDay extends SingleStringMatches {
   /** UID for serialization. */
@@ -75,9 +76,24 @@ public class IsTimeOfDay extends SingleStringMatches {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsTimeOfDay this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case CSHARPCONTRACT:
+        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
+        return format_unimplemented(format);
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      case DAIKON:
+        return var().name() + " is a time of day in 24-hour HH:MM format";
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.inv.unary.string.dates.IsTimeOfDay.PATTERN.matcher("
+            + var().name_using(format)
+            + ").matches()";
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return var().name() + " is time of day: HH:MM 24-hour format, optional leading 0";
   }
 }

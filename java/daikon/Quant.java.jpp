@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import org.plumelib.util.ArraysPlume;
 import org.plumelib.util.Intern;
@@ -170,6 +171,31 @@ public final class Quant {
         continue;
       }
       if (!(elt instanceof String) || ((String) elt).length() != length) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Returns true if every non-null element of the given sequence is a string that matches the given
+   * regular expression. Null elements are ignored.
+   *
+   * @param seq a sequence, such as {"1", null, "-2.5"}; its type is {@code Object[]} so that it can
+   *     be the result of {@link #collectObject(Object, String)}
+   * @param pattern a regular expression that each non-null element must match in its entirety
+   * @return true if {@code seq} is non-null and every non-null element of {@code seq} is a string
+   *     that matches {@code pattern}
+   */
+  @EnsuresNonNullIf(result=true, expression="#1")
+  @Pure
+  public static boolean eltsMatch(@Nullable Object @Nullable [] seq, Pattern pattern) {
+    if (seq == null) {
+      return false;
+    }
+    for (Object elt : seq) {
+      if (elt != null
+          && !(elt instanceof String && pattern.matcher((String) elt).matches())) {
         return false;
       }
     }
