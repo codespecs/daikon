@@ -399,7 +399,7 @@ jobs:
   misc_ubuntu_jdk25:
     docker:
       - image: mdernst/daikon-ubuntu-jdk25-plus:latest
-    resource_class: large
+    resource_class: xlarge
     environment:
       TERM: dumb
     steps:
@@ -422,7 +422,7 @@ jobs:
   misc_ubuntu_jdk27:
     docker:
       - image: mdernst/daikon-ubuntu-jdk27-plus:latest
-    resource_class: large
+    resource_class: xlarge
     environment:
       TERM: dumb
     steps:
@@ -1103,7 +1103,7 @@ jobs:
   misc_rockylinux_jdk25:
     docker:
       - image: mdernst/daikon-rockylinux-jdk25-plus:latest
-    resource_class: large
+    resource_class: xlarge
     environment:
       TERM: dumb
     steps:
@@ -1126,7 +1126,7 @@ jobs:
   misc_rockylinux_jdk27:
     docker:
       - image: mdernst/daikon-rockylinux-jdk27-plus:latest
-    resource_class: large
+    resource_class: xlarge
     environment:
       TERM: dumb
     steps:
