@@ -61,6 +61,9 @@ public class HtmlToTexinfoTest {
         "such as {@code user@[1.2.3.4]}.", "such as @code{user@@[1.2.3.4]}.");
     testJavadocHtmlToTexinfoHelper(
         "see {@link Foo#bar(@Nullable)}.", "see @code{Foo.bar(@@Nullable)}.");
+    testJavadocHtmlToTexinfoHelper("see {@link Foo @xref{Bar}}.", "see @code{@@xref@{Bar@}}.");
+    // Outside inline tags, a cross-reference is passed through as a Texinfo command.
+    testJavadocHtmlToTexinfoHelper("see @xref{Bar}.", "see @xref{Bar}.");
   }
 
   private void testJavadocHtmlToTexinfoHelper(String in, String expected) {

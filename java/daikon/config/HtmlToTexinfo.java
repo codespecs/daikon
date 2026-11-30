@@ -119,22 +119,25 @@ public class HtmlToTexinfo {
    * Converts HTML to Texinfo.
    *
    * @param s HTML
-   * @param quoteAt if true, quote each "@" in {@code s}, so that it appears literally in the output
+   * @param quoteAt if true, quote each "@" in {@code s}, so that it appears literally in the output.
+   *     If false, pass each "@" through, and treat {@code @ref}, {@code @xref}, and {@code @pxref}
+   *     as Texinfo cross-reference commands whose braces are not quoted.
    * @return {@code s}, converted to Texinfo
    */
   private static String htmlToTexinfo(String s, boolean quoteAt) {
-    return htmlToTexinfo(quoteAt ? s.replace("@", "@@") : s);
-  }
 
-  /** Converts HTML to Texinfo. */
-  public static String htmlToTexinfo(String s) {
+    if (quoteAt) {
+      s = s.replace("@", "@@");
+    }
 
     // Remove leading spaces, which throw off Info.
     s = s.replace(lineSep + " ", lineSep);
 
     s = s.replace("{", "@{");
     s = s.replace("}", "@}");
-    s = s.replaceAll("(@p?x?ref)@\\{(.*)@\\}", "$1{$2}");
+    if (!quoteAt) {
+      s = s.replaceAll("(@p?x?ref)@\\{(.*)@\\}", "$1{$2}");
+    }
     s = s.replace("<br>", "@*");
     s = s.replace(lineSep + lineSep + "<p>", lineSep + lineSep);
     s = s.replace("<p>", "@*@*");
@@ -180,5 +183,15 @@ public class HtmlToTexinfo {
     s = s.replace("&amp;", "&");
 
     return s;
+  }
+
+  /**
+   * Converts HTML to Texinfo.
+   *
+   * @param s HTML
+   * @return {@code s}, converted to Texinfo
+   */
+  public static String htmlToTexinfo(String s) {
+    return htmlToTexinfo(s, false);
   }
 }
