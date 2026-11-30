@@ -40,6 +40,16 @@ fi
 
 make compile daikon.jar
 
+# Unit tests.  A failure is reported at the end of this script, so that the
+# later steps still run and one CI run reports the problems that they find.
+status=0
+reason=""
+if ! make junit; then
+  status=1
+  reason="$reason
+target 'junit' failed"
+fi
+
 # Scripts
 make -C scripts kmeans
 make -C tests/script-tests/dtrace-diff
@@ -62,7 +72,6 @@ if java -version 2>&1 | grep -q '"1.8'; then
 fi
 if [ -n "${SKIP_JAVADOC+x}" ]; then
   echo Skipping javadoc because of https://bugs.openjdk.java.net/browse/JDK-8215542
-  exit
 else
 
   make javadoc doc-all
@@ -76,8 +85,6 @@ else
     # assuming that they both produce absolute filenames or both produce filenames
     # relative to the same directory.  Always run both to avoid one masking
     # failures in the other.
-    status=0
-    reason=""
     # The `grep -v` prevents the make target failure from throwing off prefix guessing.
     (make -C java api-private 2>&1 | grep -v "^Makefile:[0-9]*: recipe for target 'api-private' failed" > "/tmp/$USER/ap-warnings.txt") || true
     if ! "${PLUME_SCRIPTS}/ci-lint-diff" "/tmp/$USER/ap-warnings.txt"; then
@@ -91,10 +98,11 @@ target 'api-private' failed"
       reason="$reason
 target 'requireJavadoc' failed"
     fi
-    if [ $status -ne 0 ]; then
-      echo "$reason"
-      echo "See output above"
-      exit 1
-    fi
   fi
+fi
+
+if [ $status -ne 0 ]; then
+  echo "$reason"
+  echo "See output above"
+  exit 1
 fi

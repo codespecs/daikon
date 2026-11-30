@@ -176,7 +176,7 @@ sub insert_cluster_info ( $ ) {
     die "No invocation nonce for a sample at $pptname; run daikon.tools.DtraceNonceFixer first";
   }
   $invoc = <DTRACE_IN>;
-  chomp($invoc);
+  $invoc =~ s/\r?\n\z//;
   $line = <DTRACE_IN>;
 
   # Find out if this program point was clustered.  If it was, retrieve the
@@ -192,7 +192,7 @@ sub insert_cluster_info ( $ ) {
 
   my $cluster_number = $pptname_to_cluster{$pptstem}{$invoc};
   if ((! defined($cluster_number)) || ($cluster_number == 0)) {
-      chomp ($line);
+      $line =~ s/\r?\n\z//;
       if (! ($line eq "")) {
 	  &skip_till_next(*DTRACE_IN);
       }
@@ -278,7 +278,7 @@ sub read_cluster_info_seq ( @ ) {
     $filename =~ s/\.EXIT.*//;
     $filename =~ s/\.cluster$//;
     $filename =~ s/\.samp$//;
-    $filename =~ s/\.runcluster_temp.*//;
+    $filename =~ s/\.runcluster_temp$//;
 
     print "filename=$filename\n";
     &add_cluster_info($filename, \%nonce_to_cluster);
@@ -347,7 +347,7 @@ sub read_cluster_info_xm(@) {
     $filename =~ s/\.EXIT.*//;
     $filename =~ s/\.cluster$//;
     $filename =~ s/\.samp$//;
-    $filename =~ s/\.runcluster_temp.*//;
+    $filename =~ s/\.runcluster_temp$//;
 
     my $nclusters = &add_cluster_info($filename, \%nonce_to_cluster);
     if ($logging) {
