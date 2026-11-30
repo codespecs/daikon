@@ -29,6 +29,16 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
   private int samplesWithNonNullElement = 0;
 
   /**
+   * The most recent array that {@link #add_modified} found to be consistent with this invariant, or
+   * null. Arrays are interned, so a later sample that is identical to this one need not be checked
+   * again. This is only a cache, so it is not serialized.
+   */
+  private transient @Interned String @Nullable @Interned [] lastMatched = null;
+
+  /** True if {@link #lastMatched} is non-null and contains a non-null element. */
+  private transient boolean lastMatchedHasNonNullElement = false;
+
+  /**
    * Creates a new SingleStringSequenceEltsMatch.
    *
    * @param ppt a slice with the variable of interest
@@ -62,17 +72,23 @@ public abstract class SingleStringSequenceEltsMatch extends SingleStringSequence
 
   @Override
   public InvariantStatus add_modified(@Interned String @Interned [] a, int count) {
-    InvariantStatus status = check_modified(a, count);
-    if (status != InvariantStatus.FALSIFIED && hasNonNullElement(a)) {
+    if (a != lastMatched) {
+      if (check_modified(a, count) == InvariantStatus.FALSIFIED) {
+        return InvariantStatus.FALSIFIED;
+      }
+      lastMatched = a;
+      lastMatchedHasNonNullElement = hasNonNullElement(a);
+    }
+    if (lastMatchedHasNonNullElement) {
       samplesWithNonNullElement += count;
     }
-    return status;
+    return InvariantStatus.NO_CHANGE;
   }
 
   @Override
   public InvariantStatus add_unmodified(@Interned String @Interned [] a, int count) {
     // An unmodified sample is evidence too, just as SingleStringMatches counts it via
-    // ppt.num_samples().
+    // ppt.num_samples().  Usually `a` is lastMatched, so add_modified does not re-check it.
     return add_modified(a, count);
   }
 
