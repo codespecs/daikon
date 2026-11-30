@@ -520,8 +520,8 @@ public class InitHierarchyTest {
   public void testPointAsParentOfFirstSubexit() throws IOException {
     PptMap ppts =
         readDeclsOnly(
-            pptDecl("Foo.bar():::EXIT22", "subexit")
-                + pptDecl("Foo.bar():::ENTER", "enter")
+            pptDecl("Foo.bar():::ENTER", "enter")
+                + pptDecl("Foo.bar():::EXIT22", "subexit")
                 + pptDecl("Foo.bar():::EXIT11", "subexit", "parent", "P:::POINT")
                 + pptDecl("P:::POINT", "point"));
     assertThrows(Daikon.UserError.class, () -> PptRelation.checkDeclaredParents(ppts));
@@ -536,8 +536,8 @@ public class InitHierarchyTest {
     PptMap ppts =
         readDeclsOnly(
             pptDecl("P:::POINT", "point")
-                + pptDecl("Foo.bar():::EXIT22", "subexit", "parent", "P:::POINT")
                 + pptDecl("Foo.bar():::ENTER", "enter")
+                + pptDecl("Foo.bar():::EXIT22", "subexit", "parent", "P:::POINT")
                 + pptDecl("Foo.bar():::EXIT11", "subexit"));
     PptRelation.checkDeclaredParents(ppts);
     Daikon.create_combined_exits(ppts);
