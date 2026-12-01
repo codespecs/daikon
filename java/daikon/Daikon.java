@@ -226,7 +226,7 @@ public final class Daikon {
   public static final String release_version = "5.9.2";
 
   /** The date for the current version of Daikon. */
-  public static final String release_date = "November 28, 2026";
+  public static final String release_date = "December 1, 2026";
 
   /** A description of the Daikon release (version number, date, and URL). */
   public static final String release_string =

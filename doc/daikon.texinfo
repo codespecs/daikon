@@ -62,7 +62,7 @@
 
 @c The following comment is needed to help perl edit the release date.
 @c Print out the Daikon version 5.9.2 release date
-@center November 28, 2026
+@center December 1, 2026
 
 @sp 5
 @c reads daikon-logo.{eps,pdf} (not .txt, .png, or .jpg, because info
@@ -99,7 +99,7 @@ Copyright @copyright{} 1998-2025
 @top Daikon Invariant Detector User Manual
 
 This is the user manual for the Daikon invariant detector.
-It describes Daikon version 5.9.2, released November 28, 2026.
+It describes Daikon version 5.9.2, released December 1, 2026.
 
 @menu
 * Introduction::
@@ -8364,7 +8364,7 @@ and about debugging flags.
 @section History
 @cindex history of Daikon
 
-This manual describes Daikon version 5.9.2, released November 28, 2026.
+This manual describes Daikon version 5.9.2, released December 1, 2026.
 A more detailed list of revisions since mid-2001 can be found in file
 @url{CHANGELOG.md,,@file{doc/CHANGELOG.md}}
 in the distribution; this section gives a
