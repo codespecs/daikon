@@ -22,9 +22,9 @@ public class HtmlToTexinfo {
   public static @Regex(2) Pattern javadocInlineTag;
 
   static {
-    // Javadoc actually permits matched braces.  Expand this in the future when needed.
-    // javadocInlineTag = Pattern.compile("\\{@code ([^{}]*?)\\}");
-    // The tag's text may contain any number of brace pairs, but they may not be nested.
+    // Matches a tag whose text contains any number of brace pairs, so long as no pair is nested
+    // within another.  Javadoc permits nested brace pairs, but this regex does not match a tag
+    // that contains them; such a tag appears literally in the output.
     javadocInlineTag = Pattern.compile("\\{@(code|link)\\s+([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\}");
   }
 
