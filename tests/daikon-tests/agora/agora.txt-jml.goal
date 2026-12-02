@@ -8,13 +8,13 @@ agora.AgoraTest.AgoraTest():::EXIT
 ===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::ENTER
     Variables: this s s.toString
-daikon.inv.unary.string.IsEmail.PATTERN.matcher(s.toString()).matches()
+daikon.inv.unary.string.IsEmail.isEmail(s.toString())
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::EXIT
     Variables: this s s.toString orig(this) orig(s) orig(s.toString)
 s.toString().equals(\old(s.toString()))
-daikon.inv.unary.string.IsEmail.PATTERN.matcher(s.toString()).matches()
+daikon.inv.unary.string.IsEmail.isEmail(s.toString())
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.emptySequence(java.util.List):::ENTER
@@ -66,12 +66,12 @@ daikon.Quant.eltsEqual(daikon.Quant.collectObject(a, "toString()"), null)
 agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
     Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
 a.getClass().getName() == java.lang.String[].class.getName()
-daikon.Quant.eltsMatch(daikon.Quant.collectObject(a, "toString()"), daikon.inv.unary.string.IsNumeric.PATTERN)
+daikon.inv.unary.string.IsNumeric.eltsAreNumeric(daikon.Quant.collectObject(a, "toString()"))
 ===========================================================================
 agora.AgoraTest.numericArray(java.lang.String[]):::EXIT
     Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
 daikon.Quant.pairwiseEqual(a, \old(a))
-daikon.Quant.eltsMatch(daikon.Quant.collectObject(a, "toString()"), daikon.inv.unary.string.IsNumeric.PATTERN)
+daikon.inv.unary.string.IsNumeric.eltsAreNumeric(daikon.Quant.collectObject(a, "toString()"))
 ===========================================================================
 agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
     Variables: this s s.toString
@@ -94,22 +94,22 @@ warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML)
 ===========================================================================
 agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
     Variables: this s s.toString
-daikon.inv.unary.string.IsNumeric.PATTERN.matcher(s.toString()).matches()
+daikon.inv.unary.string.IsNumeric.isNumeric(s.toString())
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
     Variables: this s s.toString orig(this) orig(s) orig(s.toString)
 s.toString().equals(\old(s.toString()))
-daikon.inv.unary.string.IsNumeric.PATTERN.matcher(s.toString()).matches()
+daikon.inv.unary.string.IsNumeric.isNumeric(s.toString())
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.urlParameter(java.lang.String):::ENTER
     Variables: this s s.toString
-daikon.inv.unary.string.IsUrl.PATTERN.matcher(s.toString()).matches()
+daikon.inv.unary.string.IsUrl.isUrl(s.toString())
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.urlParameter(java.lang.String):::EXIT
     Variables: this s s.toString orig(this) orig(s) orig(s.toString)
 s.toString().equals(\old(s.toString()))
-daikon.inv.unary.string.IsUrl.PATTERN.matcher(s.toString()).matches()
+daikon.inv.unary.string.IsUrl.isUrl(s.toString())
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable

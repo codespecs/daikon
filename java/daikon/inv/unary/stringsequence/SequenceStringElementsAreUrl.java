@@ -64,7 +64,7 @@ public class SequenceStringElementsAreUrl extends SingleStringSequenceEltsMatch 
 
   @Override
   protected boolean matches(String elt) {
-    return IsUrl.PATTERN.matcher(elt).matches();
+    return IsUrl.isUrl(elt);
   }
 
   @SideEffectFree
@@ -73,7 +73,6 @@ public class SequenceStringElementsAreUrl extends SingleStringSequenceEltsMatch 
       @GuardSatisfied SequenceStringElementsAreUrl this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -84,9 +83,7 @@ public class SequenceStringElementsAreUrl extends SingleStringSequenceEltsMatch 
       case DBCJAVA:
       case JAVA:
       case JML:
-        return "daikon.Quant.eltsMatch("
-            + var().name_using(format)
-            + ", daikon.inv.unary.string.IsUrl.PATTERN)";
+        return "daikon.inv.unary.string.IsUrl.eltsAreUrls(" + var().name_using(format) + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }
