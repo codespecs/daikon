@@ -8,6 +8,8 @@ import org.junit.Test;
 
 public class HtmlToTexinfoTest {
 
+  private static final String lineSep = System.lineSeparator();
+
   @Test
   public void testHtmlToTexinfo() {
     testHtmlToTexinfoHelper("some &lt;text&gt; &amp; I like {it}", "some <text> & I like @{it@}");
@@ -73,6 +75,19 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper("at most {@value #MAX}.", "at most @{@@value #MAX@}.");
     testJavadocHtmlToTexinfoHelper(
         "see {@link Foo the {@code a{b}} c}.", "see @{@@link Foo the @code{a@{b@}} c@}.");
+    // Outside inline tags, each "@" that does not start a cross-reference appears literally.
+    testJavadocHtmlToTexinfoHelper("elements that are @NonNull.", "elements that are @@NonNull.");
+    testJavadocHtmlToTexinfoHelper("write to user@example.com.", "write to user@@example.com.");
+    // A cross-reference can span lines.
+    testJavadocHtmlToTexinfoHelper(
+        "see @xref{Some" + lineSep + "Node}.", "see @xref{Some" + lineSep + "Node}.");
+    // Leading spaces are removed from continuation lines within inline tags, too.
+    testJavadocHtmlToTexinfoHelper(
+        "such as {@literal a" + lineSep + " b}.", "such as a" + lineSep + "b.");
+    testJavadocHtmlToTexinfoHelper(
+        "such as {@code a" + lineSep + " b}.", "such as @code{a" + lineSep + "b}.");
+    // An unbalanced ")" does not prevent whitespace from ending the reference.
+    testJavadocHtmlToTexinfoHelper("see {@link Foo) see #x}.", "see @code{see #x}.");
   }
 
   private void testJavadocHtmlToTexinfoHelper(String in, String expected) {

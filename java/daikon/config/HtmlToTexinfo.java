@@ -30,7 +30,9 @@ public class HtmlToTexinfo {
   /**
    * Returns {@code s}, converted from Javadoc-flavored HTML to Texinfo.
    *
-   * <p>In particular, handles extra tags that may occur in Javadoc code.
+   * <p>In particular, handles extra tags that may occur in Javadoc code. Each "@" appears literally
+   * in the output, except one that starts a Texinfo cross-reference command outside inline tags,
+   * such as {@code @xref{Node}}.
    *
    * @param s Javadoc-flavored HTML
    * @return {@code s}, converted to Texinfo
@@ -44,8 +46,8 @@ public class HtmlToTexinfo {
    *
    * @param s Javadoc-flavored HTML
    * @param quoteAt True if this method quotes each "@" outside inline tags, so that it appears
-   *     literally in the output; false if this method passes each such "@" through, so that it can
-   *     start a Texinfo command such as {@code @xref}
+   *     literally in the output; false if this method quotes each such "@" except one that starts a
+   *     Texinfo cross-reference command such as {@code @xref{Node}}, which it passes through
    * @return {@code s}, converted to Texinfo
    */
   private static String javadocHtmlToTexinfo(String s, boolean quoteAt) {
@@ -53,7 +55,7 @@ public class HtmlToTexinfo {
     int pos = 0;
     Matcher m = javadocInlineTag.matcher(s);
     while (m.find(pos)) {
-      result.append(textToTexinfo(s.substring(pos, m.start()), quoteAt));
+      result.append(htmlToTexinfo(s.substring(pos, m.start()), quoteAt));
       String tagText = s.substring(m.start(2), m.end(2));
       switch (s.substring(m.start(1), m.end(1))) {
         case "code" -> result.append("@code{").append(quoteTexinfo(tagText)).append("}");
@@ -64,27 +66,8 @@ public class HtmlToTexinfo {
       }
       pos = m.end();
     }
-    result.append(textToTexinfo(s.substring(pos, s.length()), quoteAt));
+    result.append(htmlToTexinfo(s.substring(pos, s.length()), quoteAt));
     return result.toString();
-  }
-
-  /**
-   * Returns {@code text}, converted from Javadoc-flavored HTML to Texinfo. {@code text} contains no
-   * inline tag that {@link #javadocInlineTag} matches, and this method quotes the "@" of each
-   * "{@", such as the one that starts {@code {@value ...}}, so that each other inline tag appears
-   * literally in the output.
-   *
-   * @param text Javadoc-flavored HTML
-   * @param quoteAt True if this method quotes each "@" in {@code text}; false if this method
-   *     passes each "@" that does not follow "{" through, so that it can start a Texinfo command
-   *     such as {@code @xref}
-   * @return {@code text}, converted to Texinfo
-   */
-  private static String textToTexinfo(String text, boolean quoteAt) {
-    if (!quoteAt) {
-      text = text.replace("{@", "{@@");
-    }
-    return htmlToTexinfo(text, quoteAt);
   }
 
   /**
@@ -116,11 +99,12 @@ public class HtmlToTexinfo {
       if (c == '(') {
         parenDepth++;
       } else if (c == ')') {
-        parenDepth--;
+        // An unbalanced closing delimiter does not prevent whitespace from ending the reference.
+        parenDepth = Math.max(0, parenDepth - 1);
       } else if (c == '<') {
         angleDepth++;
       } else if (c == '>') {
-        angleDepth--;
+        angleDepth = Math.max(0, angleDepth - 1);
       } else if (parenDepth == 0 && angleDepth == 0 && Character.isWhitespace(c)) {
         break;
       }
@@ -139,13 +123,17 @@ public class HtmlToTexinfo {
 
   /**
    * Returns {@code text}, with each character that is special in Texinfo ("@", "{", and "}")
-   * quoted.
+   * quoted, and with one leading space removed from each line after the first, as {@link
+   * #htmlToTexinfo(String, boolean)} does.
    *
    * @param text a string, such as "{user@example.com}"
    * @return {@code text} with each special character quoted, such as "@{user@@example.com@}"
    */
   private static String quoteTexinfo(String text) {
-    return text.replace("@", "@@").replace("{", "@{").replace("}", "@}");
+    return text.replace(lineSep + " ", lineSep)
+        .replace("@", "@@")
+        .replace("{", "@{")
+        .replace("}", "@}");
   }
 
   /**
@@ -153,16 +141,14 @@ public class HtmlToTexinfo {
    *
    * @param s HTML
    * @param quoteAt True if this method quotes each "@" in {@code s}, so that it appears literally
-   *     in the output; false if this method passes each "@" through, and treats {@code @ref},
-   *     {@code @xref}, and {@code @pxref} as Texinfo cross-reference commands whose braces are not
-   *     quoted
+   *     in the output; false if this method quotes each "@" except one that starts a Texinfo
+   *     cross-reference command ({@code @ref}, {@code @xref}, or {@code @pxref}, followed by "{"),
+   *     whose "@" and braces this method passes through
    * @return {@code s}, converted to Texinfo
    */
   private static String htmlToTexinfo(String s, boolean quoteAt) {
 
-    if (quoteAt) {
-      s = s.replace("@", "@@");
-    }
+    s = quoteAt ? s.replace("@", "@@") : s.replaceAll("@(?!p?x?ref\\{)", "@@");
 
     // Remove leading spaces, which throw off Info.
     s = s.replace(lineSep + " ", lineSep);
@@ -170,7 +156,7 @@ public class HtmlToTexinfo {
     s = s.replace("{", "@{");
     s = s.replace("}", "@}");
     if (!quoteAt) {
-      s = s.replaceAll("(@p?x?ref)@\\{(.*?)@\\}", "$1{$2}");
+      s = s.replaceAll("(?s)(@p?x?ref)@\\{(.*?)@\\}", "$1{$2}");
     }
     s = s.replace("<br>", "@*");
     s = s.replace(lineSep + lineSep + "<p>", lineSep + lineSep);
@@ -220,7 +206,8 @@ public class HtmlToTexinfo {
   }
 
   /**
-   * Returns {@code s}, converted from HTML to Texinfo.
+   * Returns {@code s}, converted from HTML to Texinfo. Each "@" appears literally in the output,
+   * except one that starts a Texinfo cross-reference command, such as {@code @xref{Node}}.
    *
    * @param s HTML
    * @return {@code s}, converted to Texinfo
