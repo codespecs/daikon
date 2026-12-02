@@ -32,7 +32,8 @@ import typequals.prototype.qual.Prototype;
  *       URL. An internationalized domain name must be in its ASCII form, as in {@code
  *       http://xn--r8jz45g.jp/}.
  *   <li>A character that RFC 2396 does not permit, such as a space or {@code |}, must be
- *       percent-encoded.
+ *       percent-encoded. Each percent sign must begin a percent escape of two hexadecimal digits,
+ *       so {@code http://example.com/%zz} is not a URL.
  * </ul>
  *
  * <p>In addition, a port, if present, must be at most 65535; it can be empty, as in {@code
