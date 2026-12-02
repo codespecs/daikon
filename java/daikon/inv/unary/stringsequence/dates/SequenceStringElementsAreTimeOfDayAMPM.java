@@ -65,7 +65,7 @@ public class SequenceStringElementsAreTimeOfDayAMPM extends SingleStringSequence
 
   @Override
   protected boolean matches(String elt) {
-    return IsTimeOfDayAMPM.PATTERN.matcher(elt).matches();
+    return IsTimeOfDayAMPM.isValid(elt);
   }
 
   @SideEffectFree

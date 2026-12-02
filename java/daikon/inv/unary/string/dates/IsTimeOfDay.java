@@ -1,13 +1,13 @@
 package daikon.inv.unary.string.dates;
 
-import static daikon.inv.unary.string.dates.DateRegexes.*;
-
 import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
-import java.util.regex.Pattern;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoField;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -25,8 +25,9 @@ public class IsTimeOfDay extends SingleStringMatches {
   /** Boolean. True iff IsTimeOfDay invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /** Matches a time of day in HH:MM 24-hour format, with optional leading 0. */
-  public static final Pattern PATTERN = Pattern.compile("^" + H + ":" + MINUTES + "$");
+  /** The format of a time of day, such as "9:05" or "23:59". */
+  private static final DateTimeFormatter FORMAT =
+      DateFormats.strict(DateFormats.hour(ChronoField.HOUR_OF_DAY).appendPattern(":mm"));
 
   //
   // Required methods
@@ -70,7 +71,7 @@ public class IsTimeOfDay extends SingleStringMatches {
 
   @Override
   protected boolean matches(String v) {
-    return PATTERN.matcher(v).matches();
+    return isValid(v);
   }
 
   @SideEffectFree
@@ -78,7 +79,7 @@ public class IsTimeOfDay extends SingleStringMatches {
   public String format_using(@GuardSatisfied IsTimeOfDay this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
+        // C# could use DateTime.TryParseExact; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -89,11 +90,22 @@ public class IsTimeOfDay extends SingleStringMatches {
       case DBCJAVA:
       case JAVA:
       case JML:
-        return "daikon.inv.unary.string.dates.IsTimeOfDay.PATTERN.matcher("
+        return "daikon.inv.unary.string.dates.IsTimeOfDay.isValid("
             + var().name_using(format)
-            + ").matches()";
+            + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }
+  }
+
+  /**
+   * Returns true if {@code v} is a time of day, as defined by {@link IsTimeOfDay}.
+   *
+   * @param v a string
+   * @return true if {@code v} is a time of day
+   */
+  @Pure
+  public static boolean isValid(String v) {
+    return DateFormats.parses(v, FORMAT);
   }
 }

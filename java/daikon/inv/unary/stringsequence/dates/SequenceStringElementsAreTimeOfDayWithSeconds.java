@@ -69,7 +69,7 @@ public class SequenceStringElementsAreTimeOfDayWithSeconds extends SingleStringS
 
   @Override
   protected boolean matches(String elt) {
-    return IsTimeOfDayWithSeconds.PATTERN.matcher(elt).matches();
+    return IsTimeOfDayWithSeconds.isValid(elt);
   }
 
   @SideEffectFree

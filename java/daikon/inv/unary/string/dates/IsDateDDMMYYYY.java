@@ -1,12 +1,10 @@
 package daikon.inv.unary.string.dates;
 
-import static daikon.inv.unary.string.dates.DateRegexes.*;
-
 import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
-import java.util.regex.Pattern;
+import java.time.format.DateTimeFormatter;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
@@ -15,6 +13,9 @@ import typequals.prototype.qual.Prototype;
 /**
  * Indicates that the value of a string variable is always a date in the format DD/MM/YYYY,
  * DD-MM-YYYY, or DD.MM.YYYY. Prints as {@code x is a date in DD/MM/YYYY format}.
+ *
+ * <p>The date must exist (for example, it is not February 30), and its year must be from 1900 to
+ * 2050.
  */
 public class IsDateDDMMYYYY extends SingleStringMatches {
   /** UID for serialization. */
@@ -25,17 +26,12 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
   /** Boolean. True iff IsDateDDMMYYYY invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /**
-   * Matches a date in DD/MM/YYYY format (Year min: 1900, Year max: 2050). For example:
-   * "01/12/1900", "25.01.2019", "30-10-2050".
-   */
-  public static final Pattern PATTERN =
-      Pattern.compile(
-          ("^" + DAY_OF_MONTH + "/" + MONTH_NUMBER + "/" + YYYY2050 + "$")
-              + "|"
-              + ("^" + DAY_OF_MONTH + "-" + MONTH_NUMBER + "-" + YYYY2050 + "$")
-              + "|"
-              + ("^" + DAY_OF_MONTH + "[.]" + MONTH_NUMBER + "[.]" + YYYY2050 + "$"));
+  /** The formats of a date, such as "25/01/2019", "25-01-2019", and "25.01.2019". */
+  private static final DateTimeFormatter[] FORMATS = {
+    DateFormats.strict("dd/MM/uuuu"),
+    DateFormats.strict("dd-MM-uuuu"),
+    DateFormats.strict("dd.MM.uuuu")
+  };
 
   //
   // Required methods
@@ -87,7 +83,7 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
   public String format_using(@GuardSatisfied IsDateDDMMYYYY this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch and a calendar check, as isValid does; this is not yet done.
+        // C# could use DateTime.TryParseExact; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -107,15 +103,13 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
   }
 
   /**
-   * Returns true if the given string is a date in the format matched by {@link #PATTERN}, and the
-   * date exists in the calendar (for example, it is not February 30).
+   * Returns true if {@code v} is a date in DD/MM/YYYY format, as defined by {@link IsDateDDMMYYYY}.
    *
    * @param v a string
-   * @return true if {@code v} is a valid date in this invariant's format
+   * @return true if {@code v} is a date in DD/MM/YYYY format
    */
   @Pure
   public static boolean isValid(String v) {
-    return PATTERN.matcher(v).matches()
-        && isCalendarDate(v.substring(6, 10), v.substring(3, 5), v.substring(0, 2));
+    return DateFormats.isDate(v, FORMATS);
   }
 }

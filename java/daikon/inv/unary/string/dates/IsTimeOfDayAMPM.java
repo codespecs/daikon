@@ -1,13 +1,13 @@
 package daikon.inv.unary.string.dates;
 
-import static daikon.inv.unary.string.dates.DateRegexes.*;
-
 import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
-import java.util.regex.Pattern;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoField;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -25,10 +25,13 @@ public class IsTimeOfDayAMPM extends SingleStringMatches {
   /** Boolean. True iff IsTimeOfDayAMPM invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /**
-   * Matches a time of day in 12-hour format, with optional leading 0 and with trailing AM or PM.
-   */
-  public static final Pattern PATTERN = Pattern.compile("^" + H12 + ":" + MINUTES + AMPM + "$");
+  /** The format of a time of day in 12-hour format, such as "1:30 PM" or "12:00am". */
+  private static final DateTimeFormatter FORMAT =
+      DateFormats.strict(
+          DateFormats.hour(ChronoField.CLOCK_HOUR_OF_AMPM)
+              .appendPattern(":mm[ ]")
+              .parseCaseInsensitive()
+              .appendPattern("a"));
 
   //
   // Required methods
@@ -72,7 +75,7 @@ public class IsTimeOfDayAMPM extends SingleStringMatches {
 
   @Override
   protected boolean matches(String v) {
-    return PATTERN.matcher(v).matches();
+    return isValid(v);
   }
 
   @SideEffectFree
@@ -80,7 +83,7 @@ public class IsTimeOfDayAMPM extends SingleStringMatches {
   public String format_using(@GuardSatisfied IsTimeOfDayAMPM this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
+        // C# could use DateTime.TryParseExact; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -91,11 +94,23 @@ public class IsTimeOfDayAMPM extends SingleStringMatches {
       case DBCJAVA:
       case JAVA:
       case JML:
-        return "daikon.inv.unary.string.dates.IsTimeOfDayAMPM.PATTERN.matcher("
+        return "daikon.inv.unary.string.dates.IsTimeOfDayAMPM.isValid("
             + var().name_using(format)
-            + ").matches()";
+            + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }
+  }
+
+  /**
+   * Returns true if {@code v} is a time of day in 12-hour format, as defined by {@link
+   * IsTimeOfDayAMPM}.
+   *
+   * @param v a string
+   * @return true if {@code v} is a time of day in 12-hour format
+   */
+  @Pure
+  public static boolean isValid(String v) {
+    return DateFormats.parses(v, FORMAT);
   }
 }
