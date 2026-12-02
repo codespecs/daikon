@@ -64,6 +64,15 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper("see {@link Foo @xref{Bar}}.", "see @code{@@xref@{Bar@}}.");
     // Outside inline tags, a cross-reference is passed through as a Texinfo command.
     testJavadocHtmlToTexinfoHelper("see @xref{Bar}.", "see @xref{Bar}.");
+    testJavadocHtmlToTexinfoHelper("a @xref{A} and {b}.", "a @xref{A} and @{b@}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@linkplain Foo#bar(int, int) the bar method}.", "see the bar method.");
+    testJavadocHtmlToTexinfoHelper("see {@linkplain Foo#bar(int, int)}.", "see Foo.bar(int, int).");
+    testJavadocHtmlToTexinfoHelper("such as {@literal {a@b}}.", "such as @{a@@b@}.");
+    // An inline tag that is not converted appears literally.
+    testJavadocHtmlToTexinfoHelper("at most {@value #MAX}.", "at most @{@@value #MAX@}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo the {@code a{b}} c}.", "see @{@@link Foo the @code{a@{b@}} c@}.");
   }
 
   private void testJavadocHtmlToTexinfoHelper(String in, String expected) {
