@@ -22,10 +22,10 @@ public class HtmlToTexinfo {
   public static @Regex(2) Pattern javadocInlineTag;
 
   static {
-    // Javadoc actually permits matched braces.  Expand this in the future when needed.
-    // javadocInlineTag = Pattern.compile("\\{@code ([^{}]*?)\\}");
-    // The tag's text may contain any number of brace pairs, but they may not be nested.
-    javadocInlineTag = Pattern.compile("\\{@(code|link)[ \n]+([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\}");
+    // Matches a tag whose text contains any number of brace pairs, so long as no pair is nested
+    // within another.  Javadoc permits nested brace pairs, but this regex does not match a tag
+    // that contains them; such a tag appears literally in the output.
+    javadocInlineTag = Pattern.compile("\\{@(code|link)\\s+([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\}");
   }
 
   /**
@@ -79,16 +79,21 @@ public class HtmlToTexinfo {
    * @return the text that Javadoc displays for the tag, as Texinfo
    */
   private static String linkToTexinfo(String tagText) {
-    // The reference ends at the first whitespace that is not within parentheses.
+    // The reference ends at the first whitespace that is not within parentheses or angle brackets.
     int refEnd = 0;
     int parenDepth = 0;
+    int angleDepth = 0;
     while (refEnd < tagText.length()) {
       char c = tagText.charAt(refEnd);
       if (c == '(') {
         parenDepth++;
       } else if (c == ')') {
         parenDepth--;
-      } else if (parenDepth == 0 && Character.isWhitespace(c)) {
+      } else if (c == '<') {
+        angleDepth++;
+      } else if (c == '>') {
+        angleDepth--;
+      } else if (parenDepth == 0 && angleDepth == 0 && Character.isWhitespace(c)) {
         break;
       }
       refEnd++;
@@ -119,9 +124,9 @@ public class HtmlToTexinfo {
    * Converts HTML to Texinfo.
    *
    * @param s HTML
-   * @param quoteAt if true, quote each "@" in {@code s}, so that it appears literally in the output.
-   *     If false, pass each "@" through, and treat {@code @ref}, {@code @xref}, and {@code @pxref}
-   *     as Texinfo cross-reference commands whose braces are not quoted.
+   * @param quoteAt if true, quote each "@" in {@code s}, so that it appears literally in the
+   *     output. If false, pass each "@" through, and treat {@code @ref}, {@code @xref}, and
+   *     {@code @pxref} as Texinfo cross-reference commands whose braces are not quoted.
    * @return {@code s}, converted to Texinfo
    */
   private static String htmlToTexinfo(String s, boolean quoteAt) {

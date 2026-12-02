@@ -9,8 +9,8 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are numbers in decimal notation, as defined by
- * {@link IsNumeric}. Prints as {@code All the elements of x are numeric}.
+ * Indicates that all elements of an array of strings are decimal numbers, as defined by {@link
+ * IsNumeric}. Prints as {@code All the elements of x are numeric}.
  */
 public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMatch {
 
@@ -64,7 +64,7 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMa
 
   @Override
   protected boolean matches(String elt) {
-    return IsNumeric.PATTERN.matcher(elt).matches();
+    return IsNumeric.isNumeric(elt);
   }
 
   @SideEffectFree
@@ -73,7 +73,6 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMa
       @GuardSatisfied SequenceStringElementsAreNumeric this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -84,9 +83,7 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMa
       case DBCJAVA:
       case JAVA:
       case JML:
-        return "daikon.Quant.eltsMatch("
-            + var().name_using(format)
-            + ", daikon.inv.unary.string.IsNumeric.PATTERN)";
+        return "daikon.inv.unary.string.IsNumeric.eltsAreNumeric(" + var().name_using(format) + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }

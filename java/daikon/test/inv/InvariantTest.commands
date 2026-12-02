@@ -214,13 +214,25 @@ add: "22"; no_change; a is numeric
 add: "-3.14"; no_change; a is numeric
 add: "+0.5"; no_change; a is numeric
 add: "1,234,567"; no_change; a is numeric
+add: "-12,345.5"; no_change; a is numeric
 add: "1234567"; no_change; a is numeric
+add: "007"; no_change; a is numeric
+add: "1."; no_change; a is numeric
+add: ".5"; no_change; a is numeric
+add: "1.0E10"; no_change; a is numeric
+add: "6.02e-23"; no_change; a is numeric
 check: "1,23"; falsified; a is numeric
-check: "007"; falsified; a is numeric
-check: "1."; falsified; a is numeric
-check: ".5"; falsified; a is numeric
-check: "1.0E10"; falsified; a is numeric
+check: "1234,567"; falsified; a is numeric
+check: ",123"; falsified; a is numeric
+check: "1.234,5"; falsified; a is numeric
+check: "1e5,000"; falsified; a is numeric
 check: "12a"; falsified; a is numeric
+check: "NaN"; falsified; a is numeric
+check: "Infinity"; falsified; a is numeric
+check: "0x1F"; falsified; a is numeric
+check: " 1"; falsified; a is numeric
+check: "."; falsified; a is numeric
+check: "1e"; falsified; a is numeric
 check: ""; falsified; a is numeric
 end
 
@@ -233,37 +245,52 @@ add: "ftp://[2001:db8::1]/file"; no_change; a is a URL
 add: "http://[::1]:8080/"; no_change; a is a URL
 add: "http://[::ffff:192.0.2.1]/"; no_change; a is a URL
 add: "http://192.168.1.2.example.com/"; no_change; a is a URL
+add: "http://192.168.1.2/"; no_change; a is a URL
+add: "http://localhost:8080/"; no_change; a is a URL
 add: "http://example.xn--p1ai/"; no_change; a is a URL
 add: "http://example.com:65535/"; no_change; a is a URL
 add: "http://example.com:/"; no_change; a is a URL
-check: "http://192.168.1.2/"; falsified; a is a URL
-check: "http://10.0.0.1"; falsified; a is a URL
-check: "http://127.0.0.1"; falsified; a is a URL
-check: "http://172.16.0.1"; falsified; a is a URL
-check: "http://8.08.8.8/"; falsified; a is a URL
+add: "http://example.com/%E6%97%A5"; no_change; a is a URL
 check: "http://example.com:65536/"; falsified; a is a URL
+check: "http://example.com:99999999999/"; falsified; a is a URL
 check: "http://ex_ample.com/"; falsified; a is a URL
+check: "http://-example.com/"; falsified; a is a URL
 check: "http://example.xn--/"; falsified; a is a URL
+check: "http://999.1.1.1/"; falsified; a is a URL
 check: "http://[2001:db8:::1]/"; falsified; a is a URL
 check: "http://[1:2:3:4:5:6:7:8:9]/"; falsified; a is a URL
+check: "http://exa mple.com/"; falsified; a is a URL
+check: "http://example.com/a b"; falsified; a is a URL
+check: "http://example.com/%zz"; falsified; a is a URL
+check: "http:///path"; falsified; a is a URL
 check: "example.com"; falsified; a is a URL
 check: "mailto:user@example.com"; falsified; a is a URL
+check: "file:///etc/passwd"; falsified; a is a URL
 end
 
 daikon.inv.unary.string.IsEmail
 string
 add: "user@example.com"; no_change; a is an email address
 add: "First.Last+tag@sub.example.co.uk"; no_change; a is an email address
+add: "\"john doe\"@example.com"; no_change; a is an email address
+add: "\"a@b\"@example.com"; no_change; a is an email address
 add: "user@[192.0.2.1]"; no_change; a is an email address
+add: "user@[192.0.002.001]"; no_change; a is an email address
 add: "user@[IPv6:2001:db8::1]"; no_change; a is an email address
 add: "user@[tag:abc]"; no_change; a is an email address
 add: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"; no_change; a is an email address
 check: "user@[tag:abc]def]"; falsified; a is an email address
 check: "user@[tag:a[b]"; falsified; a is an email address
+check: "user@[256.0.0.1]"; falsified; a is an email address
+check: "user@[IPv6:2001:db8:::1]"; falsified; a is an email address
+check: "user@[IPv6:fe80::1%1]"; falsified; a is an email address
 check: "user@example"; falsified; a is an email address
 check: "userexample.com"; falsified; a is an email address
 check: "user@@example.com"; falsified; a is an email address
 check: ".user@example.com"; falsified; a is an email address
+check: "us..er@example.com"; falsified; a is an email address
+check: "\"unterminated@example.com"; falsified; a is an email address
+check: "user@-example.com"; falsified; a is an email address
 check: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"; falsified; a is an email address
 check: "user@1.2.3.4"; falsified; a is an email address
 check: "user@example.123"; falsified; a is an email address
@@ -356,7 +383,7 @@ end
 daikon.inv.unary.stringsequence.SequenceStringElementsAreUrl
 string_array
 add: [ "http://example.com" "https://[2001:db8::1]:443/x" ]; no_change; All the elements of a[] are URLs
-check: [ "http://example.com" "http://192.168.0.1" ]; falsified; All the elements of a[] are URLs
+check: [ "http://example.com" "http://ex_ample.com" ]; falsified; All the elements of a[] are URLs
 end
 
 daikon.inv.unary.stringsequence.SequenceStringElementsAreEmail
