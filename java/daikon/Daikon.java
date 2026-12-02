@@ -229,10 +229,10 @@ public final class Daikon {
   public static int dkconfig_progress_delay = 1000;
 
   /** The current version of Daikon. */
-  public static final String release_version = "5.9.2";
+  public static final String release_version = "5.9.3";
 
   /** The date for the current version of Daikon. */
-  public static final String release_date = "November 28, 2026";
+  public static final String release_date = "December 1, 2026";
 
   /** A description of the Daikon release (version number, date, and URL). */
   public static final String release_string =
