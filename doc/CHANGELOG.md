@@ -21,7 +21,7 @@ Further documentation can be found in:
      `make -C $DAIKONDIR/java javadoc`
    It is also available at <https://plse.cs.washington.edu/daikon/download/api/> .
 
-## Version 5.9.2 (November 28, 2026)
+## Version 5.9.2 (December 1, 2026)
 
 This release can be built with Java 11 but subsequent releases will require Java 21.
 
@@ -46,11 +46,9 @@ Daikon:
   invariants that Daikon prints, including combined exit points.
 * Daikon supports the following new invariants, over strings and sequences of
   strings; all of them are enabled by default:
-  * IsUrl (for http, https, and ftp URLs, but not for hosts such as
-    `localhost`, `192.168.1.5`, or `224.0.0.1`)
+  * IsUrl
   * FixedLengthString
-  * IsNumeric (for decimal notation such as `-1,234.5`, but not for exponents
-    such as `1.0E10`)
+  * IsNumeric
   * IsEmail
   * IsDateYYYYMMDD
   * IsDateDDMMYYYY

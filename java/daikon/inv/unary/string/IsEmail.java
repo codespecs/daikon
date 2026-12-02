@@ -1,22 +1,46 @@
 package daikon.inv.unary.string;
 
 import daikon.PptSlice;
+import daikon.Quant;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNullIf;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always an email address. Prints as {@code x is
- * an email address}.
+ * Indicates that the value of a string variable is always an email address, such as {@code
+ * user@example.com}. Prints as {@code x is an email address}.
  *
- * <p>An email address must be at most 254 characters long, and its local part (before the "@") must
- * be at most 64 characters long; these are the limits that RFC 5321 imposes. The last label of a
- * domain name, such as {@code com} in {@code user@example.com}, must start with a letter, so {@code
- * user@1.2.3.4} is not an email address, but {@code user@[1.2.3.4]} is. This invariant does not
- * check the limit of 63 characters that DNS imposes on each label of a domain name.
+ * <p>An email address is a {@code Mailbox} as defined by RFC 5321 section 4.1.2: a local part, an
+ * "@", and a domain.
+ *
+ * <ul>
+ *   <li>The local part is either a dot-atom, such as {@code first.last+tag}, or a quoted string,
+ *       such as {@code "john doe"}. A dot-atom consists of atoms separated by single dots, where an
+ *       atom consists of ASCII letters, digits, and the characters {@code !#$%&'*+-/=?^_`{|}~}. A
+ *       quoted string can contain any printable ASCII character or space; within it, a double quote
+ *       or backslash must be escaped by a backslash.
+ *   <li>The domain is either a domain name or an address literal. A domain name, such as {@code
+ *       example.com}, has at least two labels, separated by dots. Each label consists of ASCII
+ *       letters, digits, and hyphens, and it does not start or end with a hyphen. The last label
+ *       starts with a letter, so {@code user@1.2.3.4} is not an email address, but {@code
+ *       user@[1.2.3.4]} is. An address literal is in square brackets. It is an IPv4 address such as
+ *       {@code [192.0.2.1]}, an IPv6 address such as {@code [IPv6:2001:db8::1]}, or a tag, a colon,
+ *       and printable ASCII characters other than brackets and backslash, as in {@code [tag:abc]}.
+ *   <li>An email address is at most 254 characters long, and its local part is at most 64
+ *       characters long; these are the limits that RFC 5321 imposes.
+ * </ul>
+ *
+ * <p>This invariant does not check the limit of 63 characters that DNS imposes on each label of a
+ * domain name.
  */
 public class IsEmail extends SingleStringMatches {
   /** UID for serialization. */
@@ -27,62 +51,49 @@ public class IsEmail extends SingleStringMatches {
   /** Boolean. True iff IsEmail invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
+  /** The maximum length of an email address. */
+  private static final int MAX_LENGTH = 254;
+
+  /** The maximum length of the local part of an email address. */
+  private static final int MAX_LOCAL_PART_LENGTH = 64;
+
+  /** Matches a dot-atom local part, such as {@code first.last+tag}. */
+  private static final Pattern DOT_ATOM =
+      Pattern.compile("[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*");
+
   /**
-   * Matches an email address. Source: <a
-   * href="https://emailregex.com/index.html">https://emailregex.com/index.html</a>.
-   *
-   * <p>Java's regex engine recurses once per iteration of a repeated group, so a repeated group
-   * that can match an unbounded part of the input could overflow the stack. The length limit
-   * prevents that.
+   * Matches a quoted-string local part, such as {@code "john doe"}: printable ASCII characters and
+   * spaces, in which a double quote or backslash is escaped by a backslash.
    */
-  public static final Pattern PATTERN =
+  private static final Pattern QUOTED_STRING = Pattern.compile("\"(?:[ !#-\\[\\]-~]|\\\\[ -~])*\"");
+
+  /**
+   * Matches a domain name with at least two labels, such as {@code example.com}, whose last label
+   * starts with a letter.
+   */
+  private static final Pattern DOMAIN_NAME =
       Pattern.compile(
-          "^"
-              // at most 254 characters, as RFC 5321 requires
-              + "(?=[\\s\\S]{1,254}+\\z)"
-              // username
-              + ("("
-                  // usernames with alphanumeric characters and some special characters
-                  + "?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
-                  // or
-                  + "|"
-                  // usernames enclosed in double quotes; spaces are permitted within the quotes.
-                  // The length is bounded because Java's regex engine recurses once per
-                  // repetition of a group, so an unbounded repetition could overflow the stack on a
-                  // long input.  The bound of 64 comes from RFC 5321's limit of 64 octets for the
-                  // local part.  The two alternatives are disjoint (only the second starts with a
-                  // backslash), so the possessive "{0,64}+" does not change the language.  It
-                  // makes the engine match iteratively rather than recursing once per character.
-                  + "\"(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x20\\x21\\x23-\\x5b\\x5d-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f]){0,64}+\")")
-              // the username is at most 64 characters, as RFC 5321 requires
-              + "(?<=^[\\s\\S]{1,64})"
-              + "@"
-              // domain
-              + ("("
-                  // domain names with alphanumeric characters and hyphens (separated by periods),
-                  // whose last label (the top-level domain) starts with a letter
-                  + "?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z](?:[a-z0-9-]*[a-z0-9])?"
-                  // or
-                  + "|"
-                  // address literal enclosed in square brackets (RFC 5321 section 4.1.3)
-                  + ("\\[(?:"
-                      // IPv4 address.  RFC 5321 permits leading zeros, as in "[192.0.002.001]".
-                      + "(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"
-                      // or
-                      + "|"
-                      // IPv6 address, tagged with "IPv6:"
-                      + ("IPv6:" + IsUrl.IPV6)
-                      // or
-                      + "|"
-                      // general address literal: a tag other than "IPv6", a colon, and content.
-                      // As for the quoted local part, the length is bounded to avoid overflowing
-                      // the stack; 255 is RFC 5321's limit on the length of a domain.
-                      + "(?!IPv6:)[a-z0-9-]*[a-z0-9]:(?:[\\x01-\\x08\\x0b\\x0c\\x0e-\\x1f\\x21-\\x5a\\x5e-\\x7f]|\\\\[\\x01-\\x09\\x0b\\x0c\\x0e-\\x7f]){1,255}"
-                      + ")\\]")
-                  + ")")
-              + "$",
-          // Domain names are case-insensitive, and local parts commonly contain uppercase letters.
-          Pattern.CASE_INSENSITIVE);
+          "(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\\.)+[a-zA-Z](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?");
+
+  /**
+   * Matches the content of an IPv4 address literal, such as {@code 192.0.2.1}, but without checking
+   * that each number is at most 255.
+   */
+  private static final Pattern IPV4_DIGITS = Pattern.compile("\\d{1,3}(?:\\.\\d{1,3}){3}");
+
+  /**
+   * Matches the characters of an IPv6 address, such as {@code 2001:db8::1}. Unlike {@link
+   * Inet6Address#ofLiteral}, it does not permit brackets or a zone identifier, as in {@code
+   * fe80::1%1}.
+   */
+  private static final Pattern IPV6_CHARS = Pattern.compile("[0-9a-fA-F:.]+");
+
+  /**
+   * Matches the content of a general address literal, such as {@code tag:abc}: a tag, a colon, and
+   * printable ASCII characters other than brackets and backslash.
+   */
+  private static final Pattern GENERAL_LITERAL =
+      Pattern.compile("[a-zA-Z0-9-]*[a-zA-Z0-9]:[!-Z^-~]+");
 
   //
   // Required methods
@@ -126,7 +137,81 @@ public class IsEmail extends SingleStringMatches {
 
   @Override
   protected boolean matches(String v) {
-    return PATTERN.matcher(v).matches();
+    return isEmail(v);
+  }
+
+  /**
+   * Returns true if {@code s} is an email address, as defined by {@link IsEmail}.
+   *
+   * @param s a string, such as "user@example.com"
+   * @return true if {@code s} is an email address
+   */
+  @Pure
+  public static boolean isEmail(String s) {
+    // Checking the length first also prevents a stack overflow: Java's regex engine recurses once
+    // per iteration of a repeated group, such as the labels of DOMAIN_NAME.
+    if (s.length() > MAX_LENGTH) {
+      return false;
+    }
+    // A quoted local part can contain "@", so the local part ends where its regex stops matching.
+    Matcher localPart = (s.startsWith("\"") ? QUOTED_STRING : DOT_ATOM).matcher(s);
+    if (!localPart.lookingAt()) {
+      return false;
+    }
+    int at = localPart.end();
+    if (at > MAX_LOCAL_PART_LENGTH || at == s.length() || s.charAt(at) != '@') {
+      return false;
+    }
+    String domain = s.substring(at + 1);
+    if (!(domain.startsWith("[") && domain.endsWith("]"))) {
+      return DOMAIN_NAME.matcher(domain).matches();
+    }
+    String literal = domain.substring(1, domain.length() - 1);
+    if (IPV4_DIGITS.matcher(literal).matches()) {
+      return isAddress(literal, false);
+    }
+    if (literal.regionMatches(true, 0, "IPv6:", 0, 5)) {
+      String address = literal.substring(5);
+      return IPV6_CHARS.matcher(address).matches() && isAddress(address, true);
+    }
+    return GENERAL_LITERAL.matcher(literal).matches();
+  }
+
+  /**
+   * Returns true if {@code s} is an IP address literal.
+   *
+   * @param s a string, such as "192.0.2.1" or "2001:db8::1"
+   * @param ipv6 true if {@code s} should be an IPv6 address, false if it should be an IPv4 address
+   * @return true if {@code s} is an IPv6 address (if {@code ipv6} is true) or an IPv4 address (if
+   *     {@code ipv6} is false)
+   */
+  @Pure
+  private static boolean isAddress(String s, boolean ipv6) {
+    try {
+      if (ipv6) {
+        Inet6Address.ofLiteral(s);
+      } else {
+        Inet4Address.ofLiteral(s);
+      }
+      return true;
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
+  }
+
+  /**
+   * Returns true if every non-null element of {@code seq} is an email address, as defined by {@link
+   * IsEmail}. Null elements are ignored.
+   *
+   * @param seq a sequence, such as {"user@example.com", null}; its type is {@code Object[]} so that
+   *     it can be the result of {@link Quant#collectObject(Object, String)}
+   * @return true if {@code seq} is non-null and every non-null element of {@code seq} is an email
+   *     address
+   */
+  @EnsuresNonNullIf(result = true, expression = "#1")
+  @Pure
+  public static boolean eltsAreEmails(@Nullable Object @Nullable [] seq) {
+    return Quant.eltsSatisfy(seq, IsEmail::isEmail);
   }
 
   @SideEffectFree
@@ -134,7 +219,6 @@ public class IsEmail extends SingleStringMatches {
   public String format_using(@GuardSatisfied IsEmail this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -145,9 +229,7 @@ public class IsEmail extends SingleStringMatches {
       case DBCJAVA:
       case JAVA:
       case JML:
-        return "daikon.inv.unary.string.IsEmail.PATTERN.matcher("
-            + var().name_using(format)
-            + ").matches()";
+        return "daikon.inv.unary.string.IsEmail.isEmail(" + var().name_using(format) + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }

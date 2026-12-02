@@ -1,13 +1,13 @@
 package daikon.inv.unary.string.dates;
 
-import static daikon.inv.unary.string.dates.DateRegexes.*;
-
 import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
-import java.util.regex.Pattern;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoField;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
@@ -25,9 +25,9 @@ public class IsTimeOfDayWithSeconds extends SingleStringMatches {
   /** Boolean. True iff IsTimeOfDayWithSeconds invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /** Matches a time of day in HH:MM:SS 24-hour format with optional leading 0. */
-  public static final Pattern PATTERN =
-      Pattern.compile("^" + H + ":" + MINUTES + ":" + SECONDS + "$");
+  /** The format of a time of day with seconds, such as "9:05:00" or "23:59:59". */
+  private static final DateTimeFormatter FORMAT =
+      DateFormats.strict(DateFormats.hour(ChronoField.HOUR_OF_DAY).appendPattern(":mm:ss"));
 
   //
   // Required methods
@@ -72,7 +72,7 @@ public class IsTimeOfDayWithSeconds extends SingleStringMatches {
 
   @Override
   protected boolean matches(String v) {
-    return PATTERN.matcher(v).matches();
+    return isValid(v);
   }
 
   @SideEffectFree
@@ -80,7 +80,7 @@ public class IsTimeOfDayWithSeconds extends SingleStringMatches {
   public String format_using(@GuardSatisfied IsTimeOfDayWithSeconds this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
+        // C# could use DateTime.TryParseExact; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -91,11 +91,23 @@ public class IsTimeOfDayWithSeconds extends SingleStringMatches {
       case DBCJAVA:
       case JAVA:
       case JML:
-        return "daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds.PATTERN.matcher("
+        return "daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds.isValid("
             + var().name_using(format)
-            + ").matches()";
+            + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }
+  }
+
+  /**
+   * Returns true if {@code v} is a time of day with seconds, as defined by {@link
+   * IsTimeOfDayWithSeconds}.
+   *
+   * @param v a string
+   * @return true if {@code v} is a time of day with seconds
+   */
+  @Pure
+  public static boolean isValid(String v) {
+    return DateFormats.parses(v, FORMAT);
   }
 }

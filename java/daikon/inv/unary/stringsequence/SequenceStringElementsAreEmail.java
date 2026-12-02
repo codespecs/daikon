@@ -9,7 +9,7 @@ import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that all elements of an array of strings are email addresses, as defined by {@code
+ * Indicates that all elements of an array of strings are email addresses, as defined by {@link
  * IsEmail}. Prints as {@code All the elements of x are email addresses}.
  */
 public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatch {
@@ -64,7 +64,7 @@ public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatc
 
   @Override
   protected boolean matches(String elt) {
-    return IsEmail.PATTERN.matcher(elt).matches();
+    return IsEmail.isEmail(elt);
   }
 
   @SideEffectFree
@@ -73,7 +73,6 @@ public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatc
       @GuardSatisfied SequenceStringElementsAreEmail this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch with the same regular expression; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -84,9 +83,7 @@ public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatc
       case DBCJAVA:
       case JAVA:
       case JML:
-        return "daikon.Quant.eltsMatch("
-            + var().name_using(format)
-            + ", daikon.inv.unary.string.IsEmail.PATTERN)";
+        return "daikon.inv.unary.string.IsEmail.eltsAreEmails(" + var().name_using(format) + ")";
       default:
         throw new Error("non-exhaustive switch: " + format);
     }

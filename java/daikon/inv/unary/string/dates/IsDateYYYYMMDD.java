@@ -1,12 +1,10 @@
 package daikon.inv.unary.string.dates;
 
-import static daikon.inv.unary.string.dates.DateRegexes.*;
-
 import daikon.PptSlice;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
-import java.util.regex.Pattern;
+import java.time.format.DateTimeFormatter;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
@@ -15,6 +13,9 @@ import typequals.prototype.qual.Prototype;
 /**
  * Indicates that the value of a string variable is always a date in the format YYYY/MM/DD,
  * YYYY-MM-DD, YYYY.MM.DD, or YYYYMMDD. Prints as {@code x is a date in YYYY-MM-DD format}.
+ *
+ * <p>The date must exist (for example, it is not February 30), and its year must be from 1900 to
+ * 2050.
  */
 public class IsDateYYYYMMDD extends SingleStringMatches {
   /** UID for serialization. */
@@ -25,20 +26,13 @@ public class IsDateYYYYMMDD extends SingleStringMatches {
   /** Boolean. True iff IsDateYYYYMMDD invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /**
-   * Matches a date in YYYY-MM-DD format (Year min: 1900, Year max: 2050). For example:
-   * "1900/12/01", "2019.01.25", "2050-10-30".
-   */
-  public static final Pattern PATTERN =
-      Pattern.compile(
-          ("^" + YYYY2050 + "/" + MONTH_NUMBER + "/" + DAY_OF_MONTH + "$")
-              + "|"
-              + ("^" + YYYY2050 + "-" + MONTH_NUMBER + "-" + DAY_OF_MONTH + "$")
-              + "|"
-              + ("^" + YYYY2050 + "[.]" + MONTH_NUMBER + "[.]" + DAY_OF_MONTH + "$")
-              + "|"
-              // The ISO 8601 standard permits "-" separator or no separator.
-              + ("^" + YYYY2050 + MONTH_NUMBER + DAY_OF_MONTH + "$"));
+  /** The formats of a date, such as "2019/01/25", "2019-01-25", "2019.01.25", and "20190125". */
+  private static final DateTimeFormatter[] FORMATS = {
+    DateFormats.strict("uuuu/MM/dd"),
+    DateFormats.strict("uuuu-MM-dd"),
+    DateFormats.strict("uuuu.MM.dd"),
+    DateFormats.strict("uuuuMMdd")
+  };
 
   //
   // Required methods
@@ -90,7 +84,7 @@ public class IsDateYYYYMMDD extends SingleStringMatches {
   public String format_using(@GuardSatisfied IsDateYYYYMMDD this, OutputFormat format) {
     switch (format) {
       case CSHARPCONTRACT:
-        // C# could use Regex.IsMatch and a calendar check, as isValid does; this is not yet done.
+        // C# could use DateTime.TryParseExact; this is not yet done.
         return format_unimplemented(format);
       case ESCJAVA:
       case SIMPLIFY:
@@ -110,22 +104,13 @@ public class IsDateYYYYMMDD extends SingleStringMatches {
   }
 
   /**
-   * Returns true if the given string is a date in the format matched by {@link #PATTERN}, and the
-   * date exists in the calendar (for example, it is not February 30).
+   * Returns true if {@code v} is a date in YYYY-MM-DD format, as defined by {@link IsDateYYYYMMDD}.
    *
    * @param v a string
-   * @return true if {@code v} is a valid date in this invariant's format
+   * @return true if {@code v} is a date in YYYY-MM-DD format
    */
   @Pure
   public static boolean isValid(String v) {
-    if (!PATTERN.matcher(v).matches()) {
-      return false;
-    }
-    // The value is either YYYYMMDD (8 characters) or YYYY?MM?DD (10 characters).
-    if (v.length() == 8) {
-      return isCalendarDate(v.substring(0, 4), v.substring(4, 6), v.substring(6, 8));
-    } else {
-      return isCalendarDate(v.substring(0, 4), v.substring(5, 7), v.substring(8, 10));
-    }
+    return DateFormats.isDate(v, FORMATS);
   }
 }

@@ -66,7 +66,7 @@ public class SequenceStringElementsAreTimeOfDay extends SingleStringSequenceElts
 
   @Override
   protected boolean matches(String elt) {
-    return IsTimeOfDay.PATTERN.matcher(elt).matches();
+    return IsTimeOfDay.isValid(elt);
   }
 
   @SideEffectFree
