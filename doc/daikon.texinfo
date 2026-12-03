@@ -3066,7 +3066,7 @@ enabled (the @option{-g} command-line switch to @command{javac});
 otherwise, Chicory uses the names @code{arg0}, @code{arg1}, @dots{} as
 the names of method arguments.
 
-Chicory must be run in a version 21 (or later) JVM, but it is
+You must run Chicory in a version 21 (or later) JVM, but it is
 backward-compatible with older versions of Java code.  Chicory can process
 class files from any version of Java.
 
@@ -7555,7 +7555,9 @@ recognizes class file versions up to 55.0
 
 @noindent
 indicates that you are trying to run Daikon on an older JVM.  You need to
-install a newer version of Java in order to run Daikon.
+install a newer version of Java in order to run Daikon.  If you compiled
+Daikon yourself with JDK 25 or later, you must run Daikon on Java 25 or later
+(@pxref{Requirements for compiling Daikon,,,developer,Daikon Developer Manual}).
 
 
 @node       Out of memory

@@ -174,7 +174,10 @@ For more information about compiling Daikon, see the comments in the Makefiles.
 @node    Requirements for compiling Daikon
 @subsection Requirements for compiling Daikon
 
-Compiling Daikon requires a Java 21 (or later) JDK.
+Compiling Daikon requires a Java 21 (or later) JDK.  The JDK that compiles
+Daikon determines which JVMs can run it:  JDK 21 through 24 produce class files
+that run on Java 21 or later, but JDK 25 and later produce class files that run
+only on Java 25 or later.
 
 Before compiling Daikon, you need to install some dependencies (that is,
 software used to build Daikon).  For
