@@ -26,17 +26,18 @@ public class HtmlToTexinfo {
    * Matches an "@" that does not start a Texinfo cross-reference, that is, an "@" that is not
    * followed by "ref{", "xref{", or "pxref{".
    */
-  private static final Pattern atNotStartingXref = Pattern.compile("@(?!p?x?ref\\{)");
+  private static final Pattern atNotStartingXref = Pattern.compile("@(?!(?:ref|xref|pxref)\\{)");
 
   /**
    * Returns {@code s}, in which each Texinfo cross-reference command whose braces have been quoted,
    * as in "@xref@{Node name@}", has its outer braces unquoted, as in "@xref{Node name}". The outer
    * closing brace is the "@}" that balances the command's "@{", so quoted braces within the
    * argument, as in "@xref@{Node,,Set @{x@}, manual@}", remain quoted. A command with no balancing
-   * "@}" is left unchanged.
+   * "@}" is left unchanged. Unquoted braces, such as those of a {@code @code{...}} command, do not
+   * affect the matching.
    *
-   * @param s a string in which each "@", "{", and "}" is quoted, except each "@" that starts a
-   *     cross-reference command
+   * @param s Texinfo text in which each "@", "{", and "}" from the source text is quoted, except
+   *     each "@" that starts a cross-reference command
    * @return {@code s}, with the outer braces of each cross-reference command unquoted
    */
   private static String unquoteXrefBraces(String s) {
@@ -157,7 +158,14 @@ public class HtmlToTexinfo {
       pos = tagEnd + 1;
     }
     result.append(htmlToTexinfo(s.substring(pos, s.length()), quoteAt));
-    return result.toString();
+    if (quoteAt) {
+      return result.toString();
+    }
+    // Unquote cross-reference braces only after joining the segments, because an inline tag can
+    // appear within a cross-reference's argument, as in "@xref{Node,,the {@link Foo} class}".
+    // Each "@" within an inline tag's output is either quoted or starts a command such as "@code"
+    // whose braces are unquoted, so that output does not affect the matching.
+    return unquoteXrefBraces(result.toString());
   }
 
   /**
@@ -265,7 +273,8 @@ public class HtmlToTexinfo {
    * @param quoteAt True if this method quotes each "@" in {@code s}, so that it appears literally
    *     in the output; false if this method quotes each "@" except one that starts a Texinfo
    *     cross-reference command ({@code @ref}, {@code @xref}, or {@code @pxref}, followed by "{"),
-   *     which this method passes through along with the command's braces
+   *     which this method passes through. Either way, this method quotes each brace; when {@code
+   *     quoteAt} is false, the caller should pass the result through {@link #unquoteXrefBraces}.
    * @return {@code s}, converted to Texinfo
    */
   private static String htmlToTexinfo(String s, boolean quoteAt) {
@@ -278,9 +287,6 @@ public class HtmlToTexinfo {
 
     s = s.replace("{", "@{");
     s = s.replace("}", "@}");
-    if (!quoteAt) {
-      s = unquoteXrefBraces(s);
-    }
     s = s.replace("<br>", "@*");
     s = s.replace(lineSep + lineSep + "<p>", lineSep + lineSep);
     s = s.replace("<p>", "@*@*");
@@ -336,6 +342,6 @@ public class HtmlToTexinfo {
    * @return {@code s}, converted to Texinfo
    */
   public static String htmlToTexinfo(String s) {
-    return htmlToTexinfo(removeLeadingSpaces(s), false);
+    return unquoteXrefBraces(htmlToTexinfo(removeLeadingSpaces(s), false));
   }
 }
