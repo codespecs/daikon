@@ -33,7 +33,7 @@ public class HtmlToTexinfo {
    * as in "@xref@{Node name@}", has its outer braces unquoted, as in "@xref{Node name}". The outer
    * closing brace is the "@}" that balances the command's "@{", so quoted braces within the
    * argument, as in "@xref@{Node,,Set @{x@}, manual@}", remain quoted. A command with no balancing
-   * "@}" is left unchanged. Unquoted braces, such as those of a {@code @code{...}} command, do not
+   * "@}" is left unchanged. Unquoted braces, such as those of a "&#64;code{...}" command, do not
    * affect the matching.
    *
    * @param s Texinfo text in which each "@", "{", and "}" from the source text is quoted, except
