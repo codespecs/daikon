@@ -15,73 +15,209 @@ public class HtmlToTexinfo {
   private static final String lineSep = System.lineSeparator();
 
   /**
-   * Matches a Javadoc {@code {@code ...}} or {@code {@link ...}} inline tag. Group 1 is the tag's
-   * name, {@code code} or {@code link}. Group 2 is the tag's text, from which {@link
-   * #javadocHtmlToTexinfo} produces Texinfo code.
-   *
-   * <p>The tag's text can contain any number of brace pairs, so long as no pair is nested within
-   * another. Javadoc permits nested brace pairs, but this pattern does not match a tag whose text
-   * contains them.
+   * Matches the start of a Javadoc {@code {@code ...}}, {@code {@link ...}}, {@code {@linkplain
+   * ...}}, or {@code {@literal ...}} inline tag, through the whitespace that follows the tag's
+   * name. Group 1 is the tag's name, such as "code".
    */
-  private static final @Regex(2) Pattern javadocInlineTag =
-      Pattern.compile("\\{@(code|link)\\s+([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\}");
+  private static final @Regex(1) Pattern javadocInlineTagStart =
+      Pattern.compile("\\{@(code|link|linkplain|literal)\\s+");
+
+  /**
+   * Matches an "@" that does not start a Texinfo cross-reference, that is, an "@" that is not
+   * followed by "ref{", "xref{", or "pxref{".
+   */
+  private static final Pattern atNotStartingXref = Pattern.compile("@(?!p?x?ref\\{)");
+
+  /**
+   * Returns {@code s}, in which each Texinfo cross-reference command whose braces have been quoted,
+   * as in "@xref@{Node name@}", has its outer braces unquoted, as in "@xref{Node name}". The outer
+   * closing brace is the "@}" that balances the command's "@{", so quoted braces within the
+   * argument, as in "@xref@{Node,,Set @{x@}, manual@}", remain quoted. A command with no balancing
+   * "@}" is left unchanged.
+   *
+   * @param s a string in which each "@", "{", and "}" is quoted, except each "@" that starts a
+   *     cross-reference command
+   * @return {@code s}, with the outer braces of each cross-reference command unquoted
+   */
+  private static String unquoteXrefBraces(String s) {
+    StringBuilder result = new StringBuilder(s);
+    int i = 0;
+    while (i < result.length()) {
+      if (result.charAt(i) != '@') {
+        i++;
+        continue;
+      }
+      int argStart = xrefArgStart(result, i);
+      if (argStart == -1) {
+        // Skip a two-character Texinfo token such as "@@" or "@{".
+        i += 2;
+        continue;
+      }
+      // argStart is just after "@{"; find the balancing "@}".
+      int depth = 1;
+      int j = argStart;
+      int close = -1;
+      while (j < result.length() - 1) {
+        if (result.charAt(j) != '@') {
+          j++;
+          continue;
+        }
+        char next = result.charAt(j + 1);
+        if (next == '{') {
+          depth++;
+        } else if (next == '}') {
+          depth--;
+          if (depth == 0) {
+            close = j;
+            break;
+          }
+        }
+        j += 2;
+      }
+      if (close == -1) {
+        i = argStart;
+        continue;
+      }
+      // Unquote the closing brace first, so that argStart remains valid.
+      result.deleteCharAt(close);
+      result.deleteCharAt(argStart - 2);
+      // Continue just after the opening brace, to handle any cross-references in the argument.
+      i = argStart - 1;
+    }
+    return result.toString();
+  }
+
+  /**
+   * If a cross-reference command with a quoted opening brace, such as "@xref@{", starts at index
+   * {@code i} of {@code s}, returns the index just after that "@{". Otherwise, returns -1.
+   *
+   * @param s a string
+   * @param i an index into {@code s} at which an "@" appears
+   * @return the index just after the "@{" of a cross-reference command at {@code i}, or -1
+   */
+  private static int xrefArgStart(CharSequence s, int i) {
+    for (String command : new String[] {"@ref@{", "@xref@{", "@pxref@{"}) {
+      if (s.length() - i >= command.length()
+          && s.subSequence(i, i + command.length()).toString().equals(command)) {
+        return i + command.length();
+      }
+    }
+    return -1;
+  }
 
   /**
    * Returns {@code s}, converted from Javadoc-flavored HTML to Texinfo.
    *
    * <p>In particular, handles extra tags that may occur in Javadoc code.
    *
-   * @param s Javadoc-flavored HTML
+   * @param s a string of Javadoc-flavored HTML
    * @return {@code s}, converted to Texinfo
    */
   public static String javadocHtmlToTexinfo(String s) {
-    return javadocHtmlToTexinfo(s, false);
+    return javadocHtmlToTexinfo(removeLeadingSpaces(s), false);
   }
 
   /**
-   * Returns {@code s}, converted from Javadoc-flavored HTML to Texinfo.
+   * Returns {@code s}, converted from Javadoc-flavored HTML to Texinfo. This method does not remove
+   * leading spaces; see {@link #removeLeadingSpaces}.
    *
-   * @param s Javadoc-flavored HTML
+   * <p>This method converts each {@code {@code ...}}, {@code {@link ...}}, {@code {@linkplain
+   * ...}}, and {@code {@literal ...}} inline tag. Its output shows any other inline tag, such as
+   * {@code {@value ...}}, literally.
+   *
+   * @param s a string of Javadoc-flavored HTML
    * @param quoteAt True if this method quotes each "@" outside inline tags, so that it appears
-   *     literally in the output; false if this method passes each such "@" through, so that it can
-   *     start a Texinfo command such as {@code @xref}
+   *     literally in the output; false if this method quotes each such "@" except one that starts a
+   *     Texinfo cross-reference command such as {@code @xref}, which this method passes through
    * @return {@code s}, converted to Texinfo
    */
   private static String javadocHtmlToTexinfo(String s, boolean quoteAt) {
     StringBuilder result = new StringBuilder();
     int pos = 0;
-    Matcher m = javadocInlineTag.matcher(s);
+    Matcher m = javadocInlineTagStart.matcher(s);
     while (m.find(pos)) {
-      result.append(htmlToTexinfo(s.substring(pos, m.start()), quoteAt));
-      String tagText = s.substring(m.start(2), m.end(2));
-      result.append("@code{");
-      if (s.substring(m.start(1), m.end(1)).equals("link")) {
-        result.append(linkToTexinfo(tagText));
-      } else {
-        result.append(quoteTexinfo(tagText));
+      int tagEnd = closingBraceIndex(s, m.start());
+      if (tagEnd == -1) {
+        // The tag has no closing brace.  Treat the rest of s as text.
+        break;
       }
-      result.append("}");
-      pos = m.end();
+      result.append(htmlToTexinfo(s.substring(pos, m.start()), quoteAt));
+      String tagName = s.substring(m.start(1), m.end(1));
+      String tagText = s.substring(m.end(), tagEnd);
+      switch (tagName) {
+        case "code":
+          result.append("@code{").append(quoteTexinfo(tagText)).append("}");
+          break;
+        case "literal":
+          result.append(quoteTexinfo(tagText));
+          break;
+        case "link":
+          result.append("@code{").append(linkToTexinfo(tagText)).append("}");
+          break;
+        case "linkplain":
+          result.append(linkToTexinfo(tagText));
+          break;
+        default:
+          throw new Error("Unexpected inline tag name: " + tagName);
+      }
+      pos = tagEnd + 1;
     }
     result.append(htmlToTexinfo(s.substring(pos, s.length()), quoteAt));
     return result.toString();
   }
 
   /**
-   * Returns, as Texinfo, the displayed text of the {@code {@link ...}} tag whose text is {@code
-   * tagText}. That is the tag's label if it has one, and otherwise its reference, without a leading
-   * "#" and with "#" written as ".". For example, the displayed text of {@code {@link Foo#bar(int,
-   * int) the bar method}} is "the bar method", and the displayed text of {@code {@link Foo#bar(int,
-   * int)}} is "Foo.bar(int, int)". This method converts each inline tag in a label, such as {@code
-   * {@code ...}}, to Texinfo, and it quotes each "@" in a label outside such tags.
+   * Returns the index of the "}" that matches the "{" at index {@code openIndex} of {@code s}, or
+   * -1 if {@code s} has no such "}".
+   *
+   * @param s a string
+   * @param openIndex the index of a "{" in {@code s}
+   * @return the index of the "}" that matches the "{" at {@code openIndex}, or -1 if there is none
+   */
+  private static int closingBraceIndex(String s, int openIndex) {
+    int depth = 0;
+    for (int i = openIndex; i < s.length(); i++) {
+      char c = s.charAt(i);
+      if (c == '{') {
+        depth++;
+      } else if (c == '}') {
+        depth--;
+        if (depth == 0) {
+          return i;
+        }
+      }
+    }
+    return -1;
+  }
+
+  /**
+   * Returns {@code s}, with the first space after each line separator removed. Leading spaces throw
+   * off Info.
+   *
+   * @param s a string
+   * @return {@code s}, with the first space after each line separator removed
+   */
+  private static String removeLeadingSpaces(String s) {
+    return s.replace(lineSep + " ", lineSep);
+  }
+
+  /**
+   * Returns, as Texinfo, the displayed text of the {@code {@link ...}} or {@code {@linkplain ...}}
+   * tag whose text is {@code tagText}. That is the tag's label if it has one, and otherwise its
+   * reference, without a leading "#", with "#" written as ".", and with each run of whitespace
+   * written as one space. For example, the displayed text of {@code {@link Foo#bar(int, int) the
+   * bar method}} is "the bar method", and the displayed text of {@code {@link Foo#bar(int, int)}}
+   * is "Foo.bar(int, int)". This method converts each inline tag in a label, such as {@code {@code
+   * ...}}, to Texinfo, and it quotes each "@" in a label outside such tags.
    *
    * <p>For a tag without a label, this method's result can differ from the text that Javadoc
    * displays, because this method does not resolve the reference. For example, Javadoc displays
    * {@code {@link java.util.List}} as "List", not "java.util.List", and it displays {@code {@link
    * #matches}} with the method's parameter types, as in "matches(String)", not as "matches".
    *
-   * @param tagText a {@code {@link ...}} tag's text, between the whitespace that follows the tag
-   *     name and the closing brace, such as "Foo#bar(int, int) the bar method"
+   * @param tagText a {@code {@link ...}} or {@code {@linkplain ...}} tag's text, between the
+   *     whitespace that follows the tag name and the closing brace, such as "Foo#bar(int, int) the
+   *     bar method"
    * @return the displayed text of the tag, as Texinfo
    */
   private static String linkToTexinfo(String tagText) {
@@ -112,7 +248,7 @@ public class HtmlToTexinfo {
     if (ref.startsWith("#")) {
       ref = ref.substring(1);
     }
-    return quoteTexinfo(ref.replace('#', '.'));
+    return quoteTexinfo(ref.replace('#', '.').replaceAll("\\s+", " "));
   }
 
   /**
@@ -127,28 +263,28 @@ public class HtmlToTexinfo {
   }
 
   /**
-   * Returns {@code s}, converted from HTML to Texinfo.
+   * Returns {@code s}, converted from HTML to Texinfo. This method does not remove leading spaces;
+   * see {@link #removeLeadingSpaces}.
    *
-   * @param s HTML
+   * @param s a string of HTML
    * @param quoteAt True if this method quotes each "@" in {@code s}, so that it appears literally
-   *     in the output; false if this method passes each "@" through, and treats {@code @ref},
-   *     {@code @xref}, and {@code @pxref} as Texinfo cross-reference commands whose braces are not
-   *     quoted
+   *     in the output; false if this method quotes each "@" except one that starts a Texinfo
+   *     cross-reference command ({@code @ref}, {@code @xref}, or {@code @pxref}), which this method
+   *     passes through along with the command's braces
    * @return {@code s}, converted to Texinfo
    */
   private static String htmlToTexinfo(String s, boolean quoteAt) {
 
     if (quoteAt) {
       s = s.replace("@", "@@");
+    } else {
+      s = atNotStartingXref.matcher(s).replaceAll("@@");
     }
-
-    // Remove leading spaces, which throw off Info.
-    s = s.replace(lineSep + " ", lineSep);
 
     s = s.replace("{", "@{");
     s = s.replace("}", "@}");
     if (!quoteAt) {
-      s = s.replaceAll("(@p?x?ref)@\\{(.*)@\\}", "$1{$2}");
+      s = unquoteXrefBraces(s);
     }
     s = s.replace("<br>", "@*");
     s = s.replace(lineSep + lineSep + "<p>", lineSep + lineSep);
@@ -200,10 +336,10 @@ public class HtmlToTexinfo {
   /**
    * Returns {@code s}, converted from HTML to Texinfo.
    *
-   * @param s HTML
+   * @param s a string of HTML
    * @return {@code s}, converted to Texinfo
    */
   public static String htmlToTexinfo(String s) {
-    return htmlToTexinfo(s, false);
+    return htmlToTexinfo(removeLeadingSpaces(s), false);
   }
 }
