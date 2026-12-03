@@ -1,5 +1,6 @@
 package daikon.test;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -1015,6 +1016,16 @@ public final class TestQuant {
     public String z;
   }
 
+  public static class Base5 {
+    public int x;
+
+    int getX() {
+      return x;
+    }
+  }
+
+  public static class Sub5 extends Base5 {}
+
   @Test
   public void testCollect() {
 
@@ -1071,6 +1082,52 @@ public final class TestQuant {
     String[] a4 = new String[] {"hi1", "hi2"};
     assertEquals(a4[0], a3[0]);
     assertEquals(a4[1], a3[1]);
+
+    // The object is the array or collection itself, as in the Java and JML names of Daikon
+    // variables such as "arr[].z".
+    assert_arrays_equals(Quant.collectint(f3.x, "y.z"), new int[] {7, 8, 9});
+    assert_arrays_equals(Quant.collectint(f3a.x, "y.z"), new int[] {7, 8, 9});
+    assertArrayEquals(
+        new Object[] {"hi1", null, "hi2"}, Quant.collectObject(new Baz4[] {z1, null, z2}, "z"));
+    assertArrayEquals(
+        new Object[] {"hi1", null, "hi2"},
+        Quant.collectObject(new String[] {"hi1", null, "hi2"}, "toString()"));
+    assertArrayEquals(
+        new Object[] {"hi1", "hi2"}, Quant.collectObject(new Baz4[] {z1, z2}, "z.toString()"));
+    assertNull(Quant.collectObject(new Baz4[] {z1, z2}, "noSuchField"));
+    // Any Collection is traversed, not only the classes in ProglangType.list_implementors.
+    assertArrayEquals(
+        new Object[] {"hi1", "hi2"},
+        Quant.collectObject(new java.util.LinkedHashSet<>(Arrays.asList(z1, z2)), "z"));
+    // A value of the wrong type for the collect method yields null.
+    assertNull(Quant.collectint(new Baz4[] {z1, z2}, "z"));
+    assertNull(Quant.collectString(new Sub5[] {new Sub5()}, "x"));
+
+    // A null value reached from an element yields a null result element, but only in collectObject
+    // and collectString.
+    Baz4 z3 = new Baz4();
+    z3.z = null;
+    assertArrayEquals(new Object[] {"hi1", null}, Quant.collectObject(new Baz4[] {z1, z3}, "z"));
+    assertArrayEquals(
+        new Object[] {"hi1", null}, Quant.collectObject(new Baz4[] {z1, z3}, "z.toString()"));
+    assertArrayEquals(new String[] {"hi1", null}, Quant.collectString(new Baz4[] {z1, z3}, "z"));
+    assertNull(Quant.collectint(new Bar3[] {b3, null}, "y.z"));
+
+    // A field or method can be inherited, and a method need not be public.
+    Sub5 s5 = new Sub5();
+    s5.x = 5;
+    assert_arrays_equals(Quant.collectint(new Sub5[] {s5}, "x"), new int[] {5});
+    assert_arrays_equals(Quant.collectint(new Sub5[] {s5}, "getX()"), new int[] {5});
+
+    // The method's declaring class is a non-public JDK class.
+    assertArrayEquals(
+        new Object[] {2},
+        Quant.collectObject(
+            new Object[] {java.util.Collections.unmodifiableList(Arrays.asList(1, 2))}, "size()"));
+
+    // Following the fields from an element yields a second array.
+    assertNull(Quant.collectint(new Baz1[] {f1.x.y}, "z"));
+    assertNull(Quant.collectObject(new Foo2[] {f2}, "x"));
   }
 
   @Test
@@ -1107,6 +1164,12 @@ public final class TestQuant {
     z2.z = "hi2";
     assertEquals("hi1", Quant.collectString_field(z1, "z"));
     assertEquals("hi2", Quant.collectString_field(z2, "z"));
+    assertEquals("hi1", Quant.collectString_field(z1, "z.toString()"));
+
+    Sub5 s5 = new Sub5();
+    s5.x = 5;
+    assertEquals(5, Quant.collectint_field(s5, "x"));
+    assertEquals(5, Quant.collectint_field(s5, "getX()"));
 
     Foo1.xstatic = new Bar1();
     Foo1.xstatic.yf = new Baz1f();
