@@ -37,6 +37,31 @@ public final class DateFormats {
   }
 
   /**
+   * Returns a formatter for {@code pattern} that rejects a nonexistent date, such as February 30,
+   * and that requires the year to be exactly four digits with no sign. (The pattern letters "uuuu"
+   * alone permit a longer year, such as "+02000".)
+   *
+   * @param pattern a pattern for {@link DateTimeFormatter#ofPattern(String)} that contains "uuuu"
+   *     exactly once, such as "dd/MM/uuuu"
+   * @return a strict formatter for {@code pattern}, whose year is exactly four digits
+   */
+  static DateTimeFormatter strictDate(String pattern) {
+    int yearIndex = pattern.indexOf("uuuu");
+    if (yearIndex == -1 || pattern.indexOf('u', yearIndex + 4) != -1) {
+      throw new IllegalArgumentException("Pattern must contain \"uuuu\" exactly once: " + pattern);
+    }
+    DateTimeFormatterBuilder builder = new DateTimeFormatterBuilder();
+    if (yearIndex > 0) {
+      builder.appendPattern(pattern.substring(0, yearIndex));
+    }
+    builder.appendValue(ChronoField.YEAR, 4);
+    if (yearIndex + 4 < pattern.length()) {
+      builder.appendPattern(pattern.substring(yearIndex + 4));
+    }
+    return strict(builder);
+  }
+
+  /**
    * Returns a formatter for {@code builder} that rejects a nonexistent date or time, such as
    * February 30 or 24:00.
    *

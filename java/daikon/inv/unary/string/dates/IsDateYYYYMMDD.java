@@ -28,10 +28,10 @@ public class IsDateYYYYMMDD extends SingleStringMatches {
 
   /** The formats of a date, such as "2019/01/25", "2019-01-25", "2019.01.25", and "20190125". */
   private static final DateTimeFormatter[] FORMATS = {
-    DateFormats.strict("uuuu/MM/dd"),
-    DateFormats.strict("uuuu-MM-dd"),
-    DateFormats.strict("uuuu.MM.dd"),
-    DateFormats.strict("uuuuMMdd")
+    DateFormats.strictDate("uuuu/MM/dd"),
+    DateFormats.strictDate("uuuu-MM-dd"),
+    DateFormats.strictDate("uuuu.MM.dd"),
+    DateFormats.strictDate("uuuuMMdd")
   };
 
   //

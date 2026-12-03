@@ -28,9 +28,9 @@ public class IsDateMMDDYYYY extends SingleStringMatches {
 
   /** The formats of a date, such as "01/25/2019", "01-25-2019", and "01.25.2019". */
   private static final DateTimeFormatter[] FORMATS = {
-    DateFormats.strict("MM/dd/uuuu"),
-    DateFormats.strict("MM-dd-uuuu"),
-    DateFormats.strict("MM.dd.uuuu")
+    DateFormats.strictDate("MM/dd/uuuu"),
+    DateFormats.strictDate("MM-dd-uuuu"),
+    DateFormats.strictDate("MM.dd.uuuu")
   };
 
   //
