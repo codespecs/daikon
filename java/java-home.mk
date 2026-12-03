@@ -1,4 +1,4 @@
-# Makefile fragment that sets JAVA_HOME to a JDK, version 8 or later.  It uses
+# Makefile fragment that sets JAVA_HOME to a JDK, version 21 or later.  It uses
 # the existing value of JAVA_HOME if that is a JDK, and otherwise the JDK that
 # contains the javac on the PATH.  It also sets JAVA_HOME_OR_ERROR (see below),
 # JAVA_VERSION_STRING_WITH_EA (e.g., "27-ea"), JAVA_VERSION_STRING (e.g., "27"
@@ -60,8 +60,8 @@ endif
 # The releases from 8 through JAVA_RELEASE_NUMBER.  It does not contain
 # JAVA_RELEASE_NUMBER if JAVA_RELEASE_NUMBER is not an integer that is at least 8.
 JAVA_RELEASES_THROUGH_CURRENT := $(shell seq 8 '${JAVA_RELEASE_NUMBER}' 2>/dev/null)
-ifeq ($(filter ${JAVA_RELEASE_NUMBER},${JAVA_RELEASES_THROUGH_CURRENT}),)
-  $(error Java 8 or later is required; "${JAVA_HOME}/bin/javac -version" yields "${JAVA_VERSION_STRING_WITH_EA}")
+ifeq ($(filter 21,${JAVA_RELEASES_THROUGH_CURRENT}),)
+  $(error Java 21 or later is required; "${JAVA_HOME}/bin/javac -version" yields "${JAVA_VERSION_STRING_WITH_EA}")
 endif
 
 # Helper scripts that run "java" or "javac" use the JDK at JAVA_HOME.

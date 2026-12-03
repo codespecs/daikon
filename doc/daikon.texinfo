@@ -222,7 +222,7 @@ subscribe to one of the mailing lists (@pxref{Mailing lists}).
 @node       Requirements
 @section    Requirements for running Daikon
 
-In order to run Daikon, you must have a Java 8 (or later) JDK, including a
+In order to run Daikon, you must have a Java 21 (or later) JDK, including a
 @uref{https://www.oracle.com/java/technologies/java-se-glance.html,,
 Java Virtual Machine} and a Java compiler.
 
@@ -328,7 +328,7 @@ the Simplify theorem prover (@pxref{Installing Simplify}).
 @c # -it ubuntu` then type the following, it will install Daikon successfully.
 @c
 @c apt update
-@c apt -qqy install openjdk-11-jdk
+@c apt -qqy install openjdk-21-jdk
 @c
 @c apt -qqy install wget
 @c
@@ -338,7 +338,7 @@ the Simplify theorem prover (@pxref{Installing Simplify}).
 @c export DAIKONDIR=$(cd daikon-5.9.3 && pwd)
 @c source $@{DAIKONDIR@}/scripts/daikon.bashrc
 @c
-@c apt -qqy install openjdk-11-jdk gcc ctags git make \
+@c apt -qqy install openjdk-21-jdk gcc ctags git make \
 @c   texlive texlive-generic-recommended texinfo \
 @c   autoconf automake binutils-dev m4 zlib1g-dev
 @c
@@ -3066,7 +3066,7 @@ enabled (the @option{-g} command-line switch to @command{javac});
 otherwise, Chicory uses the names @code{arg0}, @code{arg1}, @dots{} as
 the names of method arguments.
 
-Chicory must be run in a version 8 (or later) JVM, but it is
+Chicory must be run in a version 21 (or later) JVM, but it is
 backward-compatible with older versions of Java code.  Chicory can process
 class files from any version of Java.
 
@@ -3860,8 +3860,7 @@ turned on with @option{--abridged-vars}.
 If you did not already do so when installing Daikon
 (@pxref{Installing Daikon}), follow the instructions here to build an
 instrumented copy of the JDK@.  Note that this process is a subset of
-compiling Daikon (@pxref{Compiling Daikon,,,developer,Daikon Developer Manual})
-and is no longer supported on JDK 8.
+compiling Daikon (@pxref{Compiling Daikon,,,developer,Daikon Developer Manual}).
 
 Use the following command:
 
@@ -7545,11 +7544,13 @@ user.
 @cindex java.lang.UnsupportedClassVersionError
 @cindex major.minor version error
 
-Daikon requires a Java 8 (or newer) JVM (@pxref{Requirements}).
+Daikon requires a Java 21 (or newer) JVM (@pxref{Requirements}).
 An error such as
 @example
 Exception in thread "main" java.lang.UnsupportedClassVersionError:
-daikon/Daikon (Unsupported major.minor version 52.0)
+daikon/Daikon has been compiled by a more recent version of the Java
+Runtime (class file version 65.0), this version of the Java Runtime only
+recognizes class file versions up to 55.0
 @end example
 
 @noindent

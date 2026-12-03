@@ -55,7 +55,7 @@ endif
 OS_ID := $(shell sed -n -e 's/^NAME="\(.*\)"/\1/p' /etc/os-release)
 OS_REL := $(shell sed -n -e 's/^VERSION_ID="\(.*\)"/\1/p' /etc/os-release)
 
-## TODO: It would be better to use "-target 8" for all files EXCEPT those ending in "24.java".
+## TODO: It would be better to use "--target 21" for all files EXCEPT those ending in "24.java".
 # Users can set JAVAC_TARGET_FLAGS, taking precedence over these settings.
 # Use "--source 25 --target 25" because Java 25 is an LTS version.
 ifeq (${JAVA25_OR_NEWER}, 1)
@@ -67,7 +67,7 @@ ifeq (${JAVA25_OR_NEWER}, 1)
     $(error Set JAVA25_HOME or JAVA27_HOME)
   endif
 else
-  JAVAC_TARGET_FLAGS ?= -source 8 -target 8
+  JAVAC_TARGET_FLAGS ?= --source 21 --target 21
 endif
 
 # TODO: -Werror is temporary.
