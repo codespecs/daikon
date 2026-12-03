@@ -19,6 +19,16 @@ public class HtmlToTexinfoTest {
     testHtmlToTexinfoHelper(
         "The <code>--conf_limit</code> command-line option to Daikon",
         "The @code{--conf_limit} command-line option to Daikon");
+    // An "@" that does not start a cross-reference appears literally.
+    testHtmlToTexinfoHelper("mail user@example.com", "mail user@@example.com");
+    testHtmlToTexinfoHelper("annotated @Nullable", "annotated @@Nullable");
+    testHtmlToTexinfoHelper("@xref{A} and @pxref{B}.", "@xref{A} and @pxref{B}.");
+    // Braces within a cross-reference's argument do not end the cross-reference.
+    testHtmlToTexinfoHelper(
+        "@xref{Node,,Set {x}, other-manual}.", "@xref{Node,,Set @{x@}, other-manual}.");
+    testHtmlToTexinfoHelper("@xref{A {x}} and @ref{B}, {y}.", "@xref{A @{x@}} and @ref{B}, @{y@}.");
+    testHtmlToTexinfoHelper("@xref{A, @pxref{B}}", "@xref{A, @pxref{B}}");
+    testHtmlToTexinfoHelper("@xref{A {x}", "@xref@{A @{x@}");
   }
 
   private void testHtmlToTexinfoHelper(String in, String expected) {
@@ -73,8 +83,6 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper("such as {@literal {a@b}}.", "such as @{a@@b@}.");
     // An inline tag that is not converted appears literally.
     testJavadocHtmlToTexinfoHelper("at most {@value #MAX}.", "at most @{@@value #MAX@}.");
-    testJavadocHtmlToTexinfoHelper(
-        "see {@link Foo the {@code a{b}} c}.", "see @{@@link Foo the @code{a@{b@}} c@}.");
     // Outside inline tags, each "@" that does not start a cross-reference appears literally.
     testJavadocHtmlToTexinfoHelper("elements that are @NonNull.", "elements that are @@NonNull.");
     testJavadocHtmlToTexinfoHelper("write to user@example.com.", "write to user@@example.com.");
@@ -88,6 +96,25 @@ public class HtmlToTexinfoTest {
         "such as {@code a" + lineSep + " b}.", "such as @code{a" + lineSep + "b}.");
     // An unbalanced ")" does not prevent whitespace from ending the reference.
     testJavadocHtmlToTexinfoHelper("see {@link Foo) see #x}.", "see @code{see #x}.");
+    testJavadocHtmlToTexinfoHelper("@xref{A} and @ref{B}.", "@xref{A} and @ref{B}.");
+    // Any other "@" outside inline tags appears literally.
+    testJavadocHtmlToTexinfoHelper("mail user@example.com", "mail user@@example.com");
+    testJavadocHtmlToTexinfoHelper("see {@value #X}.", "see @{@@value #X@}.");
+    testJavadocHtmlToTexinfoHelper("see {@code a", "see @{@@code a");
+    // {@linkplain ...} and {@literal ...}, which are not in code font.
+    testJavadocHtmlToTexinfoHelper("see {@linkplain Foo the foo}.", "see the foo.");
+    testJavadocHtmlToTexinfoHelper("see {@linkplain Foo#bar}.", "see Foo.bar.");
+    testJavadocHtmlToTexinfoHelper("so {@literal a<b @c{d}}.", "so a<b @@c@{d@}.");
+    // Nested braces.
+    testJavadocHtmlToTexinfoHelper("see {@link Foo {@code a{b}}}.", "see @code{@code{a@{b@}}}.");
+    testJavadocHtmlToTexinfoHelper("such as {@code {{a}}}.", "such as @code{@{@{a@}@}}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo the {@code a{b}} c}.", "see @code{the @code{a@{b@}} c}.");
+    // Line breaks.
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo#bar(int," + lineSep + "     int)}.", "see @code{Foo.bar(int, int)}.");
+    testJavadocHtmlToTexinfoHelper(
+        "such as {@code a," + lineSep + " b}.", "such as @code{a," + lineSep + "b}.");
   }
 
   private void testJavadocHtmlToTexinfoHelper(String in, String expected) {
