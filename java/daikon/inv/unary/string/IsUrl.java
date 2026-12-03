@@ -6,6 +6,9 @@ import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
@@ -50,7 +53,9 @@ public class IsUrl extends SingleStringMatches {
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
   /** The schemes of a URL, in lowercase. */
-  private static final Set<String> SCHEMES = Set.of("http", "https", "ftp");
+  // Not Set.of, which requires Java 9.
+  private static final Set<String> SCHEMES =
+      Collections.unmodifiableSet(new HashSet<>(Arrays.asList("http", "https", "ftp")));
 
   /** The largest port number. */
   private static final int MAX_PORT = 65535;
