@@ -29,10 +29,81 @@ public class HtmlToTexinfo {
   private static final Pattern atNotStartingXref = Pattern.compile("@(?!p?x?ref\\{)");
 
   /**
-   * Matches a Texinfo cross-reference command, such as "@xref", whose braces {@link #htmlToTexinfo}
-   * has quoted, as in "@xref@{Node name@}". Group 1 is the command, and group 2 is its argument.
+   * Returns {@code s}, in which each Texinfo cross-reference command whose braces have been quoted,
+   * as in "@xref@{Node name@}", has its outer braces unquoted, as in "@xref{Node name}". The outer
+   * closing brace is the "@}" that balances the command's "@{", so quoted braces within the
+   * argument, as in "@xref@{Node,,Set @{x@}, manual@}", remain quoted. A command with no balancing
+   * "@}" is left unchanged.
+   *
+   * @param s a string in which each "@", "{", and "}" is quoted, except each "@" that starts a
+   *     cross-reference command
+   * @return {@code s}, with the outer braces of each cross-reference command unquoted
    */
-  private static final @Regex(2) Pattern quotedXref = Pattern.compile("(@p?x?ref)@\\{(.*?)@\\}");
+  private static String unquoteXrefBraces(String s) {
+    StringBuilder result = new StringBuilder(s);
+    int i = 0;
+    while (i < result.length()) {
+      if (result.charAt(i) != '@') {
+        i++;
+        continue;
+      }
+      int argStart = xrefArgStart(result, i);
+      if (argStart == -1) {
+        // Skip a two-character Texinfo token such as "@@" or "@{".
+        i += 2;
+        continue;
+      }
+      // argStart is just after "@{"; find the balancing "@}".
+      int depth = 1;
+      int j = argStart;
+      int close = -1;
+      while (j < result.length() - 1) {
+        if (result.charAt(j) != '@') {
+          j++;
+          continue;
+        }
+        char next = result.charAt(j + 1);
+        if (next == '{') {
+          depth++;
+        } else if (next == '}') {
+          depth--;
+          if (depth == 0) {
+            close = j;
+            break;
+          }
+        }
+        j += 2;
+      }
+      if (close == -1) {
+        i = argStart;
+        continue;
+      }
+      // Unquote the closing brace first, so that argStart remains valid.
+      result.deleteCharAt(close);
+      result.deleteCharAt(argStart - 2);
+      // Continue just after the opening brace, to handle any cross-references in the argument.
+      i = argStart - 1;
+    }
+    return result.toString();
+  }
+
+  /**
+   * If a cross-reference command with a quoted opening brace, such as "@xref@{", starts at index
+   * {@code i} of {@code s}, returns the index just after that "@{". Otherwise, returns -1.
+   *
+   * @param s a string
+   * @param i an index into {@code s} at which an "@" appears
+   * @return the index just after the "@{" of a cross-reference command at {@code i}, or -1
+   */
+  private static int xrefArgStart(CharSequence s, int i) {
+    for (String command : new String[] {"@ref@{", "@xref@{", "@pxref@{"}) {
+      if (s.length() - i >= command.length()
+          && s.subSequence(i, i + command.length()).toString().equals(command)) {
+        return i + command.length();
+      }
+    }
+    return -1;
+  }
 
   /**
    * Returns {@code s}, converted from Javadoc-flavored HTML to Texinfo.
@@ -213,7 +284,7 @@ public class HtmlToTexinfo {
     s = s.replace("{", "@{");
     s = s.replace("}", "@}");
     if (!quoteAt) {
-      s = quotedXref.matcher(s).replaceAll("$1{$2}");
+      s = unquoteXrefBraces(s);
     }
     s = s.replace("<br>", "@*");
     s = s.replace(lineSep + lineSep + "<p>", lineSep + lineSep);

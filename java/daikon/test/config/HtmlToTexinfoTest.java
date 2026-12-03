@@ -21,6 +21,13 @@ public class HtmlToTexinfoTest {
     testHtmlToTexinfoHelper("mail user@example.com", "mail user@@example.com");
     testHtmlToTexinfoHelper("annotated @Nullable", "annotated @@Nullable");
     testHtmlToTexinfoHelper("@xref{A} and @pxref{B}.", "@xref{A} and @pxref{B}.");
+    // Braces within a cross-reference's argument do not end the cross-reference.
+    testHtmlToTexinfoHelper(
+        "@xref{Node,,Set {x}, other-manual}.", "@xref{Node,,Set @{x@}, other-manual}.");
+    testHtmlToTexinfoHelper(
+        "@xref{A {x}} and @ref{B}, {y}.", "@xref{A @{x@}} and @ref{B}, @{y@}.");
+    testHtmlToTexinfoHelper("@xref{A, @pxref{B}}", "@xref{A, @pxref{B}}");
+    testHtmlToTexinfoHelper("@xref{A {x}", "@xref@{A @{x@}");
   }
 
   private void testHtmlToTexinfoHelper(String in, String expected) {
