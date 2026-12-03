@@ -4,8 +4,6 @@ import daikon.PptSlice;
 import daikon.Quant;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
-import java.net.Inet4Address;
-import java.net.Inet6Address;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
@@ -81,12 +79,8 @@ public class IsEmail extends SingleStringMatches {
    */
   private static final Pattern IPV4_DIGITS = Pattern.compile("\\d{1,3}(?:\\.\\d{1,3}){3}");
 
-  /**
-   * Matches the characters of an IPv6 address, such as {@code 2001:db8::1}. Unlike {@link
-   * Inet6Address#ofLiteral}, it does not permit brackets or a zone identifier, as in {@code
-   * fe80::1%1}.
-   */
-  private static final Pattern IPV6_CHARS = Pattern.compile("[0-9a-fA-F:.]+");
+  /** Matches a 16-bit group of an IPv6 address, such as {@code db8}. */
+  private static final Pattern IPV6_GROUP = Pattern.compile("[0-9a-fA-F]{1,4}");
 
   /**
    * Matches the content of a general address literal, such as {@code tag:abc}: a tag, a colon, and
@@ -168,35 +162,87 @@ public class IsEmail extends SingleStringMatches {
     }
     String literal = domain.substring(1, domain.length() - 1);
     if (IPV4_DIGITS.matcher(literal).matches()) {
-      return isAddress(literal, false);
+      return isIpv4Address(literal);
     }
     if (literal.regionMatches(true, 0, "IPv6:", 0, 5)) {
-      String address = literal.substring(5);
-      return IPV6_CHARS.matcher(address).matches() && isAddress(address, true);
+      return isIpv6Address(literal.substring(5));
     }
     return GENERAL_LITERAL.matcher(literal).matches();
   }
 
   /**
-   * Returns true if {@code s} is an IP address literal.
+   * Returns true if {@code s} is an IPv4 address in dotted-decimal form, such as {@code 192.0.2.1}.
+   * Each of the four numbers has one to three digits, possibly with leading zeros, and is at most
+   * 255.
    *
-   * @param s a string, such as "192.0.2.1" or "2001:db8::1"
-   * @param ipv6 true if {@code s} should be an IPv6 address, false if it should be an IPv4 address
-   * @return true if {@code s} is an IPv6 address (if {@code ipv6} is true) or an IPv4 address (if
-   *     {@code ipv6} is false)
+   * @param s a string, such as "192.0.2.1"
+   * @return true if {@code s} is an IPv4 address
    */
   @Pure
-  private static boolean isAddress(String s, boolean ipv6) {
-    try {
-      if (ipv6) {
-        Inet6Address.ofLiteral(s);
-      } else {
-        Inet4Address.ofLiteral(s);
-      }
-      return true;
-    } catch (IllegalArgumentException e) {
+  private static boolean isIpv4Address(String s) {
+    if (!IPV4_DIGITS.matcher(s).matches()) {
       return false;
     }
+    for (String number : s.split("\\.")) {
+      if (Integer.parseInt(number) > 255) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Returns true if {@code s} is an IPv6 address in the text form of RFC 4291 section 2.2, such as
+   * {@code 2001:db8::1} or {@code ::ffff:192.0.2.1}. This method does not perform name resolution.
+   *
+   * @param s a string, such as "2001:db8::1"
+   * @return true if {@code s} is an IPv6 address
+   */
+  @Pure
+  private static boolean isIpv6Address(String s) {
+    int doubleColon = s.indexOf("::");
+    if (doubleColon == -1) {
+      return countIpv6Groups(s, true) == 8;
+    }
+    if (s.indexOf("::", doubleColon + 1) != -1) {
+      return false;
+    }
+    String before = s.substring(0, doubleColon);
+    String after = s.substring(doubleColon + 2);
+    int beforeGroups = before.isEmpty() ? 0 : countIpv6Groups(before, false);
+    int afterGroups = after.isEmpty() ? 0 : countIpv6Groups(after, true);
+    // "::" stands for at least one group of zeros.
+    return beforeGroups != -1 && afterGroups != -1 && beforeGroups + afterGroups <= 7;
+  }
+
+  /**
+   * Returns the number of 16-bit groups in {@code s}, a colon-separated part of an IPv6 address
+   * that contains no "::", or -1 if {@code s} is malformed. Each group consists of one to four
+   * hexadecimal digits. If {@code ipv4Allowed} is true, the last group may instead be an IPv4
+   * address, which counts as two groups.
+   *
+   * @param s part of an IPv6 address, such as "2001:db8" or "ffff:192.0.2.1"
+   * @param ipv4Allowed true if the last group may be an IPv4 address
+   * @return the number of groups in {@code s}, or -1 if {@code s} is malformed
+   */
+  @Pure
+  private static int countIpv6Groups(String s, boolean ipv4Allowed) {
+    String[] groups = s.split(":", -1);
+    int count = 0;
+    for (int i = 0; i < groups.length; i++) {
+      String group = groups[i];
+      if (ipv4Allowed && i == groups.length - 1 && group.indexOf('.') != -1) {
+        if (!isIpv4Address(group)) {
+          return -1;
+        }
+        count += 2;
+      } else if (IPV6_GROUP.matcher(group).matches()) {
+        count++;
+      } else {
+        return -1;
+      }
+    }
+    return count;
   }
 
   /**
