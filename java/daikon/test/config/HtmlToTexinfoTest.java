@@ -27,6 +27,13 @@ public class HtmlToTexinfoTest {
     testHtmlToTexinfoHelper("@xref{A {x}} and @ref{B}, {y}.", "@xref{A @{x@}} and @ref{B}, @{y@}.");
     testHtmlToTexinfoHelper("@xref{A, @pxref{B}}", "@xref{A, @pxref{B}}");
     testHtmlToTexinfoHelper("@xref{A {x}", "@xref@{A @{x@}");
+    // Only @ref, @xref, and @pxref are cross-reference commands.
+    testHtmlToTexinfoHelper("@ref{A}", "@ref{A}");
+    testHtmlToTexinfoHelper("@pref{A}", "@@pref@{A@}");
+    testHtmlToTexinfoHelper("@xxref{A}", "@@xxref@{A@}");
+    // HTML formatting within a cross-reference's argument.
+    testHtmlToTexinfoHelper(
+        "@xref{Node,,the <code>Foo</code> class}.", "@xref{Node,,the @code{Foo} class}.");
   }
 
   private void testHtmlToTexinfoHelper(String in, String expected) {
@@ -75,6 +82,17 @@ public class HtmlToTexinfoTest {
     // Outside inline tags, a cross-reference is passed through as a Texinfo command.
     testJavadocHtmlToTexinfoHelper("see @xref{Bar}.", "see @xref{Bar}.");
     testJavadocHtmlToTexinfoHelper("@xref{A} and @ref{B}.", "@xref{A} and @ref{B}.");
+    testJavadocHtmlToTexinfoHelper("@pref{A}", "@@pref@{A@}");
+    // An inline tag within a cross-reference's argument.
+    testJavadocHtmlToTexinfoHelper(
+        "@xref{Node,,the {@link Foo} class}.", "@xref{Node,,the @code{Foo} class}.");
+    testJavadocHtmlToTexinfoHelper(
+        "@xref{Node,,the {@code {x}} set}.", "@xref{Node,,the @code{@{x@}} set}.");
+    testJavadocHtmlToTexinfoHelper(
+        "@xref{Node,,see {@literal @xref{A}}}.", "@xref{Node,,see @@xref@{A@}}.");
+    testJavadocHtmlToTexinfoHelper(
+        "@xref{Node,,{@link Foo @pxref{A}}}.", "@xref{Node,,@code{@@pxref@{A@}}}.");
+    testJavadocHtmlToTexinfoHelper("@xref{A {@code b}", "@xref@{A @code{b}");
     // Any other "@" outside inline tags appears literally.
     testJavadocHtmlToTexinfoHelper("mail user@example.com", "mail user@@example.com");
     testJavadocHtmlToTexinfoHelper("see {@value #X}.", "see @{@@value #X@}.");
