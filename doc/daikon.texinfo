@@ -7547,10 +7547,11 @@ user.
 Daikon requires a Java 21 (or newer) JVM (@pxref{Requirements}).
 An error such as
 @example
-Exception in thread "main" java.lang.UnsupportedClassVersionError:
-daikon/Daikon has been compiled by a more recent version of the Java
-Runtime (class file version 65.0), this version of the Java Runtime only
-recognizes class file versions up to 55.0
+Error: LinkageError occurred while loading main class daikon.Daikon
+        java.lang.UnsupportedClassVersionError: daikon/Daikon has been
+        compiled by a more recent version of the Java Runtime (class file
+        version 65.0), this version of the Java Runtime only recognizes
+        class file versions up to 55.0
 @end example
 
 @noindent

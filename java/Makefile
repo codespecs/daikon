@@ -1297,7 +1297,7 @@ endif
 .PHONY: check-javadoc-enabled
 check-javadoc-enabled:
 ifeq (${SKIP_JAVADOC},1)
-	$(error Javadoc is disabled (Java 8, or SKIP_JAVADOC=1); use Java 11 or later)
+	$(error Javadoc is disabled (SKIP_JAVADOC=1))
 endif
 
 # Build javadoc using the daikon package and all subpackages of daikon.
