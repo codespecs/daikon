@@ -784,7 +784,9 @@ public abstract class DaikonVariableInfo
               // Temporarily make the field accessible.
               boolean changedAccess = false;
               try {
-                if (!field.canAccess(null)) {
+                @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+                boolean canAccess = field.canAccess(null);
+                if (!canAccess) {
                   field.setAccessible(true);
                   changedAccess = true;
                 }

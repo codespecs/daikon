@@ -137,7 +137,10 @@ public class PureMethodInfo extends DaikonVariableInfo {
       Object retVal;
       boolean changedAccess = false;
       try {
-        if (!meth.canAccess(Modifier.isStatic(meth.getModifiers()) ? null : receiverVal)) {
+        @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+        boolean canAccess =
+            meth.canAccess(Modifier.isStatic(meth.getModifiers()) ? null : receiverVal);
+        if (!canAccess) {
           meth.setAccessible(true);
           changedAccess = true;
         }

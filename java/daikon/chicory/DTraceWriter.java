@@ -284,7 +284,10 @@ public class DTraceWriter extends DaikonWriter {
 
     Class<?> fieldType = classField.getType();
 
-    if (!classField.canAccess(Modifier.isStatic(classField.getModifiers()) ? null : theObj)) {
+    @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+    boolean canAccess =
+        classField.canAccess(Modifier.isStatic(classField.getModifiers()) ? null : theObj);
+    if (!canAccess) {
       classField.setAccessible(true);
     }
 
@@ -322,7 +325,9 @@ public class DTraceWriter extends DaikonWriter {
    * @return the static value of the field
    */
   public static Object getStaticValue(Field classField) {
-    if (!classField.canAccess(null)) {
+    @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+    boolean canAccess = classField.canAccess(null);
+    if (!canAccess) {
       classField.setAccessible(true);
     }
 

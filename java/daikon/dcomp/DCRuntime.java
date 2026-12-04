@@ -3286,7 +3286,9 @@ public final class DCRuntime implements ComparabilityProvider {
       // assert parent == null && obj == null;
       if (!is_class_initialized) {
         if (is_class_initialized(declaring_class)) {
-          if (!field.canAccess(null)) {
+          @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+          boolean canAccess = field.canAccess(null);
+          if (!canAccess) {
             field.setAccessible(true);
           }
           is_class_initialized = true;
