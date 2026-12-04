@@ -104,10 +104,11 @@ public class PptName implements Serializable {
    * @param className fully-qualified class name
    * @param methodSignature method signature, including types
    * @param pointName post-separator (separator is ":::")
+   * @throws IllegalArgumentException if both {@code className} and {@code methodSignature} are null
    */
   public PptName(@Nullable String className, @Nullable String methodSignature, String pointName) {
     if ((className == null) && (methodSignature == null)) {
-      throw new UnsupportedOperationException("One of class or method must be non-null");
+      throw new IllegalArgumentException("One of class or method must be non-null");
     }
     // First set class name
     if (className != null) {
