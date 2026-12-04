@@ -345,7 +345,7 @@ class DcompTest {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied Obj this, @GuardSatisfied @Nullable Object obj) {
-      return (obj instanceof Obj) && this.x == ((Obj) obj).x && this.y == ((Obj) obj).y;
+      return (obj instanceof Obj obj2) && this.x == obj2.x && this.y == obj2.y;
     }
 
     @Pure
@@ -374,7 +374,7 @@ class DcompTest {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied ObjSub this, @GuardSatisfied @Nullable Object obj) {
-      return (obj instanceof ObjSub) && super.equals(obj) && this.z == ((ObjSub) obj).z;
+      return (obj instanceof ObjSub objSub) && super.equals(obj) && this.z == objSub.z;
     }
   }
 

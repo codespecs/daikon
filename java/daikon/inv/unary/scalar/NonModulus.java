@@ -220,15 +220,13 @@ public class NonModulus extends SingleScalar {
     if (no_result_yet) {
       return false;
     }
-    if (o instanceof NonModulus) {
-      NonModulus other = (NonModulus) o;
+    if (o instanceof NonModulus other) {
       other.updateResults();
       if (other.no_result_yet) {
         return false;
       }
       return (modulus == other.modulus) && (remainder != other.remainder);
-    } else if (o instanceof Modulus) {
-      Modulus other = (Modulus) o;
+    } else if (o instanceof Modulus other) {
       return (modulus == other.modulus) && (remainder == other.remainder);
     }
 

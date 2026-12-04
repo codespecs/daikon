@@ -749,8 +749,8 @@ public class SEQSEQINTEQUAL extends SUPERCLASS
   public static @Nullable SEQSEQINTEQUAL find(PptSlice ppt) {
     assert ppt.arity() == 2;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof SEQSEQINTEQUAL) {
-        return (SEQSEQINTEQUAL) inv;
+      if (inv instanceof SEQSEQINTEQUAL result) {
+        return result;
       }
     }
     return null;

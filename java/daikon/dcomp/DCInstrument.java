@@ -634,10 +634,9 @@ public class DCInstrument extends InstructionListUtils {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied MethodDef this, @GuardSatisfied @Nullable Object obj) {
-      if (!(obj instanceof MethodDef)) {
+      if (!(obj instanceof MethodDef md)) {
         return false;
       }
-      MethodDef md = (MethodDef) obj;
       return equals(md.name, md.arg_types);
     }
 
@@ -3220,8 +3219,7 @@ public class DCInstrument extends InstructionListUtils {
 
       if (ih.hasTargeters()) {
         for (InstructionTargeter it : ih.getTargeters()) {
-          if (it instanceof LineNumberGen) {
-            LineNumberGen lng = (LineNumberGen) it;
+          if (it instanceof LineNumberGen lng) {
             // log ("  line number at %s: %d%n", ih, lng.getSourceLine());
             // System.out.printf("  line number at %s: %d%n", ih,
             // lng.getSourceLine());
@@ -3777,8 +3775,8 @@ public class DCInstrument extends InstructionListUtils {
    */
   @Nullable InstructionList ldc_tag(Instruction inst, OperandStack stack) {
     Type type;
-    if (inst instanceof LDC) { // LDC_W extends LDC
-      type = ((LDC) inst).getType(pool);
+    if (inst instanceof LDC ldc) { // LDC_W extends LDC
+      type = ldc.getType(pool);
     } else {
       type = ((LDC2_W) inst).getType(pool);
     }

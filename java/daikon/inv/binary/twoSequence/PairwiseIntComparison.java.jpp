@@ -549,8 +549,8 @@ public class PAIRWISEINTEQUAL extends SUPERCLASS {
   public static @Nullable PAIRWISEINTEQUAL find(PptSlice ppt) {
     assert ppt.arity() == 2;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof PAIRWISEINTEQUAL) {
-        return (PAIRWISEINTEQUAL) inv;
+      if (inv instanceof PAIRWISEINTEQUAL result) {
+        return result;
       }
     }
     return null;

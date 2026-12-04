@@ -2087,7 +2087,10 @@ complete overnight.
 @item
 Edit the @file{doc/CHANGELOG.md} file to indicate what has changed
 in this version.  Write the release date in the version's heading in the form
-YYYY-MM-DD, as in @samp{## Version 5.9.2 (2026-12-01)}.  A good way to determine what has changed is to diff
+YYYY-MM-DD, as in @samp{## Version 5.9.2 (2026-12-01)}.  No release tooling
+writes this date, and its form deliberately differs from the form
+``Month D, YYYY'' that the tooling writes in other files (see @command{TODAY}
+below).  A good way to determine what has changed is to diff
 the Texinfo source files in the @file{doc/} directory against the previous
 versions:
 
@@ -2283,7 +2286,10 @@ then you should manually edit the VERSION file to increment the minor
 version number and reset the revision number to zero.
 
 Optionally, override the distribution date (default: today) by
-redefining the environment variable @command{TODAY}:
+redefining the environment variable @command{TODAY}.  Its value has the form
+``Month D, YYYY'', not the form YYYY-MM-DD of the headings in
+@file{doc/CHANGELOG.md}, and the tooling does not write it in
+@file{doc/CHANGELOG.md}:
 
 @example
 export TODAY='November 1, 2013'

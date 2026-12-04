@@ -394,8 +394,8 @@ public final class SEQINTEQUAL extends SUPERCLASS {
   public static @Nullable SEQINTEQUAL find(PptSlice ppt) {
     assert ppt.arity() == 2;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof SEQINTEQUAL) {
-        return (SEQINTEQUAL) inv;
+      if (inv instanceof SEQINTEQUAL result) {
+        return result;
       }
     }
     return null;
@@ -433,8 +433,7 @@ public final class SEQINTEQUAL extends SUPERCLASS {
       if (inv == this) {
         continue;
       }
-      if (inv instanceof SEQINTEQUAL) {
-        SEQINTEQUAL other = (SEQINTEQUAL) inv;
+      if (inv instanceof SEQINTEQUAL other) {
         // System.out.printf("considering %s seqvar=%s, other=%s%n", other.format(),
         // seqvar().name(), other.seqvar().name());
         if (pptt.is_subsequence(seqvar(), other.seqvar()) && (sclvar(vis) == other.sclvar())) {
