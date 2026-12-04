@@ -123,7 +123,8 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper(
         "{@summary Uses {@code X}} and {@code Y}.",
         "@{@@summary Uses @{@@code X@}@} and @code{Y}.");
-    testJavadocHtmlToTexinfoHelper("{@inheritDoc} and {@code Y}.", "@{@@inheritDoc@} and @code{Y}.");
+    testJavadocHtmlToTexinfoHelper(
+        "{@inheritDoc} and {@code Y}.", "@{@@inheritDoc@} and @code{Y}.");
     // An unclosed, unconverted inline tag does not prevent converting later inline tags.
     testJavadocHtmlToTexinfoHelper("{@summary Uses {@code X}", "@{@@summary Uses @code{X}");
     testJavadocHtmlToTexinfoHelper(

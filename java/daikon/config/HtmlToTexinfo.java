@@ -15,9 +15,8 @@ public class HtmlToTexinfo {
   private static final String lineSep = System.lineSeparator();
 
   /**
-   * Matches the start of a Javadoc inline tag, such as {@code {@code ...}} or {@code {@value
-   * ...}}, through the whitespace that follows the tag's name. Group 1 is the tag's name, such as
-   * "code".
+   * Matches the start of a Javadoc inline tag, such as {@code {@code ...}} or {@code {@value ...}},
+   * through the whitespace that follows the tag's name. Group 1 is the tag's name, such as "code".
    */
   private static final @Regex(1) Pattern javadocInlineTagStart =
       Pattern.compile("\\{@(\\w+)(?=[\\s}])\\s*");
