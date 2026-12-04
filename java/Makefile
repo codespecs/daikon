@@ -379,10 +379,6 @@ AUTO_GENERATED_FILES := \
 	daikon/derive/binary/SequencesPredicateFloat.java \
 	daikon/derive/binary/SequencesPredicateFactory.java \
 	daikon/derive/binary/SequencesPredicateFactoryFloat.java \
-	daikon/derive/binary/SequencesJoin.java \
-	daikon/derive/binary/SequencesJoinFloat.java \
-	daikon/derive/binary/SequencesJoinFactory.java \
-	daikon/derive/binary/SequencesJoinFactoryFloat.java \
 	daikon/derive/unary/SequenceInitial.java \
 	daikon/derive/unary/SequenceInitialFloat.java \
 	daikon/derive/unary/SequenceInitialFactory.java \
@@ -2037,18 +2033,6 @@ daikon/derive/binary/SequencesPredicateFactory.java: daikon/derive/binary/Sequen
 	$(JAVA_CPP:DEFINEDVAR=TYPELONG)
 
 daikon/derive/binary/SequencesPredicateFactoryFloat.java: daikon/derive/binary/SequencesPredicateFactory.java.jpp
-	$(JAVA_CPP:DEFINEDVAR=TYPEDOUBLE)
-
-daikon/derive/binary/SequencesJoin.java: daikon/derive/binary/SequencesJoin.java.jpp
-	$(JAVA_CPP:DEFINEDVAR=TYPELONG)
-
-daikon/derive/binary/SequencesJoinFloat.java: daikon/derive/binary/SequencesJoin.java.jpp
-	$(JAVA_CPP:DEFINEDVAR=TYPEDOUBLE)
-
-daikon/derive/binary/SequencesJoinFactory.java: daikon/derive/binary/SequencesJoinFactory.java.jpp
-	$(JAVA_CPP:DEFINEDVAR=TYPELONG)
-
-daikon/derive/binary/SequencesJoinFactoryFloat.java: daikon/derive/binary/SequencesJoinFactory.java.jpp
 	$(JAVA_CPP:DEFINEDVAR=TYPEDOUBLE)
 
 daikon/derive/unary/SequenceInitial.java: daikon/derive/unary/SequenceInitial.java.jpp
