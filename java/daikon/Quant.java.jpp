@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Predicate;
 
 import org.plumelib.util.ArraysPlume;
 import org.plumelib.util.Intern;
@@ -232,6 +233,30 @@ public final class Quant {
     }
     for (int i = 0 ; i < seq1.length ; i++) {
       if (seq1[i] == null) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Returns true if every non-null element of {@code seq} is a string that satisfies {@code
+   * predicate}. Null elements are ignored.
+   *
+   * @param seq a sequence, such as {"1", null, "-2.5"}; its type is {@code Object[]} so that it can
+   *     be the result of {@link #collectObject(Object, String)}
+   * @param predicate a predicate that each non-null element must satisfy
+   * @return true if {@code seq} is non-null and every non-null element of {@code seq} is a string
+   *     that satisfies {@code predicate}
+   */
+  @EnsuresNonNullIf(result=true, expression="#1")
+  @Pure
+  public static boolean eltsSatisfy(@Nullable Object @Nullable [] seq, Predicate<String> predicate) {
+    if (seq == null) {
+      return false;
+    }
+    for (Object elt : seq) {
+      if (elt != null && !(elt instanceof String && predicate.test((String) elt))) {
         return false;
       }
     }

@@ -8,6 +8,8 @@ import org.junit.Test;
 
 public class HtmlToTexinfoTest {
 
+  private static final String lineSep = System.lineSeparator();
+
   @Test
   public void testHtmlToTexinfo() {
     testHtmlToTexinfoHelper("some &lt;text&gt; &amp; I like {it}", "some <text> & I like @{it@}");
@@ -81,6 +83,26 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper("see {@link Foo @xref{Bar}}.", "see @code{@@xref@{Bar@}}.");
     // Outside inline tags, a cross-reference is passed through as a Texinfo command.
     testJavadocHtmlToTexinfoHelper("see @xref{Bar}.", "see @xref{Bar}.");
+    testJavadocHtmlToTexinfoHelper("a @xref{A} and {b}.", "a @xref{A} and @{b@}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@linkplain Foo#bar(int, int) the bar method}.", "see the bar method.");
+    testJavadocHtmlToTexinfoHelper("see {@linkplain Foo#bar(int, int)}.", "see Foo.bar(int, int).");
+    testJavadocHtmlToTexinfoHelper("such as {@literal {a@b}}.", "such as @{a@@b@}.");
+    // An inline tag that is not converted appears literally.
+    testJavadocHtmlToTexinfoHelper("at most {@value #MAX}.", "at most @{@@value #MAX@}.");
+    // Outside inline tags, each "@" that does not start a cross-reference appears literally.
+    testJavadocHtmlToTexinfoHelper("elements that are @NonNull.", "elements that are @@NonNull.");
+    testJavadocHtmlToTexinfoHelper("write to user@example.com.", "write to user@@example.com.");
+    // A cross-reference can span lines.
+    testJavadocHtmlToTexinfoHelper(
+        "see @xref{Some" + lineSep + "Node}.", "see @xref{Some" + lineSep + "Node}.");
+    // Leading spaces are removed from continuation lines within inline tags, too.
+    testJavadocHtmlToTexinfoHelper(
+        "such as {@literal a" + lineSep + " b}.", "such as a" + lineSep + "b.");
+    testJavadocHtmlToTexinfoHelper(
+        "such as {@code a" + lineSep + " b}.", "such as @code{a" + lineSep + "b}.");
+    // An unbalanced ")" does not prevent whitespace from ending the reference.
+    testJavadocHtmlToTexinfoHelper("see {@link Foo) see #x}.", "see @code{see #x}.");
     testJavadocHtmlToTexinfoHelper("@xref{A} and @ref{B}.", "@xref{A} and @ref{B}.");
     testJavadocHtmlToTexinfoHelper("@pref{A}", "@@pref@{A@}");
     // An inline tag within a cross-reference's argument.
@@ -97,6 +119,18 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper("mail user@example.com", "mail user@@example.com");
     testJavadocHtmlToTexinfoHelper("see {@value #X}.", "see @{@@value #X@}.");
     testJavadocHtmlToTexinfoHelper("see {@code a", "see @{@@code a");
+    // An inline tag nested within an unconverted inline tag also appears literally.
+    testJavadocHtmlToTexinfoHelper(
+        "{@summary Uses {@code X}} and {@code Y}.",
+        "@{@@summary Uses @{@@code X@}@} and @code{Y}.");
+    testJavadocHtmlToTexinfoHelper(
+        "{@inheritDoc} and {@code Y}.", "@{@@inheritDoc@} and @code{Y}.");
+    // An unclosed, unconverted inline tag does not prevent converting later inline tags.
+    testJavadocHtmlToTexinfoHelper("{@summary Uses {@code X}", "@{@@summary Uses @code{X}");
+    testJavadocHtmlToTexinfoHelper(
+        "@xref{Node,,see {@value #X}}.", "@xref{Node,,see @{@@value #X@}}.");
+    // Braces within a cross-reference's argument remain quoted.
+    testJavadocHtmlToTexinfoHelper("@xref{A,,a {b} c}", "@xref{A,,a @{b@} c}");
     // {@linkplain ...} and {@literal ...}, which are not in code font.
     testJavadocHtmlToTexinfoHelper("see {@linkplain Foo the foo}.", "see the foo.");
     testJavadocHtmlToTexinfoHelper("see {@linkplain Foo#bar}.", "see Foo.bar.");
@@ -104,8 +138,9 @@ public class HtmlToTexinfoTest {
     // Nested braces.
     testJavadocHtmlToTexinfoHelper("see {@link Foo {@code a{b}}}.", "see @code{@code{a@{b@}}}.");
     testJavadocHtmlToTexinfoHelper("such as {@code {{a}}}.", "such as @code{@{@{a@}@}}.");
+    testJavadocHtmlToTexinfoHelper(
+        "see {@link Foo the {@code a{b}} c}.", "see @code{the @code{a@{b@}} c}.");
     // Line breaks.
-    String lineSep = System.lineSeparator();
     testJavadocHtmlToTexinfoHelper(
         "see {@link Foo#bar(int," + lineSep + "     int)}.", "see @code{Foo.bar(int, int)}.");
     testJavadocHtmlToTexinfoHelper(
