@@ -240,7 +240,6 @@ import daikon.chicory.DaikonWriter;
 import daikon.chicory.Instrument24;
 import daikon.chicory.MethodGen24;
 import daikon.chicory.MethodInfo;
-import daikon.chicory.Runtime;
 import daikon.plumelib.bcelutil.BcelUtil;
 import daikon.plumelib.bcelutil.SimpleLog;
 import daikon.plumelib.options.Option;
@@ -293,7 +292,6 @@ import java.lang.classfile.instruction.LocalVariableType;
 import java.lang.classfile.instruction.LookupSwitchInstruction;
 import java.lang.classfile.instruction.NewMultiArrayInstruction;
 import java.lang.classfile.instruction.NewReferenceArrayInstruction;
-import java.lang.classfile.instruction.OperatorInstruction;
 import java.lang.classfile.instruction.ReturnInstruction;
 import java.lang.classfile.instruction.StackInstruction;
 import java.lang.classfile.instruction.StoreInstruction;
@@ -765,9 +763,6 @@ public class DCInstrument24 {
       dcompRuntimePrefix = "daikon.dcomp";
     }
     dcomp_marker = ClassDesc.of(Signatures.addPackage(dcompRuntimePrefix, "DCompMarker"));
-    if (BcelUtil.javaVersion == 8) {
-      dcompRuntimePrefix = "daikon.dcomp";
-    }
     runtimeCD = ClassDesc.of(Signatures.addPackage(dcompRuntimePrefix, "DCRuntime"));
 
     // Turn on some of the logging based on debug option.
@@ -1992,31 +1987,25 @@ public class DCInstrument24 {
   // General Java Runtime instrumentation strategy:
   //
   // It is a bit of a misnomer, but the Daikon code and documentation uses the term JDK to refer
-  // to the Java Runtime Environment class libraries. In Java 8 and earlier, they were usually found
-  // in {@code <your java installation>/jre/lib/rt.jar}. For these versions of Java, we
-  // pre-instrumented the entire rt.jar.
+  // to the Java Runtime Environment class libraries. The Java Runtime classes are divided into
+  // modules that are usually found in: {@code <your java installation>/jmods/*.jmod}.
   //
-  // In Java 9 and later, the Java Runtime classes have been divided into modules that are
-  // usually found in: {@code <your java installation>/jmods/*.jmod}.
+  // We pre-instrument only java.base.jmod and instrument all other Java Runtime (aka JDK) classes
+  // dynamically as they are loaded.
   //
-  // With the conversion to modules for Java 9 and beyond, we have elected to pre-instrument only
-  // java.base.jmod and instrument all other Java Runtime (aka JDK) classes dynamically as they are
-  // loaded.
-  //
-  // Post Java 8 there are increased security checks when loading JDK classes. In particular, the
-  // core classes contained in the java.base module may not reference anything outside of java.base.
-  // This means we cannot pre-instrument classes in the same manner as was done for Java 8 as this
-  // would introduce external references to the DynComp runtime (DCRuntime.java).
+  // The JVM performs security checks when loading JDK classes. In particular, the core classes
+  // contained in the java.base module may not reference anything outside of java.base. This means
+  // that pre-instrumented classes in java.base cannot reference the DynComp runtime
+  // (DCRuntime.java).
   //
   // However, we can get around this restriction in the following manner: We create a shadow
   // DynComp runtime called java.lang.DCRuntime that contains all the public methods of
   // daikon.dcomp.DCRuntime, but with method bodies that contain only a return statement. We
-  // pre-instrument java.base the same as we would for JDK 8, but change all references to
-  // daikon.dcomp.DCRuntime to refer to java.lang.DCRuntime instead, and thus pass the security load
-  // test. During DynComp initialization (in Premain) we use java.lang.instrument.redefineClasses to
-  // replace the dummy java.lang.DCRuntime with a version where each method calls the corresponding
-  // method in daikon.dcomp.DCRuntime. The Java runtime does not enforce the security check in this
-  // case.
+  // pre-instrument java.base, but change all references to daikon.dcomp.DCRuntime to refer to
+  // java.lang.DCRuntime instead, and thus pass the security load test. During DynComp
+  // initialization (in Premain) we use java.lang.instrument.redefineClasses to replace the dummy
+  // java.lang.DCRuntime with a version where each method calls the corresponding method in
+  // daikon.dcomp.DCRuntime. The Java runtime does not enforce the security check in this case.
 
   /**
    * Instruments a JDK class to perform dynamic comparability and returns the new class definition.
@@ -2052,16 +2041,14 @@ public class DCInstrument24 {
       }
     }
 
-    if (Runtime.isJava9orLater()) {
-      // Don't instrument problem classes.
-      // See Premain.java for a list and explanations.
-      if (Premain.problem_classes.contains(classname)) {
-        debug_transform.log("Skipping problem class %s%n", classname);
-        // Return class file unmodified.
-        return classFile.transformClass(classModel, ClassTransform.ACCEPT_ALL);
-      }
-      runtimeCD = ClassDesc.of("java.lang.DCRuntime");
+    // Don't instrument problem classes.
+    // See Premain.java for a list and explanations.
+    if (Premain.problem_classes.contains(classname)) {
+      debug_transform.log("Skipping problem class %s%n", classname);
+      // Return class file unmodified.
+      return classFile.transformClass(classModel, ClassTransform.ACCEPT_ALL);
     }
+    runtimeCD = ClassDesc.of("java.lang.DCRuntime");
 
     // An error while building the instrumented JDK is fatal: it implies a bug in the instrumentor,
     // and silently emitting an uninstrumented class here would produce a JDK that fails later, far
@@ -4752,31 +4739,14 @@ public class DCInstrument24 {
       il.add(LoadInstruction.of(TypeKind.REFERENCE, 0)); // load this
     }
 
-    // if call is sun.reflect.Reflection.getCallerClass(int depth)
-    // TODO: This method was deleted in JDK 9.  At some point we should remove support.
-    if (mgen.getName().equals("getCallerClass")
-        && (paramTypes.length == 1) // 'int depth'
-        && mgen.getClassName().equals("sun.reflect.Reflection")) {
-
-      // The call returns the class 'depth' frames up the stack. Since we have added
-      // our wrapper method call in between, we need to increment that number by 1.
-      il.add(LoadInstruction.of(TypeKind.INT, 0)); // load depth
-      il.add(loadIntegerConstant(1));
-      il.add(OperatorInstruction.of(IADD));
-      // System.out.printf("adding 1 in %s.%s%n", mgen.getClassName(),
-      //                   mgen.getName());
-
-    } else { // normal call
-
-      // push each argument on the stack
-      int param_index = 1;
-      if (mgen.isStatic()) {
-        param_index = 0;
-      }
-      for (ClassDesc paramType : paramTypes) {
-        il.add(LoadInstruction.of(TypeKind.from(paramType), param_index));
-        param_index += TypeKind.from(paramType).slotSize();
-      }
+    // push each argument on the stack
+    int param_index = 1;
+    if (mgen.isStatic()) {
+      param_index = 0;
+    }
+    for (ClassDesc paramType : paramTypes) {
+      il.add(LoadInstruction.of(TypeKind.from(paramType), param_index));
+      param_index += TypeKind.from(paramType).slotSize();
     }
 
     // Call the native method
