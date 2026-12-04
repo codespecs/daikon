@@ -1,7 +1,7 @@
 The easiest way to build and run Daikon is to put daikon.jar on your classpath.
 This directory contains dependences that are put in daikon.jar.
-All .jar files in this directory should contain Java 8 bytecodes,
-so that Daikon will run under Java 8.
+All .jar files in this directory should contain bytecodes for Java 21 or
+earlier, so that Daikon will run under Java 21.
 
 bcel-6.10.0.jar : https://repo.maven.apache.org/maven2/org/checkerframework/annotatedlib/bcel
   wget https://repo.maven.apache.org/maven2/org/checkerframework/annotatedlib/bcel/6.10.0/bcel-6.10.0.jar

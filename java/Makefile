@@ -617,7 +617,7 @@ ${DCOMP_RT} dcomp_rt.jar : dcomp_premain.jar
 # failure during java initialization of boot layer.  It also causes additional
 # failures during some java class loading.  Thus we must remove
 # the problem classes from dcomp_rt.jar.
-	rm ${DCOMP_RT}/java/lang/invoke/VarHandle*Field*.class
+	rm -f ${DCOMP_RT}/java/lang/invoke/VarHandle*Field*.class
 	cp daikon/dcomp-dummy/DCRuntime.class.dummy ${DCOMP_RT}/java/lang/DCRuntime.class
 	${JAR} cf dcomp_rt.jar -C ${DCOMP_RT} .
 
@@ -628,7 +628,7 @@ install-dyncomp-jdk install-dcomp-jdk : dcomp_rt.jar
 # Only rebuild the jar file, don't recreate the contents of ${DCOMP_RT}.
 # Useful if editing only one file in the jar.
 dyncomp-jdk-only dcomp-jdk-only :
-	rm ${DCOMP_RT}/java/lang/invoke/VarHandleInts?Field*.class
+	rm -f ${DCOMP_RT}/java/lang/invoke/VarHandleInts?Field*.class
 	${JAR} cf dcomp_rt.jar -C ${DCOMP_RT} .
 
 ## These two rules create the directories if absent but don't update them.

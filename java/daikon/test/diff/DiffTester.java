@@ -618,7 +618,7 @@ public class DiffTester {
 
   private static String printTree(RootNode root) {
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    PrintStream ps = new PrintStream(baos);
+    PrintStream ps = new PrintStream(baos, false, UTF_8);
     PrintAllVisitor v = new PrintAllVisitor(ps, false, true);
     root.accept(v);
     return baos.toString(UTF_8);

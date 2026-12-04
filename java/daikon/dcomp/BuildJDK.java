@@ -179,7 +179,7 @@ public final class BuildJDK {
 
       // We've finished instrumenting all the class files. Now we create some
       // abstract interface classes for use by the DynComp runtime.
-      build.addInterfaceClasses(dest_dir.getName());
+      build.addInterfaceClasses(dest_dir);
 
       // Write out the file containing the static-fields map.
       System.out.printf("Found %d static fields.%n", DCInstrument.static_field_id.size());
@@ -366,7 +366,7 @@ public final class BuildJDK {
    *
    * @param destDir where to store the interface classes
    */
-  private void addInterfaceClasses(String destDir) {
+  private void addInterfaceClasses(File destDir) {
     // Create the DcompMarker class which is used to identify instrumented calls.
     createDCompClass(destDir, "DCompMarker", false);
 
@@ -383,7 +383,7 @@ public final class BuildJDK {
    * @param dcompInstrumented if true, add equals_dcomp_instrumented method to class
    */
   private void createDCompClass(
-      String destDir, @BinaryName String className, boolean dcompInstrumented) {
+      File destDir, @BinaryName String className, boolean dcompInstrumented) {
     try {
       ClassGen dcomp_class =
           new ClassGen(
@@ -414,7 +414,7 @@ public final class BuildJDK {
 
       dcomp_class
           .getJavaClass()
-          .dump(Path.of(destDir, "java", "lang", className + ".class").toFile());
+          .dump(Path.of(destDir.toString(), "java", "lang", className + ".class").toFile());
     } catch (Exception e) {
       throw new Error(e);
     }

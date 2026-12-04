@@ -348,7 +348,7 @@ public class ChicoryPremain {
     /**
      * Constructor for special BCEL class loader.
      *
-     * @throws IOException if unable to load class
+     * @throws IOException if unable to open the jar file that contains Daikon's BCEL
      */
     @SuppressWarnings("StaticAssignmentInConstructor") // sets static variable only if aborting
     public ChicoryLoader() throws IOException {

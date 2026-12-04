@@ -74,7 +74,7 @@ public class VarInfoNameTest {
 
       // run the tests
       ByteArrayOutputStream out = new ByteArrayOutputStream();
-      VarInfoNameDriver.run(input_stream, new PrintStream(out));
+      VarInfoNameDriver.run(input_stream, new PrintStream(out, false, UTF_8));
 
       // put output into actual
       List<String> _actual = new ArrayList<>();

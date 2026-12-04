@@ -304,7 +304,7 @@ public class DynComp {
     cmdlist.add(
         "-Xmx" + (int) Math.ceil(java.lang.Runtime.getRuntime().maxMemory() / 1073741824.0) + "G");
 
-    // allow DCRuntime to make reflective access to java.land.Object.clone() without a warning
+    // allow DCRuntime to make reflective access to java.lang.Object.clone() without a warning
     cmdlist.add("--add-opens");
     cmdlist.add("java.base/java.lang=ALL-UNNAMED");
     if (Runtime.isJava24orLater()) {

@@ -49,10 +49,15 @@ public class SplitterFactory {
 
   /**
    * String. Specifies which Java compiler is used to compile Splitters. This can be the full path
-   * name or whatever is used on the command line. Uses the current classpath.
+   * name or whatever is used on the command line. Uses the current classpath. The default compiles
+   * for the release of the running JVM, so that the JVM can load the Splitters even if the compiler
+   * is newer.
    */
   public static String dkconfig_compiler =
-      "javac -nowarn -classpath " + System.getProperty("java.class.path");
+      "javac -nowarn --release "
+          + Runtime.version().feature()
+          + " -classpath "
+          + System.getProperty("java.class.path");
 
   /**
    * Positive integer. Specifies the timeout for each Splitter compilation, in seconds. If a
