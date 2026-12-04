@@ -1564,8 +1564,8 @@ public abstract class Invariant implements Serializable, Cloneable // but don't 
     @Override
     public int compare(Invariant inv1, Invariant inv2) {
 
-      if (inv1 instanceof Implication && inv2 instanceof Implication) {
-        return compareImplications((Implication) inv1, (Implication) inv2);
+      if (inv1 instanceof Implication imp1 && inv2 instanceof Implication imp2) {
+        return compareImplications(imp1, imp2);
       }
 
       int compareClass = compareClass(inv1, inv2);
@@ -1698,11 +1698,10 @@ public abstract class Invariant implements Serializable, Cloneable // but don't 
     @Pure
     @Override
     public boolean equals(@GuardSatisfied Match this, @GuardSatisfied @Nullable Object obj) {
-      if (!(obj instanceof Match)) {
+      if (!(obj instanceof Match ic)) {
         return false;
       }
 
-      Match ic = (Match) obj;
       return ic.inv.match(inv);
     }
 
@@ -2154,10 +2153,10 @@ public abstract class Invariant implements Serializable, Cloneable // but don't 
    * This does not consider PairwiseIntComparison to be an equality invariant.
    */
   public boolean isEqualityComparison() {
-    if (!(this instanceof EqualityComparison)) {
+    if (!(this instanceof EqualityComparison equalityComparison)) {
       return false;
     }
-    double chance_conf = ((EqualityComparison) this).eq_confidence();
+    double chance_conf = equalityComparison.eq_confidence();
     return chance_conf > Invariant.dkconfig_confidence_limit;
   }
 

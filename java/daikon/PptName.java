@@ -515,7 +515,7 @@ public class PptName implements Serializable {
   @Pure
   @Override
   public boolean equals(@GuardSatisfied PptName this, @GuardSatisfied @Nullable Object o) {
-    return (o instanceof PptName) && equalsPptName((PptName) o);
+    return (o instanceof PptName pptName) && equalsPptName(pptName);
   }
 
   @EnsuresNonNullIf(result = true, expression = "#1")

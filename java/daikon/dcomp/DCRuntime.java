@@ -1460,8 +1460,7 @@ public final class DCRuntime implements ComparabilityProvider {
     for (DaikonVariableInfo dv : root.children) {
       if (dv instanceof ThisObjInfo) {
         merge_comparability(varmap, null, obj, dv);
-      } else if (dv instanceof ParameterInfo) {
-        ParameterInfo pi = (ParameterInfo) dv;
+      } else if (dv instanceof ParameterInfo pi) {
         Object p = args[pi.getArgNum()];
         // Class arg_type = mi.arg_types[pi.getArgNum()];
         // if (arg_type.isPrimitive())
@@ -1475,8 +1474,8 @@ public final class DCRuntime implements ComparabilityProvider {
           ret_val = td.tag_stack.peek();
         }
         merge_comparability(varmap, null, ret_val, dv);
-      } else if (dv instanceof FieldInfo) {
-        assert ((FieldInfo) dv).isStatic() : "non static field at root " + dv;
+      } else if (dv instanceof FieldInfo fieldInfo) {
+        assert fieldInfo.isStatic() : "non static field at root " + dv;
         merge_comparability(varmap, null, null, dv);
       } else if (dv instanceof StaticObjInfo) {
         for (DaikonVariableInfo static_dv : dv.children) {
@@ -1585,8 +1584,8 @@ public final class DCRuntime implements ComparabilityProvider {
     // object itself.  For static fields, the object is not passed in, but is
     // obtained via reflection.
     Object tag = obj;
-    if (dv instanceof FieldInfo) {
-      tag = get_field_tag((FieldInfo) dv, parent, obj);
+    if (dv instanceof FieldInfo fieldInfo) {
+      tag = get_field_tag(fieldInfo, parent, obj);
     }
 
     if (!dv.declShouldPrint()) {
@@ -1695,7 +1694,7 @@ public final class DCRuntime implements ComparabilityProvider {
     // Process all of the children
     for (DaikonVariableInfo child : dv) {
       Object child_obj;
-      if ((child instanceof ArrayInfo) && ((ArrayInfo) child).getType().isPrimitive()) {
+      if ((child instanceof ArrayInfo arrayInfo) && arrayInfo.getType().isPrimitive()) {
         // It's a primitive array.
         // System.out.printf("child array type %s = %s%n", ai, ai.getType());
         Object[] arr_tags = field_map.get(tag);
@@ -1894,8 +1893,8 @@ public final class DCRuntime implements ComparabilityProvider {
         tostring_cnt++;
       } else if (dv.getName().contains(DaikonVariableInfo.class_suffix)) {
         class_var_cnt++;
-      } else if (dv instanceof FieldInfo) {
-        Field field = ((FieldInfo) dv).getField();
+      } else if (dv instanceof FieldInfo fieldInfo) {
+        Field field = fieldInfo.getField();
         int modifiers = field.getModifiers();
         if (field.isEnumConstant()) {
           enum_cnt++;

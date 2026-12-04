@@ -504,10 +504,10 @@ public final class Diff {
    */
   private InvMap readInvMap(File file) throws IOException, ClassNotFoundException {
     Object o = FilesPlume.readObject(file);
-    if (o instanceof InvMap) {
+    if (o instanceof InvMap invMap) {
       // A serialized InvMap might have been written by an earlier version of this program or by
       // other code, so it might contain invariants that convertToInvMap would omit.
-      return omitObvious((InvMap) o);
+      return omitObvious(invMap);
     } else {
       PptMap pptMap = FileIO.read_serialized_pptmap(file, false);
       return convertToInvMap(pptMap);

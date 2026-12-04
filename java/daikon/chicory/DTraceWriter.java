@@ -190,8 +190,8 @@ public class DTraceWriter extends DaikonWriter {
         val = ret_val;
       } else if (child instanceof ThisObjInfo) {
         val = thisObj;
-      } else if (child instanceof ParameterInfo) {
-        val = args[((ParameterInfo) child).getArgNum()];
+      } else if (child instanceof ParameterInfo parameterInfo) {
+        val = args[parameterInfo.getArgNum()];
       } else if (child instanceof FieldInfo) {
         // can only occur for static fields
         // non-static fields will appear as children of "this"
@@ -477,8 +477,8 @@ public class DTraceWriter extends DaikonWriter {
       return declared;
     }
 
-    if (val instanceof Runtime.PrimitiveWrapper) {
-      return ((Runtime.PrimitiveWrapper) val).primitiveClass();
+    if (val instanceof Runtime.PrimitiveWrapper primitiveWrapper) {
+      return primitiveWrapper.primitiveClass();
     }
 
     if (val == null) {
