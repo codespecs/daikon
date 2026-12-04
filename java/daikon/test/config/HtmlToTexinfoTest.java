@@ -119,6 +119,17 @@ public class HtmlToTexinfoTest {
     testJavadocHtmlToTexinfoHelper("mail user@example.com", "mail user@@example.com");
     testJavadocHtmlToTexinfoHelper("see {@value #X}.", "see @{@@value #X@}.");
     testJavadocHtmlToTexinfoHelper("see {@code a", "see @{@@code a");
+    // An inline tag nested within an unconverted inline tag also appears literally.
+    testJavadocHtmlToTexinfoHelper(
+        "{@summary Uses {@code X}} and {@code Y}.",
+        "@{@@summary Uses @{@@code X@}@} and @code{Y}.");
+    testJavadocHtmlToTexinfoHelper("{@inheritDoc} and {@code Y}.", "@{@@inheritDoc@} and @code{Y}.");
+    // An unclosed, unconverted inline tag does not prevent converting later inline tags.
+    testJavadocHtmlToTexinfoHelper("{@summary Uses {@code X}", "@{@@summary Uses @code{X}");
+    testJavadocHtmlToTexinfoHelper(
+        "@xref{Node,,see {@value #X}}.", "@xref{Node,,see @{@@value #X@}}.");
+    // Braces within a cross-reference's argument remain quoted.
+    testJavadocHtmlToTexinfoHelper("@xref{A,,a {b} c}", "@xref{A,,a @{b@} c}");
     // {@linkplain ...} and {@literal ...}, which are not in code font.
     testJavadocHtmlToTexinfoHelper("see {@linkplain Foo the foo}.", "see the foo.");
     testJavadocHtmlToTexinfoHelper("see {@linkplain Foo#bar}.", "see Foo.bar.");

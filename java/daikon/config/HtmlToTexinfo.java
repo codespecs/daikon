@@ -15,12 +15,12 @@ public class HtmlToTexinfo {
   private static final String lineSep = System.lineSeparator();
 
   /**
-   * Matches the start of a Javadoc {@code {@code ...}}, {@code {@link ...}}, {@code {@linkplain
-   * ...}}, or {@code {@literal ...}} inline tag, through the whitespace that follows the tag's
-   * name. Group 1 is the tag's name, such as "code".
+   * Matches the start of a Javadoc inline tag, such as {@code {@code ...}} or {@code {@value
+   * ...}}, through the whitespace that follows the tag's name. Group 1 is the tag's name, such as
+   * "code".
    */
   private static final @Regex(1) Pattern javadocInlineTagStart =
-      Pattern.compile("\\{@(code|link|linkplain|literal)\\s+");
+      Pattern.compile("\\{@(\\w+)(?=[\\s}])\\s*");
 
   /**
    * Matches an "@" that does not start a Texinfo cross-reference, that is, an "@" that is not
@@ -126,7 +126,7 @@ public class HtmlToTexinfo {
    *
    * <p>This method converts each {@code {@code ...}}, {@code {@link ...}}, {@code {@linkplain
    * ...}}, and {@code {@literal ...}} inline tag. Its output shows any other inline tag, such as
-   * {@code {@value ...}}, literally.
+   * {@code {@value ...}}, literally, including any inline tags nested within it.
    *
    * @param s a string of Javadoc-flavored HTML
    * @param quoteAt True if this method quotes each "@" outside inline tags, so that it appears
@@ -137,25 +137,39 @@ public class HtmlToTexinfo {
    */
   private static String javadocHtmlToTexinfo(String s, boolean quoteAt) {
     StringBuilder result = new StringBuilder();
+    // The text in s[pos, searchFrom) has been examined but not yet appended to result.
     int pos = 0;
+    int searchFrom = 0;
     Matcher m = javadocInlineTagStart.matcher(s);
-    while (m.find(pos)) {
+    while (m.find(searchFrom)) {
+      String tagName = s.substring(m.start(1), m.end(1));
+      boolean supported =
+          switch (tagName) {
+            case "code", "literal", "link", "linkplain" -> true;
+            default -> false;
+          };
       int tagEnd = closingBraceIndex(s, m.start());
       if (tagEnd == -1) {
-        // The tag has no closing brace.  Treat the rest of s as text.
-        break;
+        if (supported) {
+          // The tag has no closing brace.  Treat the rest of s as text.
+          break;
+        }
+        // Treat this unclosed, unsupported tag's start as text, and keep searching after it.
+        searchFrom = m.end();
+        continue;
       }
       result.append(htmlToTexinfo(s.substring(pos, m.start()), quoteAt));
-      String tagName = s.substring(m.start(1), m.end(1));
       String tagText = s.substring(m.end(), tagEnd);
       switch (tagName) {
         case "code" -> result.append("@code{").append(quoteTexinfo(tagText)).append("}");
         case "literal" -> result.append(quoteTexinfo(tagText));
         case "link" -> result.append("@code{").append(linkToTexinfo(tagText)).append("}");
         case "linkplain" -> result.append(linkToTexinfo(tagText));
-        default -> throw new Error("Unexpected inline tag name: " + tagName);
+        // Show an unsupported tag literally, without converting any inline tags nested within it.
+        default -> result.append(htmlToTexinfo(s.substring(m.start(), tagEnd + 1), true));
       }
       pos = tagEnd + 1;
+      searchFrom = pos;
     }
     result.append(htmlToTexinfo(s.substring(pos, s.length()), quoteAt));
     if (quoteAt) {
