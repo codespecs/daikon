@@ -3,15 +3,14 @@ the actual DynComp runtime code, and two small, derivative versions with the sam
 methods: one in ../dcomp-dummy and one in ../dcomp-transfer. This README explains why this
 is the case and, should it be necessary, how to modify the derivative versions.
 
-Post Java 8 there are increased security checks when loading JDK classes. In particular, the
-core classes contained in the java.base module may not reference anything outside of
-java.base. This means that for JDK 11 we cannot pre-instrument classes in the same manner as
-was done for Java 8 as this would introduce external references to the DynComp runtime.
+The JVM performs security checks when loading JDK classes. In particular, the core classes
+contained in the java.base module may not reference anything outside of java.base. This
+means that pre-instrumented classes in java.base cannot reference the DynComp runtime.
 
 We get around this restriction in the following manner.  We create a shadow
 DynComp runtime called java.lang.DCRuntime that contains all the public methods of
 daikon.dcomp.DCRuntime, but the method bodies contain only a return statement.  When we
-pre-instrument java.base we do two things differently from the JDK 8 case: we change all
+pre-instrument java.base we do two things: we change all
 references to daikon.dcomp.DCRuntime to refer to java.lang.DCRuntime instead, and we add
 the dummy java.lang.DCRuntime to our java.base replacement jar. This allows us to pass the
 security test when a class from java.base is loaded. Then, during DynComp startup, this

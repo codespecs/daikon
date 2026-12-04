@@ -35,8 +35,7 @@ Variable sets for MapQuick1.GeoPoint.distanceTo(MapQuick1.GeoPoint gp) enter
 Variable sets for MapQuick1.GeoPoint.distanceTo(MapQuick1.GeoPoint gp) exit
   [1] [Field MapQuick1.GeoPoint.REP_SCALE_FACTOR]
   [2] [Parameter gp, this]
-  [4] [Field gp.latitude, Field gp.longitude, Field latitude, Field longitude]
-  [1] [return]
+  [5] [Field gp.latitude, Field gp.longitude, return, Field latitude, Field longitude]
 
 Variable sets for MapQuick1.GeoPoint.headingTo(MapQuick1.GeoPoint gp) enter
   [1] [Field MapQuick1.GeoPoint.REP_SCALE_FACTOR]

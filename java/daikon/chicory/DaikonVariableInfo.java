@@ -679,7 +679,6 @@ public abstract class DaikonVariableInfo
 
   /** Adds the decl info for a pure method. */
   // TODO factor out shared code with printDeclVar
-  @SuppressWarnings("deprecation") // in Java 9+, use canAccess instead of isAccessible
   protected DaikonVariableInfo addPureMethodDecl(
       ClassInfo curClass,
       MethodInfo minfo,
@@ -694,14 +693,6 @@ public abstract class DaikonVariableInfo
 
     @SuppressWarnings("nullness") // method precondition
     @NonNull Method meth = (Method) minfo.member;
-
-    boolean changedAccess = false;
-
-    // we want to access all fields...
-    if (!meth.isAccessible()) {
-      changedAccess = true;
-      meth.setAccessible(true);
-    }
 
     Class<?> type = meth.getReturnType();
     assert type != null;
@@ -735,10 +726,6 @@ public abstract class DaikonVariableInfo
 
     buf.append(offset);
 
-    if (changedAccess) {
-      meth.setAccessible(false);
-    }
-
     return newPure;
   }
 
@@ -748,20 +735,12 @@ public abstract class DaikonVariableInfo
    *
    * @return the newly created DaikonVariableInfo object, whose parent is this
    */
-  @SuppressWarnings("deprecation") // in Java 9+, use canAccess instead of isAccessible
   protected DaikonVariableInfo addDeclVar(Field field, String offset, StringBuilder buf) {
     debug_vars.log("enter addDeclVar(field):%n");
     debug_vars.log("  field: %s, offset: %s%n", field, offset);
     String arr_str = "";
     if (isArray) {
       arr_str = "[]";
-    }
-
-    // Temporarily make the field accessible.
-    boolean changedAccess = false;
-    if (!field.isAccessible()) {
-      changedAccess = true;
-      field.setAccessible(true);
     }
 
     int modifiers = field.getModifiers();
@@ -802,12 +781,24 @@ public abstract class DaikonVariableInfo
             String className = field.getDeclaringClass().getName();
             // If the class has already been statically initialized, get its hash
             if (Runtime.isInitialized(className)) {
+              // Temporarily make the field accessible.
+              boolean changedAccess = false;
               try {
+                @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+                boolean canAccess = field.canAccess(null);
+                if (!canAccess) {
+                  field.setAccessible(true);
+                  changedAccess = true;
+                }
                 @SuppressWarnings("nullness") // the field is static, so null is OK as argument
                 Object fieldValue = field.get(null);
                 value = Integer.toString(System.identityHashCode(fieldValue));
               } catch (Exception e) {
                 throw new BugInDaikon("Problem with field " + field);
+              } finally {
+                if (changedAccess) {
+                  field.setAccessible(false);
+                }
               }
             }
           }
@@ -840,10 +831,6 @@ public abstract class DaikonVariableInfo
     }
 
     buf.append(offset);
-
-    if (changedAccess) {
-      field.setAccessible(false);
-    }
 
     debug_vars.log("exit addDeclVar(field)%n");
     return newField;

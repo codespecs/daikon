@@ -539,8 +539,7 @@ public class DiffTester {
   private static String runDiffMainHelper(String... args) throws Exception {
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
     PrintStream oldOut = System.out;
-    @SuppressWarnings("JdkObsolete") // Charset overload needs Java 10+; Daikon supports 8
-    PrintStream newOut = new PrintStream(baos, true, "UTF-8");
+    PrintStream newOut = new PrintStream(baos, true, UTF_8);
     System.setOut(newOut);
     try {
       Diff.mainHelper(args);
@@ -619,12 +618,10 @@ public class DiffTester {
 
   private static String printTree(RootNode root) {
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    PrintStream ps = new PrintStream(baos);
+    PrintStream ps = new PrintStream(baos, false, UTF_8);
     PrintAllVisitor v = new PrintAllVisitor(ps, false, true);
     root.accept(v);
-    @SuppressWarnings("DefaultCharset") // toString(Charset) was introduced in Java 10
-    String result = baos.toString();
-    return result;
+    return baos.toString(UTF_8);
   }
 
   // ///////////////////////////////////////////////////////////////////////////

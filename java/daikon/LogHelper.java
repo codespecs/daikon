@@ -33,13 +33,8 @@ public final class LogHelper {
     app.setLevel(Level.ALL);
     app.setFormatter(formatter);
 
-    // Logger.global.removeAllAppenders();
     {
-      // Java 5 version
-      @SuppressWarnings("deprecation")
-      Logger global = Logger.global;
-      // Java 6 version (doesn't work in Java 5)
-      // Logger global = Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);
+      Logger global = Logger.getGlobal();
       Handler[] handlers = global.getHandlers();
       for (Handler handler : handlers) {
         global.removeHandler(handler);

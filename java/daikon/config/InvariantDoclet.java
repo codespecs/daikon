@@ -141,7 +141,9 @@ public class InvariantDoclet implements Doclet {
       if (te2 == null) {
         return 1;
       }
-      return getBinaryName(te1).toLowerCase(Locale.ROOT).compareTo(getBinaryName(te2).toLowerCase(Locale.ROOT));
+      return getBinaryName(te1)
+          .toLowerCase(Locale.ROOT)
+          .compareTo(getBinaryName(te2).toLowerCase(Locale.ROOT));
     }
   }
 

@@ -1,5 +1,5 @@
 // Declarations for PolyCalc.RatNum
-// Declarations written 2020-11-18T09:11:39.370 by daikon.DynComp
+// Declarations written 2022-12-06T16:45:11.307043260 by daikon.DynComp
 
 decl-version 2.0
 var-comparability implicit
@@ -5088,23 +5088,23 @@ variable this
   dec-type PolyCalc.RatPoly
   rep-type hashcode
   flags is_param non_null
-  comparability 4
+  comparability 3
 variable this.terms
   var-kind field terms
   dec-type PolyCalc.RatTermVec
   rep-type hashcode
-  comparability 5
+  comparability 4
 variable this.terms.wrapped
   var-kind field wrapped
   dec-type java.util.ArrayList
   rep-type hashcode
-  comparability 6
+  comparability 5
 variable this.terms.wrapped[..]
   var-kind array
   array 1
   dec-type java.util.ArrayList
   rep-type hashcode[]
-  comparability 7[8]
+  comparability 6[7]
 variable this.terms.wrapped[..].getClass().getName()
   var-kind function getClass().getName()
   array 1
@@ -5112,7 +5112,7 @@ variable this.terms.wrapped[..].getClass().getName()
   rep-type java.lang.String[]
   function-args this.terms.wrapped[]
   flags synthetic classname non_null
-  comparability 1[9]
+  comparability 1[8]
 variable d
   var-kind variable
   dec-type double
@@ -5123,7 +5123,7 @@ variable return
   var-kind return
   dec-type double
   rep-type double
-  comparability 3
+  comparability 2
 
 ppt PolyCalc.RatPoly.parse(java.lang.String):::ENTER
 ppt-type enter

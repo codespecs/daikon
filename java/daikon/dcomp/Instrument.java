@@ -1,7 +1,6 @@
 package daikon.dcomp;
 
 import daikon.DynComp;
-import daikon.chicory.Runtime;
 import daikon.plumelib.bcelutil.BcelUtil;
 import daikon.plumelib.bcelutil.SimpleLog;
 import daikon.plumelib.reflection.Signatures;
@@ -163,7 +162,7 @@ public class Instrument implements ClassFileTransformer {
         }
       }
 
-      if (Runtime.isJava9orLater() && Premain.problem_classes.contains(binaryClassName)) {
+      if (Premain.problem_classes.contains(binaryClassName)) {
         debug_transform.log("Skipping problem class %s%n", binaryClassName);
         return null;
       }

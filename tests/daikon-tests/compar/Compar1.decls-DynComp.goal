@@ -1,5 +1,5 @@
 // Declarations for misc.Compar1
-// Declarations written 2020-11-18T07:21:18.679 by daikon.DynComp
+// Declarations written 2020-11-18T13:55:52.749113 by daikon.DynComp
 
 decl-version 2.0
 var-comparability implicit
@@ -107,13 +107,13 @@ variable k
   dec-type int
   rep-type int
   flags is_param
-  comparability 2
+  comparability 3
 variable l
   var-kind variable
   dec-type int
   rep-type int
   flags is_param
-  comparability 2
+  comparability 3
 
 ppt misc.Compar1.bar(int,\_int,\_int,\_int):::EXIT29
 ppt-type subexit
@@ -134,13 +134,13 @@ variable k
   dec-type int
   rep-type int
   flags is_param
-  comparability 2
+  comparability 3
 variable l
   var-kind variable
   dec-type int
   rep-type int
   flags is_param
-  comparability 2
+  comparability 3
 
 ppt misc.Compar1.equals(java.lang.Object):::ENTER
 ppt-type enter

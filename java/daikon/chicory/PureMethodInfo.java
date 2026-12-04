@@ -2,6 +2,7 @@ package daikon.chicory;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
@@ -59,21 +60,11 @@ public class PureMethodInfo extends DaikonVariableInfo {
 
   /** Invokes this pure method on the given parentVal. This is safe because the method is pure! */
   @Override
-  @SuppressWarnings({
-    "unchecked",
-    "deprecation" // in Java 9+, use canAccess instead of isAccessible
-  })
+  @SuppressWarnings("unchecked")
   public @Nullable Object getMyValFromParentVal(Object parentVal) {
     @SuppressWarnings("nullness") // not a class initializer, so meth != null
     @NonNull Method meth = (Method) minfo.member;
-    boolean changedAccess = false;
     Object retVal;
-
-    // we want to access all methods...
-    if (!meth.isAccessible()) {
-      changedAccess = true;
-      meth.setAccessible(true);
-    }
 
     if (isArray) {
       // First check if parentVal is null or nonsensical
@@ -99,10 +90,6 @@ public class PureMethodInfo extends DaikonVariableInfo {
       } else {
         retVal = executePureMethod(meth, parentVal, getArgVals(parentVal));
       }
-    }
-
-    if (changedAccess) {
-      meth.setAccessible(false);
     }
 
     return retVal;
@@ -132,7 +119,8 @@ public class PureMethodInfo extends DaikonVariableInfo {
   }
 
   /**
-   * Returns the result of invoking the method.
+   * Returns the result of invoking the method. If the method is not accessible, this temporarily
+   * makes it accessible.
    *
    * @param meth a method
    * @param receiverVal the receiver value
@@ -147,7 +135,16 @@ public class PureMethodInfo extends DaikonVariableInfo {
     // startPure has been called and wouldn't do any output.
     synchronized (Runtime.class) {
       Object retVal;
+      boolean changedAccess = false;
       try {
+        @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+        boolean canAccess =
+            meth.canAccess(Modifier.isStatic(meth.getModifiers()) ? null : receiverVal);
+        if (!canAccess) {
+          meth.setAccessible(true);
+          changedAccess = true;
+        }
+
         // TODO is this the best way to handle this problem?
         // (when we invoke a pure method, Runtime.Enter should not be
         // called)
@@ -171,6 +168,9 @@ public class PureMethodInfo extends DaikonVariableInfo {
         throw new Error(e);
       } finally {
         Runtime.endPure();
+        if (changedAccess) {
+          meth.setAccessible(false);
+        }
       }
 
       return retVal;

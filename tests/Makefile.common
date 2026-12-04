@@ -198,11 +198,9 @@ ifneq ($(JUNIT_CLASSPATH),)
   TEST_JAVAC_ARGS ?= -cp .:$(JUNIT_CLASSPATH)
 endif
 
-JAVALIB_CLASSPATH := ${JAVA_HOME}/jre/lib/rt.jar:${JAVA_HOME}/lib/tools.jar
-
 DAIKON_CLASSPATH := ${DAIKONDIR}/java:${DAIKONDIR}/java/lib/*:${DAIKONDIR}/daikon.jar
 
-export DAIKON_TESTS_CLASSPATH := .:$(JAVALIB_CLASSPATH):$(SCRATCH_FOR_DAIKON):$(JUNIT_CLASSPATH):$(DAIKON_CLASSPATH)
+export DAIKON_TESTS_CLASSPATH := .:$(SCRATCH_FOR_DAIKON):$(JUNIT_CLASSPATH):$(DAIKON_CLASSPATH)
 
 # Dynamic instrumentation based java front end command.
 CHICORY = $(JAVA) -ea -cp "$(DAIKON_TESTS_CLASSPATH)" daikon.Chicory
@@ -232,29 +230,17 @@ default: help
 # to compute goal filename extension.
 # The argument ($(1)) is '<filename>.<test>', which is passed to "$(call goal_name, ...)".
 # The algorithm is:
-#   For every Java version NN:
+#   For every Java version NN that has goal files:
 #     if we are running Java NN or later and if filename.test.goal.jNN exists, use it.
 #   otherwise, use filename.test.goal
-# Reasons for different behavior between Java versions include:
-# - javac versions 8 & 9 sometimes generate dummy field accessor methods
-#   that javac 11 does not
-# - string concatenation of variables sometimes caused the variables to be
-#   associated in Java 8 but not in Java 11. (This is an improvement.)
+# filename.test.goal is the goal for the oldest Java version that Daikon supports.
 #
 # This goal_name does not apply to kvasir-tests which
 # have their own goal_name calculation.
 goal_name = \
   $(if $(and $(findstring 1, $(JAVA23_OR_NEWER)), $(wildcard $(1).goal.j23)), \
        $(1).goal.j23, \
-    $(if $(and $(findstring 1, $(JAVA21_OR_NEWER)), $(wildcard $(1).goal.j21)), \
-         $(1).goal.j21, \
-      $(if $(and $(findstring 1, $(JAVA19_OR_NEWER)), $(wildcard $(1).goal.j19)), \
-	   $(1).goal.j19, \
-	$(if $(and $(findstring 1, $(JAVA17_OR_NEWER)), $(wildcard $(1).goal.j17)), \
-	     $(1).goal.j17, \
-	  $(if $(and $(findstring 1, $(JAVA11_OR_NEWER)), $(wildcard $(1).goal.j11)), \
-	       $(1).goal.j11, \
-             $(1).goal)))))
+       $(1).goal)
 
 
 $(PRINT_INVARIANTS_CLASS):
@@ -1424,10 +1410,6 @@ showvars:
 	@echo "java version:"
 	@${RUN_JAVA} -version
 	@echo "JAVA23_OR_NEWER     =" ${JAVA23_OR_NEWER}
-	@echo "JAVA21_OR_NEWER     =" ${JAVA21_OR_NEWER}
-	@echo "JAVA19_OR_NEWER     =" ${JAVA19_OR_NEWER}
-	@echo "JAVA17_OR_NEWER     =" ${JAVA17_OR_NEWER}
-	@echo "JAVA11_OR_NEWER     =" ${JAVA11_OR_NEWER}
 
 	@echo "CLASSPATH           =" ${CLASSPATH}
 	@echo "DAIKON_TESTS_CLASSPATH =" ${DAIKON_TESTS_CLASSPATH}
