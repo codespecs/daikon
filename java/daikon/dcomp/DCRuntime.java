@@ -3281,13 +3281,12 @@ public final class DCRuntime implements ComparabilityProvider {
 
     /** Gets the tag for this static reference. */
     @Override
-    @SuppressWarnings("deprecation") // in Java 9+, use canAccess instead of isAccessible
     public Object get_tag(Object parent, Object obj) {
 
       // assert parent == null && obj == null;
       if (!is_class_initialized) {
         if (is_class_initialized(declaring_class)) {
-          if (!field.isAccessible()) {
+          if (!field.canAccess(null)) {
             field.setAccessible(true);
           }
           is_class_initialized = true;

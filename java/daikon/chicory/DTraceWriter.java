@@ -5,6 +5,7 @@ import java.io.PrintWriter;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
@@ -275,7 +276,6 @@ public class DTraceWriter extends DaikonWriter {
    *     a type which contains the field classField.
    * @return the value of the classField field in theObj
    */
-  @SuppressWarnings("deprecation") // in Java 9+, use canAccess instead of isAccessible
   public static Object getValue(Field classField, Object theObj) {
     // if we don't have a real object, return NonsensicalValue
     if ((theObj == null) || (theObj instanceof NonsensicalObject)) {
@@ -284,7 +284,7 @@ public class DTraceWriter extends DaikonWriter {
 
     Class<?> fieldType = classField.getType();
 
-    if (!classField.isAccessible()) {
+    if (!classField.canAccess(Modifier.isStatic(classField.getModifiers()) ? null : theObj)) {
       classField.setAccessible(true);
     }
 
@@ -321,9 +321,8 @@ public class DTraceWriter extends DaikonWriter {
    * @param classField the field whose static value to return
    * @return the static value of the field
    */
-  @SuppressWarnings("deprecation") // in Java 9+, use canAccess instead of isAccessible
   public static Object getStaticValue(Field classField) {
-    if (!classField.isAccessible()) {
+    if (!classField.canAccess(null)) {
       classField.setAccessible(true);
     }
 
