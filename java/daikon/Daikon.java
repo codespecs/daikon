@@ -161,7 +161,7 @@ import daikon.inv.unary.string.dates.IsDateYYYYMMDD;
 import daikon.inv.unary.string.dates.IsTimeOfDay;
 import daikon.inv.unary.string.dates.IsTimeOfDayAMPM;
 import daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds;
-import daikon.inv.unary.string.dates.IsTimestampYYYYMMHHThhmmssmm;
+import daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ;
 import daikon.inv.unary.stringsequence.CommonStringSequence;
 import daikon.inv.unary.stringsequence.EltOneOfString;
 import daikon.inv.unary.stringsequence.OneOfStringSequence;
@@ -174,7 +174,7 @@ import daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMM
 import daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDay;
 import daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDayAMPM;
 import daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDayWithSeconds;
-import daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm;
+import daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ;
 import daikon.simplify.LemmaStack;
 import daikon.split.ContextSplitterFactory;
 import daikon.split.PptSplitter;
@@ -1585,7 +1585,7 @@ public final class Daikon {
       proto_invs.add(IsTimeOfDay.get_proto());
       proto_invs.add(IsTimeOfDayWithSeconds.get_proto());
       proto_invs.add(IsTimeOfDayAMPM.get_proto());
-      proto_invs.add(IsTimestampYYYYMMHHThhmmssmm.get_proto());
+      proto_invs.add(IsTimestampYYYYMMDDThhmmssZ.get_proto());
 
       // Positive (x > 0) (Positive.java).  Positive is a sample invariant
       // that is only included as an example.
@@ -1663,7 +1663,7 @@ public final class Daikon {
       proto_invs.add(SequenceStringElementsAreTimeOfDay.get_proto());
       proto_invs.add(SequenceStringElementsAreTimeOfDayWithSeconds.get_proto());
       proto_invs.add(SequenceStringElementsAreTimeOfDayAMPM.get_proto());
-      proto_invs.add(SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm.get_proto());
+      proto_invs.add(SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ.get_proto());
     }
 
     // Binary scalar-scalar invariants

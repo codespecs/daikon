@@ -379,7 +379,7 @@ check: "1:30  PM"; falsified; a is a time of day in 12-hour HH:MM AM/PM format
 check: "1:30 P.M."; falsified; a is a time of day in 12-hour HH:MM AM/PM format
 end
 
-daikon.inv.unary.string.dates.IsTimestampYYYYMMHHThhmmssmm
+daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ
 string
 add: "2020-12-25T13:45:30Z"; no_change; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 add: "2020-02-29T00:00:00.123Z"; no_change; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
@@ -390,6 +390,8 @@ check: "2020-12-25T13:45:30"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS
 check: "2020-12-25T13:45:30.12Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "+12020-12-25T13:45:30Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "2020-12-25t13:45:30z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
+check: "1899-12-31T23:59:59Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
+check: "2051-01-01T00:00:00Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 end
 
 daikon.inv.unary.stringsequence.SequenceStringElementsAreNumeric
@@ -447,7 +449,7 @@ add: [ "1:30 PM" "12:00am" ]; no_change; All the elements of a[] are times of da
 check: [ "1:30 PM" "13:00 PM" ]; falsified; All the elements of a[] are times of day in 12-hour HH:MM AM/PM format
 end
 
-daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
+daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ
 string_array
 add: [ "2020-12-25T13:45:30Z" "2020-02-29T00:00:00.123Z" ]; no_change; All the elements of a[] are timestamps in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: [ "2020-12-25T13:45:30Z" "2021-02-29T00:00:00Z" ]; falsified; All the elements of a[] are timestamps in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
