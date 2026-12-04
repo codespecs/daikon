@@ -891,7 +891,9 @@ JAVAC_VINDEX_ARGS := -processor org.checkerframework.common.subtyping.SubtypingC
 # the Lock Checker when a method calls another method with a weaker side effect guarantee.
 # The override.sideeffect warning is issued by the Lock Checker when the side effect
 # annotation on the overridder method is weaker than that on the overridden method.
-JAVAC_LOCK_ARGS := -processor org.checkerframework.checker.lock.LockChecker -AsuppressWarnings=lock:method.guarantee.violated,lock:override.sideeffect -implicit:class -Xlint:-processing -AskipDefs='${ALLSYSTEMS_SKIPDEFS}'
+# The instanceof.pattern.unsafe warning is a false positive of Checker Framework 4.5.0 and
+# earlier for an instanceof pattern whose operand is @GuardSatisfied, as in many equals methods.
+JAVAC_LOCK_ARGS := -processor org.checkerframework.checker.lock.LockChecker -AsuppressWarnings=lock:method.guarantee.violated,lock:override.sideeffect,lock:instanceof.pattern.unsafe -implicit:class -Xlint:-processing -AskipDefs='${ALLSYSTEMS_SKIPDEFS}'
 JAVAC_JAVARI_ARGS := -processor org.checkerframework.checker.javari.JavariChecker -implicit:class -Xlint:-processing -AskipDefs='${ALLSYSTEMS_SKIPDEFS}'
 JAVAC_IGJ_ARGS := -processor org.checkerframework.checker.igj.IGJChecker -implicit:class -Xlint:-processing -AskipDefs='${ALLSYSTEMS_SKIPDEFS}'
 INDEX_JAVA_FILES := ${DAIKON_JAVA_FILES}
