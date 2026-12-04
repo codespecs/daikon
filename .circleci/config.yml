@@ -12,48 +12,6 @@ jobs:
     steps:
       - run: /bin/true
 
-  quick_ubuntu_jdk11:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk11:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: test-quick
-          command: scripts/test-quick-txt-diff.sh
-
-  quick_ubuntu_jdk17:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk17:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: test-quick
-          command: scripts/test-quick-txt-diff.sh
-
   quick_ubuntu_jdk21:
     docker:
       - image: mdernst/daikon-ubuntu-jdk21:latest
@@ -116,48 +74,6 @@ jobs:
       - run:
           name: test-quick
           command: scripts/test-quick-txt-diff.sh
-
-  nonquick_ubuntu_jdk11:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk11:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: test-nonquick
-          command: scripts/test-nonquick-txt-diff.sh
-
-  nonquick_ubuntu_jdk17:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk17:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: test-nonquick
-          command: scripts/test-nonquick-txt-diff.sh
 
   nonquick_ubuntu_jdk21:
     docker:
@@ -222,48 +138,6 @@ jobs:
           name: test-nonquick
           command: scripts/test-nonquick-txt-diff.sh
 
-  nontxt_ubuntu_jdk11:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk11:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: test-nontxt
-          command: scripts/test-non-txt-diff.sh
-
-  nontxt_ubuntu_jdk17:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk17:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: test-nontxt
-          command: scripts/test-non-txt-diff.sh
-
   nontxt_ubuntu_jdk21:
     docker:
       - image: mdernst/daikon-ubuntu-jdk21:latest
@@ -326,52 +200,6 @@ jobs:
       - run:
           name: test-nontxt
           command: scripts/test-non-txt-diff.sh
-
-  misc_ubuntu_jdk11:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk11-plus:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout:
-          method: full
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: test-misc.sh
-          command: make showvars && scripts/test-misc.sh
-          no_output_timeout: 20m
-
-  misc_ubuntu_jdk17:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk17-plus:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout:
-          method: full
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: test-misc.sh
-          command: make showvars && scripts/test-misc.sh
-          no_output_timeout: 20m
 
   misc_ubuntu_jdk21:
     docker:
@@ -442,9 +270,9 @@ jobs:
           command: make showvars && scripts/test-misc.sh
           no_output_timeout: 20m
 
-  kvasir_ubuntu_jdk11:
+  kvasir_ubuntu_jdk21:
     docker:
-      - image: mdernst/daikon-ubuntu-jdk11-plus:latest
+      - image: mdernst/daikon-ubuntu-jdk21-plus:latest
     resource_class: large
     environment:
       TERM: dumb
@@ -507,76 +335,6 @@ jobs:
           name: test-kvasir.sh
           command: scripts/test-kvasir.sh
           no_output_timeout: 20m
-
-  ## The Checker Framework cannot be run under Java 8 or 11.
-  ## Thus, there is no typecheck_bundled_ubuntu_jdk{8,11} job.
-  ## The Checker Framework cannot be built under Java 8, 11 or 17.
-  ## Thus, there is no typecheck_latest_ubuntu_jdk{8,11,17} job.
-  typecheck_bundled_part1_ubuntu_jdk17:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk17-plus:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: typecheck bundled part1
-          command: scripts/test-typecheck-with-bundled-cf.sh part1
-          no_output_timeout: 20m
-
-  typecheck_bundled_part2_ubuntu_jdk17:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk17-plus:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: typecheck bundled part2
-          command: scripts/test-typecheck-with-bundled-cf.sh part2
-          no_output_timeout: 20m
-
-  typecheck_bundled_part3_ubuntu_jdk17:
-    docker:
-      - image: mdernst/daikon-ubuntu-jdk17-plus:latest
-    resource_class: large
-    environment:
-      TERM: dumb
-    steps:
-      - restore_cache:
-          keys:
-            - &source-cache source-v1-{{ .Branch }}-{{ .Revision }}
-            - source-v1-{{ .Branch }}-
-            - source-v1-
-      - checkout
-      - save_cache:
-          key: *source-cache
-          paths:
-            - ".git"
-      - run:
-          name: typecheck bundled part3
-          command: scripts/test-typecheck-with-bundled-cf.sh part3
-          no_output_timeout: 30m
 
   typecheck_bundled_part1_ubuntu_jdk21:
     docker:
@@ -1208,16 +966,6 @@ workflows:
             - typecheck_bundled_part1_ubuntu_jdk25
             - typecheck_bundled_part2_ubuntu_jdk25
             - typecheck_bundled_part3_ubuntu_jdk25
-      - quick_ubuntu_jdk11:
-          requires:
-            - canary_jobs
-            - quick_ubuntu_jdk25
-
-      - quick_ubuntu_jdk17:
-          requires:
-            - canary_jobs
-            - quick_ubuntu_jdk25
-
       - quick_ubuntu_jdk21:
           requires:
             - canary_jobs
@@ -1228,16 +976,6 @@ workflows:
           requires:
             - canary_jobs
             - quick_ubuntu_jdk25
-
-      - nonquick_ubuntu_jdk11:
-          requires:
-            - canary_jobs
-            - nonquick_ubuntu_jdk25
-
-      - nonquick_ubuntu_jdk17:
-          requires:
-            - canary_jobs
-            - nonquick_ubuntu_jdk25
 
       - nonquick_ubuntu_jdk21:
           requires:
@@ -1250,16 +988,6 @@ workflows:
             - canary_jobs
             - nonquick_ubuntu_jdk25
 
-      - nontxt_ubuntu_jdk11:
-          requires:
-            - canary_jobs
-            - nontxt_ubuntu_jdk25
-
-      - nontxt_ubuntu_jdk17:
-          requires:
-            - canary_jobs
-            - nontxt_ubuntu_jdk25
-
       - nontxt_ubuntu_jdk21:
           requires:
             - canary_jobs
@@ -1270,16 +998,6 @@ workflows:
           requires:
             - canary_jobs
             - nontxt_ubuntu_jdk25
-
-      - misc_ubuntu_jdk11:
-          requires:
-            - canary_jobs
-            - misc_ubuntu_jdk25
-
-      - misc_ubuntu_jdk17:
-          requires:
-            - canary_jobs
-            - misc_ubuntu_jdk25
 
       - misc_ubuntu_jdk21:
           requires:
@@ -1292,7 +1010,7 @@ workflows:
             - canary_jobs
             - misc_ubuntu_jdk25
 
-      - kvasir_ubuntu_jdk11:
+      - kvasir_ubuntu_jdk21:
           requires:
             - canary_jobs
             - kvasir_ubuntu_jdk25
@@ -1302,25 +1020,6 @@ workflows:
           requires:
             - canary_jobs
             - kvasir_ubuntu_jdk25
-
-      ## The Checker Framework cannot be built under Java 8, 11 or 17.
-      ## Thus, there is no typecheck_latest_ubuntu_jdk{8,11,17} job.
-      ## The Checker Framework cannot be run under Java 8 or 11.
-      ## Thus, there is no typecheck_bundled_ubuntu_jdk{8,11} job.
-      - typecheck_bundled_part1_ubuntu_jdk17:
-          requires:
-            - canary_jobs
-            - typecheck_bundled_part1_ubuntu_jdk25
-
-      - typecheck_bundled_part2_ubuntu_jdk17:
-          requires:
-            - canary_jobs
-            - typecheck_bundled_part2_ubuntu_jdk25
-
-      - typecheck_bundled_part3_ubuntu_jdk17:
-          requires:
-            - canary_jobs
-            - typecheck_bundled_part3_ubuntu_jdk25
 
       - typecheck_latest_part1_ubuntu_jdk21:
           requires:

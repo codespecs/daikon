@@ -66,38 +66,6 @@ jobs:
       - name: ci_info
         run: /tmp/plume-scripts/ci-info --debug
 
-  quick_ubuntu_jdk11:
-    needs:
-      - canary_jobs
-      - quick_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk11:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: test-quick
-        run: scripts/test-quick-txt-diff.sh
-
-  quick_ubuntu_jdk17:
-    needs:
-      - canary_jobs
-      - quick_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk17:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: test-quick
-        run: scripts/test-quick-txt-diff.sh
-
   quick_ubuntu_jdk21:
     needs:
       - canary_jobs
@@ -142,38 +110,6 @@ jobs:
           fetch-depth: 25
       - name: test-quick
         run: scripts/test-quick-txt-diff.sh
-
-  nonquick_ubuntu_jdk11:
-    needs:
-      - canary_jobs
-      - nonquick_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk11:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: test-nonquick
-        run: scripts/test-nonquick-txt-diff.sh
-
-  nonquick_ubuntu_jdk17:
-    needs:
-      - canary_jobs
-      - nonquick_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk17:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: test-nonquick
-        run: scripts/test-nonquick-txt-diff.sh
 
   nonquick_ubuntu_jdk21:
     needs:
@@ -220,38 +156,6 @@ jobs:
       - name: test-nonquick
         run: scripts/test-nonquick-txt-diff.sh
 
-  nontxt_ubuntu_jdk11:
-    needs:
-      - canary_jobs
-      - nontxt_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk11:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: test-nontxt
-        run: scripts/test-non-txt-diff.sh
-
-  nontxt_ubuntu_jdk17:
-    needs:
-      - canary_jobs
-      - nontxt_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk17:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: test-nontxt
-        run: scripts/test-non-txt-diff.sh
-
   nontxt_ubuntu_jdk21:
     needs:
       - canary_jobs
@@ -296,38 +200,6 @@ jobs:
           fetch-depth: 25
       - name: test-nontxt
         run: scripts/test-non-txt-diff.sh
-
-  misc_ubuntu_jdk11:
-    needs:
-      - canary_jobs
-      - misc_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk11-plus:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 0
-      - name: test-misc.sh
-        run: make showvars && scripts/test-misc.sh
-
-  misc_ubuntu_jdk17:
-    needs:
-      - canary_jobs
-      - misc_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk17-plus:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 0
-      - name: test-misc.sh
-        run: make showvars && scripts/test-misc.sh
 
   misc_ubuntu_jdk21:
     needs:
@@ -374,13 +246,13 @@ jobs:
       - name: test-misc.sh
         run: make showvars && scripts/test-misc.sh
 
-  kvasir_ubuntu_jdk11:
+  kvasir_ubuntu_jdk21:
     needs:
       - canary_jobs
       - kvasir_ubuntu_jdk25
     runs-on: ubuntu-latest
     container:
-      image: mdernst/daikon-ubuntu-jdk11-plus:latest
+      image: mdernst/daikon-ubuntu-jdk21-plus:latest
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@v7
@@ -396,7 +268,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: kvasir-outputs-ubuntu-jdk11
+          name: kvasir-outputs-ubuntu-jdk21
           path: kvasir-outputs
           if-no-files-found: warn
           overwrite: true
@@ -454,58 +326,6 @@ jobs:
           if-no-files-found: warn
           overwrite: true
           retention-days: 7
-
-  ## The Checker Framework cannot be run under Java 8 or 11.
-  ## Thus, there is no typecheck_bundled_ubuntu_jdk{8,11} job.
-  ## The Checker Framework cannot be built under Java 8, 11 or 17.
-  ## Thus, there is no typecheck_latest_ubuntu_jdk{8,11,17} job.
-  typecheck_bundled_part1_ubuntu_jdk17:
-    needs:
-      - canary_jobs
-      - typecheck_bundled_part1_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk17-plus:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: typecheck bundled part1
-        run: scripts/test-typecheck-with-bundled-cf.sh part1
-
-  typecheck_bundled_part2_ubuntu_jdk17:
-    needs:
-      - canary_jobs
-      - typecheck_bundled_part2_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk17-plus:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: typecheck bundled part2
-        run: scripts/test-typecheck-with-bundled-cf.sh part2
-
-  typecheck_bundled_part3_ubuntu_jdk17:
-    needs:
-      - canary_jobs
-      - typecheck_bundled_part3_ubuntu_jdk25
-    runs-on: ubuntu-latest
-    container:
-      image: mdernst/daikon-ubuntu-jdk17-plus:latest
-    timeout-minutes: 70
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
-          fetch-depth: 25
-      - name: typecheck bundled part3
-        run: scripts/test-typecheck-with-bundled-cf.sh part3
 
   typecheck_bundled_part1_ubuntu_jdk21:
     needs:

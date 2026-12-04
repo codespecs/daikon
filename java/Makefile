@@ -55,7 +55,7 @@ endif
 OS_ID := $(shell sed -n -e 's/^NAME="\(.*\)"/\1/p' /etc/os-release)
 OS_REL := $(shell sed -n -e 's/^VERSION_ID="\(.*\)"/\1/p' /etc/os-release)
 
-## TODO: It would be better to use "-target 8" for all files EXCEPT those ending in "24.java".
+## TODO: It would be better to use "--target 21" for all files EXCEPT those ending in "24.java".
 # Users can set JAVAC_TARGET_FLAGS, taking precedence over these settings.
 # Use "--source 25 --target 25" because Java 25 is an LTS version.
 ifeq (${JAVA25_OR_NEWER}, 1)
@@ -67,7 +67,7 @@ ifeq (${JAVA25_OR_NEWER}, 1)
     $(error Set JAVA25_HOME or JAVA27_HOME)
   endif
 else
-  JAVAC_TARGET_FLAGS ?= -source 8 -target 8
+  JAVAC_TARGET_FLAGS ?= --source 21 --target 21
 endif
 
 # TODO: -Werror is temporary.
@@ -1297,7 +1297,7 @@ endif
 .PHONY: check-javadoc-enabled
 check-javadoc-enabled:
 ifeq (${SKIP_JAVADOC},1)
-	$(error Javadoc is disabled (Java 8, or SKIP_JAVADOC=1); use Java 11 or later)
+	$(error Javadoc is disabled (SKIP_JAVADOC=1))
 endif
 
 # Build javadoc using the daikon package and all subpackages of daikon.
