@@ -76,6 +76,8 @@ public class SequenceStringElementsAreDateYYYYMMDD extends SingleStringSequenceE
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return "All the elements of " + var().name() + " are dates in YYYY-MM-DD format (separator: -, /, ., or none)";
+    return "All the elements of "
+        + var().name()
+        + " are dates in YYYY-MM-DD format (separator: -, /, ., or none)";
   }
 }
