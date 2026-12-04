@@ -408,10 +408,9 @@ public final class ValueTuple implements Cloneable {
   @Pure
   @Override
   public boolean equals(@GuardSatisfied ValueTuple this, @GuardSatisfied @Nullable Object obj) {
-    if (!(obj instanceof ValueTuple)) {
+    if (!(obj instanceof ValueTuple other)) {
       return false;
     }
-    ValueTuple other = (ValueTuple) obj;
     return (vals == other.vals) && (mods == other.mods);
   }
 
@@ -477,16 +476,16 @@ public final class ValueTuple implements Cloneable {
         case MODIFIED:
           if (val instanceof String) {
             sb.append("\"" + val + "\"");
-          } else if (val instanceof long[]) {
-            sb.append(Arrays.toString((long[]) val));
+          } else if (val instanceof long[] array) {
+            sb.append(Arrays.toString(array));
           } else if (val instanceof int[]) {
             // shouldn't reach this case -- should be long[], not int[]
             // sb.append(Arrays.toString((int[])val));
             throw new Error("should be long[], not int[]");
-          } else if (val instanceof double[]) {
-            sb.append(Arrays.toString((double[]) val));
-          } else if (val instanceof String[]) {
-            sb.append(Arrays.toString((String[]) val));
+          } else if (val instanceof double[] array) {
+            sb.append(Arrays.toString(array));
+          } else if (val instanceof String[] array) {
+            sb.append(Arrays.toString(array));
           } else {
             sb.append(val);
           }
@@ -520,11 +519,11 @@ public final class ValueTuple implements Cloneable {
     if (val == null) {
       return "null";
     }
-    if (val instanceof long[]) {
-      return Arrays.toString((long[]) val);
-    } else if (val instanceof int[]) {
+    if (val instanceof long[] array) {
+      return Arrays.toString(array);
+    } else if (val instanceof int[] array) {
       // shouldn't reach this case -- should be long[], not int[]
-      return Arrays.toString((int[]) val);
+      return Arrays.toString(array);
     } else {
       return val.toString();
     }

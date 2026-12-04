@@ -352,8 +352,8 @@ class TagEntry extends WeakReference<Object> {
     for (List<Object> set : sets.values()) {
       StringJoiner line = new StringJoiner(", ");
       for (Object setElt : set) {
-        if (setElt instanceof DaikonVariableInfo) {
-          line.add(String.format("%s ", ((DaikonVariableInfo) setElt).getName()));
+        if (setElt instanceof DaikonVariableInfo daikonVariableInfo) {
+          line.add(String.format("%s ", daikonVariableInfo.getName()));
         } else {
           line.add(String.format("%s [%s]", setElt.getClass(), setElt));
         }

@@ -20,26 +20,25 @@ public class TraceSelectTest {
 
   /** The declarations for the trace file created by {@link #writeTrace}. */
   private static final String DECLS =
-      String.join(
-          "\n",
-          "decl-version 2.0",
-          "var-comparability none",
-          "",
-          "ppt foo.Bar.baz():::ENTER",
-          "ppt-type enter",
-          "variable x",
-          "  var-kind variable",
-          "  dec-type int",
-          "  rep-type int",
-          "",
-          "ppt foo.Bar.baz():::EXIT1",
-          "ppt-type subexit",
-          "variable x",
-          "  var-kind variable",
-          "  dec-type int",
-          "  rep-type int",
-          "",
-          "");
+      """
+      decl-version 2.0
+      var-comparability none
+
+      ppt foo.Bar.baz():::ENTER
+      ppt-type enter
+      variable x
+        var-kind variable
+        dec-type int
+        rep-type int
+
+      ppt foo.Bar.baz():::EXIT1
+      ppt-type subexit
+      variable x
+        var-kind variable
+        dec-type int
+        rep-type int
+
+      """;
 
   /**
    * Writes a trace file with {@link #NUM_INVOCATIONS} invocations of one method. The file ends with

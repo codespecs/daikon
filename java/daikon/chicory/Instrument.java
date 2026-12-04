@@ -1278,8 +1278,7 @@ public class Instrument extends InstructionListUtils implements ClassFileTransfo
 
       if (ih.hasTargeters()) {
         for (InstructionTargeter it : ih.getTargeters()) {
-          if (it instanceof LineNumberGen) {
-            LineNumberGen lng = (LineNumberGen) it;
+          if (it instanceof LineNumberGen lng) {
             // debugInstrument.log("  line number at %s: %d%n", ih, lng.getSourceLine());
             line_number = lng.getSourceLine();
             foundLine = true;

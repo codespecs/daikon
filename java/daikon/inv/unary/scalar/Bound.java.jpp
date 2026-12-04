@@ -713,8 +713,7 @@ public class LOWERBOUND extends SINGLESCALAR {
       if (inv == this) {
         continue;
       }
-      if (inv instanceof LOWERBOUND) {
-        LOWERBOUND other = (LOWERBOUND) inv;
+      if (inv instanceof LOWERBOUND other) {
         if (isSameFormula(other)
             && SUBSEQUENCE.isObviousSubSequenceDynamically(this, v, other.var())) {
           String varName = v.name();
@@ -778,8 +777,8 @@ public class LOWERBOUND extends SINGLESCALAR {
     // N.B. "x[] elements >= 200" is not mutually exclusive with "x[]
     // elements <= 100"; they could both be true if x[] were always empty.
 #else
-    if (other instanceof UPPERBOUND) {
-      if (MIN() GT ((UPPERBOUND) other).MAX()) {
+    if (other instanceof UPPERBOUND ub) {
+      if (MIN() GT ub.MAX()) {
         return true;
       }
     }
@@ -794,8 +793,8 @@ public class LOWERBOUND extends SINGLESCALAR {
   public static @Nullable LOWERBOUND find(PptSlice ppt) {
     assert ppt.arity() == 1;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof LOWERBOUND) {
-        return (LOWERBOUND) inv;
+      if (inv instanceof LOWERBOUND result) {
+        return result;
       }
     }
     return null;

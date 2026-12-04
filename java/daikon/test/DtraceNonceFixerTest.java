@@ -30,19 +30,18 @@ public class DtraceNonceFixerTest {
 
   /** Declarations, in the new format, which DtraceNonceFixer must not change. */
   static final String DECLS =
-      String.join(
-          "\n",
-          "decl-version 2.0",
-          "var-comparability none",
-          "",
-          "ppt aprogram.point:::POINT",
-          "ppt-type point",
-          "variable x",
-          "  var-kind variable",
-          "  dec-type int",
-          "  rep-type int",
-          "",
-          "");
+      """
+      decl-version 2.0
+      var-comparability none
+
+      ppt aprogram.point:::POINT
+      ppt-type point
+      variable x
+        var-kind variable
+        dec-type int
+        rep-type int
+
+      """;
 
   /**
    * Tests that samples without nonces get nonces, without losing their first variable, and that
@@ -55,41 +54,39 @@ public class DtraceNonceFixerTest {
     Path dir = tmpFolder.getRoot().toPath();
     Path in = dir.resolve("in.dtrace");
     String samples =
-        String.join(
-            "\n",
-            "aprogram.point:::POINT",
-            "x",
-            "5",
-            "1",
-            "",
-            "aprogram.point:::POINT",
-            "x",
-            "6",
-            "1",
-            "",
-            "");
+        """
+        aprogram.point:::POINT
+        x
+        5
+        1
+
+        aprogram.point:::POINT
+        x
+        6
+        1
+
+        """;
     Files.writeString(in, DECLS + samples, UTF_8);
 
     DtraceNonceFixer.mainHelper(new String[] {in.toString()});
 
     String expectedSamples =
-        String.join(
-            "\n",
-            "aprogram.point:::POINT",
-            "this_invocation_nonce",
-            "0",
-            "x",
-            "5",
-            "1",
-            "",
-            "aprogram.point:::POINT",
-            "this_invocation_nonce",
-            "1",
-            "x",
-            "6",
-            "1",
-            "",
-            "");
+        """
+        aprogram.point:::POINT
+        this_invocation_nonce
+        0
+        x
+        5
+        1
+
+        aprogram.point:::POINT
+        this_invocation_nonce
+        1
+        x
+        6
+        1
+
+        """;
     Path out = dir.resolve("in.dtrace_all_fixed");
     String actual = Files.readString(out, UTF_8).replace(System.lineSeparator(), "\n");
     assertEquals(DECLS + expectedSamples, actual);
@@ -155,33 +152,32 @@ public class DtraceNonceFixerTest {
             "",
             "");
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::THROWS",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "2",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "2",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::THROWS
+        this_invocation_nonce
+        0
+
+        C.f():::ENTER
+        this_invocation_nonce
+        1
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        1
+
+        C.f():::ENTER
+        this_invocation_nonce
+        2
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        2
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -222,33 +218,32 @@ public class DtraceNonceFixerTest {
             "",
             "");
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "2",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "2",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "3",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "3",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        1
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        1
+
+        C.f():::ENTER
+        this_invocation_nonce
+        2
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        2
+
+        C.f():::ENTER
+        this_invocation_nonce
+        3
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        3
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -260,10 +255,24 @@ public class DtraceNonceFixerTest {
    */
   @Test
   public void testWhitespaceLine() throws IOException {
-    String samples = String.join("\n", "aprogram.point:::POINT ", "x", "   ", "1", "", "");
+    String samples =
+        """
+        aprogram.point:::POINT\s
+        x
+          \s
+        1
+
+        """;
     String expected =
-        String.join(
-            "\n", "aprogram.point:::POINT ", "this_invocation_nonce", "0", "x", "   ", "1", "", "");
+        """
+        aprogram.point:::POINT\s
+        this_invocation_nonce
+        0
+        x
+          \s
+        1
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -276,29 +285,27 @@ public class DtraceNonceFixerTest {
   @Test
   public void testHeaderRecordWithoutEmptyLine() throws IOException {
     String samples =
-        String.join(
-            "\n",
-            "// a comment",
-            "decl-version 2.0",
-            "aprogram.point:::POINT",
-            "x",
-            "1",
-            "1",
-            "",
-            "");
+        """
+        // a comment
+        decl-version 2.0
+        aprogram.point:::POINT
+        x
+        1
+        1
+
+        """;
     String expected =
-        String.join(
-            "\n",
-            "// a comment",
-            "decl-version 2.0",
-            "aprogram.point:::POINT",
-            "this_invocation_nonce",
-            "0",
-            "x",
-            "1",
-            "1",
-            "",
-            "");
+        """
+        // a comment
+        decl-version 2.0
+        aprogram.point:::POINT
+        this_invocation_nonce
+        0
+        x
+        1
+        1
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -312,25 +319,24 @@ public class DtraceNonceFixerTest {
     Path dir = tmpFolder.getRoot().toPath();
     Path in = dir.resolve("in.dtrace.gz");
     String samples =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        """;
     try (OutputStream fileOs = Files.newOutputStream(in);
         OutputStream os = new GZIPOutputStream(fileOs)) {
       os.write(samples.getBytes(UTF_8));
@@ -339,25 +345,24 @@ public class DtraceNonceFixerTest {
     DtraceNonceFixer.mainHelper(new String[] {in.toString()});
 
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        C.f():::ENTER
+        this_invocation_nonce
+        1
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        1
+
+        """;
     String actual;
     try (InputStream fileIs = Files.newInputStream(dir.resolve("in.dtrace.gz_all_fixed.gz"));
         InputStream is = new GZIPInputStream(fileIs)) {
@@ -375,18 +380,23 @@ public class DtraceNonceFixerTest {
   @Test
   public void testNonceHeaderWithWhitespace() throws IOException {
     String samples =
-        String.join("\n", "aprogram.point:::POINT", " this_invocation_nonce", "0", "1", "", "");
+        """
+        aprogram.point:::POINT
+         this_invocation_nonce
+        0
+        1
+
+        """;
     String expected =
-        String.join(
-            "\n",
-            "aprogram.point:::POINT",
-            "this_invocation_nonce",
-            "0",
-            " this_invocation_nonce",
-            "0",
-            "1",
-            "",
-            "");
+        """
+        aprogram.point:::POINT
+        this_invocation_nonce
+        0
+         this_invocation_nonce
+        0
+        1
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -400,25 +410,24 @@ public class DtraceNonceFixerTest {
     Path dir = tmpFolder.getRoot().toPath();
     Path file = dir.resolve("in.dtrace.gz");
     String samples =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        """;
     try (OutputStream fileOs = Files.newOutputStream(file);
         OutputStream os = new GZIPOutputStream(fileOs)) {
       os.write(samples.getBytes(UTF_8));
@@ -427,25 +436,24 @@ public class DtraceNonceFixerTest {
     DtraceNonceFixer.mainHelper(new String[] {file.toString(), file.toString()});
 
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        C.f():::ENTER
+        this_invocation_nonce
+        1
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        1
+
+        """;
     String actual;
     try (InputStream fileIs = Files.newInputStream(file);
         InputStream is = new GZIPInputStream(fileIs)) {
@@ -470,11 +478,25 @@ public class DtraceNonceFixerTest {
     Path dir = tmpFolder.getRoot().toPath();
     Assume.assumeTrue(dir.getFileSystem().supportedFileAttributeViews().contains("posix"));
     Path in = dir.resolve("in.dtrace");
-    String samples = String.join("\n", "aprogram.point:::POINT", "x", "5", "1", "", "");
+    String samples =
+        """
+        aprogram.point:::POINT
+        x
+        5
+        1
+
+        """;
     Files.writeString(in, samples, UTF_8);
     String expected =
-        String.join(
-            "\n", "aprogram.point:::POINT", "this_invocation_nonce", "0", "x", "5", "1", "", "");
+        """
+        aprogram.point:::POINT
+        this_invocation_nonce
+        0
+        x
+        5
+        1
+
+        """;
 
     // A new output file gets the same permissions as another new file.
     Path out = dir.resolve("out.dtrace");
@@ -509,39 +531,37 @@ public class DtraceNonceFixerTest {
   @Test
   public void testMatchEnterExit() throws IOException {
     String samples =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "",
-            "C.g():::ENTER",
-            "",
-            "# a comment",
-            "C.g():::EXIT7",
-            "",
-            "C.f():::EXIT3",
-            "",
-            "");
+        """
+        C.f():::ENTER
+
+        C.g():::ENTER
+
+        # a comment
+        C.g():::EXIT7
+
+        C.f():::EXIT3
+
+        """;
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.g():::ENTER",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "# a comment",
-            "C.g():::EXIT7",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.g():::ENTER
+        this_invocation_nonce
+        1
+
+        # a comment
+        C.g():::EXIT7
+        this_invocation_nonce
+        1
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -573,33 +593,32 @@ public class DtraceNonceFixerTest {
             "",
             "");
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.g():::ENTER",
-            "this_invocation_nonce",
-            "2",
-            "",
-            "C.f():::THROWS",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.g():::EXIT7",
-            "this_invocation_nonce",
-            "3",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::ENTER
+        this_invocation_nonce
+        1
+
+        C.g():::ENTER
+        this_invocation_nonce
+        2
+
+        C.f():::THROWS
+        this_invocation_nonce
+        1
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        C.g():::EXIT7
+        this_invocation_nonce
+        3
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -629,25 +648,24 @@ public class DtraceNonceFixerTest {
             "",
             "");
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        C.f():::ENTER
+        this_invocation_nonce
+        1
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        1
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -659,28 +677,33 @@ public class DtraceNonceFixerTest {
    */
   @Test
   public void testRefixConcatenatedOutputs() throws IOException {
-    String samples = String.join("\n", "C.f():::ENTER", "", "C.f():::EXIT3", "", "");
+    String samples =
+        """
+        C.f():::ENTER
+
+        C.f():::EXIT3
+
+        """;
     String fixedOnce = fix(samples);
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "0",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "1",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        0
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        0
+
+        C.f():::ENTER
+        this_invocation_nonce
+        1
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        1
+
+        """;
     assertEquals(expected, fix(fixedOnce + fixedOnce));
   }
 
@@ -693,39 +716,37 @@ public class DtraceNonceFixerTest {
   @Test
   public void testExitWithoutNonceSkipsNoncedEnter() throws IOException {
     String samples =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "5",
-            "",
-            "C.f():::EXIT3",
-            "",
-            "C.f():::EXIT3",
-            "",
-            "");
+        """
+        C.f():::ENTER
+
+        C.f():::ENTER
+        this_invocation_nonce
+        5
+
+        C.f():::EXIT3
+
+        C.f():::EXIT3
+
+        """;
     String expected =
-        String.join(
-            "\n",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "6",
-            "",
-            "C.f():::ENTER",
-            "this_invocation_nonce",
-            "5",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "6",
-            "",
-            "C.f():::EXIT3",
-            "this_invocation_nonce",
-            "7",
-            "",
-            "");
+        """
+        C.f():::ENTER
+        this_invocation_nonce
+        6
+
+        C.f():::ENTER
+        this_invocation_nonce
+        5
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        6
+
+        C.f():::EXIT3
+        this_invocation_nonce
+        7
+
+        """;
     assertEquals(expected, fix(samples));
   }
 
@@ -736,7 +757,11 @@ public class DtraceNonceFixerTest {
    */
   @Test
   public void testRecordHeaderWithPptTagSeparator() throws IOException {
-    String input = String.join("\n", "input-language Java:::POINT", "", "");
+    String input =
+        """
+        input-language Java:::POINT
+
+        """;
     assertEquals(input, fix(input));
   }
 
@@ -749,19 +774,25 @@ public class DtraceNonceFixerTest {
   @Test
   public void testSampleNameStartsWithKeyword() throws IOException {
     String input =
-        String.join("\n", "decl-version 2.0", "input-language:::POINT", "x", "1", "1", "", "");
+        """
+        decl-version 2.0
+        input-language:::POINT
+        x
+        1
+        1
+
+        """;
     String expected =
-        String.join(
-            "\n",
-            "decl-version 2.0",
-            "input-language:::POINT",
-            "this_invocation_nonce",
-            "0",
-            "x",
-            "1",
-            "1",
-            "",
-            "");
+        """
+        decl-version 2.0
+        input-language:::POINT
+        this_invocation_nonce
+        0
+        x
+        1
+        1
+
+        """;
     assertEquals(expected, fix(input));
   }
 

@@ -369,8 +369,8 @@ public class SUBSET extends TWOSEQUENCE {
   public static @Nullable SUBSET find(PptSlice ppt) {
     assert ppt.arity() == 2;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof SUBSET) {
-        return (SUBSET) inv;
+      if (inv instanceof SUBSET result) {
+        return result;
       }
     }
     return null;

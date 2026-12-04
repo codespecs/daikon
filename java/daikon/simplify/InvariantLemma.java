@@ -61,8 +61,7 @@ public class InvariantLemma extends Lemma {
     // to change it back afterward) isn't such a hot thing to do, but
     // it isn't that hard, and seems to work so long as the new ppt is valid.
     InvariantLemma result;
-    if (inv instanceof Implication) {
-      Implication imp = (Implication) inv;
+    if (inv instanceof Implication imp) {
       PptSlice lhs_saved = imp.predicate().ppt;
       PptSlice rhs_saved = imp.consequent().ppt;
       imp.predicate().ppt = PptSlice0.makeFakePrestate(lhs_saved);

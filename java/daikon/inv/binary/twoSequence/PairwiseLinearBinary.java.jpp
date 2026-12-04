@@ -202,8 +202,8 @@ public class CLASSNAME extends SUPERCLASS {
   @Pure
   @Override
   public boolean isExclusiveFormula(Invariant other) {
-    if (other instanceof CLASSNAME) {
-      return core.isExclusiveFormula(((CLASSNAME) other).core);
+    if (other instanceof CLASSNAME o) {
+      return core.isExclusiveFormula(o.core);
     }
     return false;
   }

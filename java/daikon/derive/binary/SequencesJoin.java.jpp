@@ -93,20 +93,20 @@ public final class CLASSNAME extends BinaryDerivation {
       length2 = 0;
     }
 
-    if (val1 instanceof PRIMITIVE[]) {
-      length1 = ((PRIMITIVE[]) val1).length;
+    if (val1 instanceof PRIMITIVE[] array) {
+      length1 = array.length;
     }
 
-    if (val2 instanceof PRIMITIVE[]) {
-      length2 = ((PRIMITIVE[]) val2).length;
+    if (val2 instanceof PRIMITIVE[] array) {
+      length2 = array.length;
     }
 
-    if (val1 instanceof PRIMITIVE[]) {
-      length1 = ((PRIMITIVE[]) val1).length;
+    if (val1 instanceof PRIMITIVE[] array) {
+      length1 = array.length;
     }
 
-    if (val2 instanceof PRIMITIVE[]) {
-      length2 = ((PRIMITIVE[]) val2).length;
+    if (val2 instanceof PRIMITIVE[] array) {
+      length2 = array.length;
     }
 
     assert length1 == length2;
@@ -116,17 +116,17 @@ public final class CLASSNAME extends BinaryDerivation {
     for (int i = 0; i < length1; i++) {
       Object e1 = null;
       Object e2 = null;
-      if (val1 instanceof PRIMITIVE[]) {
-        e1 = NUMWRAPPER.valueOf(((PRIMITIVE[]) val1)[i]);
+      if (val1 instanceof PRIMITIVE[] array) {
+        e1 = NUMWRAPPER.valueOf(array[i]);
       }
-      if (val2 instanceof PRIMITIVE[]) {
-        e2 = NUMWRAPPER.valueOf(((PRIMITIVE[]) val2)[i]);
+      if (val2 instanceof PRIMITIVE[] array) {
+        e2 = NUMWRAPPER.valueOf(array[i]);
       }
-      if (val1 instanceof Object[]) {
-        e1 = ((Object[]) val1)[i];
+      if (val1 instanceof Object[] array) {
+        e1 = array[i];
       }
-      if (val2 instanceof Object[]) {
-        e2 = ((Object[]) val2)[i];
+      if (val2 instanceof Object[] array) {
+        e2 = array[i];
       }
       if (e1 == null) {
         e1 = NUMWRAPPER.valueOf(0);

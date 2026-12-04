@@ -23,7 +23,6 @@ import daikon.plumelib.util.WeakIdentityHashMap;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.UnsupportedEncodingException;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -1461,8 +1460,7 @@ public final class DCRuntime implements ComparabilityProvider {
     for (DaikonVariableInfo dv : root.children) {
       if (dv instanceof ThisObjInfo) {
         merge_comparability(varmap, null, obj, dv);
-      } else if (dv instanceof ParameterInfo) {
-        ParameterInfo pi = (ParameterInfo) dv;
+      } else if (dv instanceof ParameterInfo pi) {
         Object p = args[pi.getArgNum()];
         // Class arg_type = mi.arg_types[pi.getArgNum()];
         // if (arg_type.isPrimitive())
@@ -1476,8 +1474,8 @@ public final class DCRuntime implements ComparabilityProvider {
           ret_val = td.tag_stack.peek();
         }
         merge_comparability(varmap, null, ret_val, dv);
-      } else if (dv instanceof FieldInfo) {
-        assert ((FieldInfo) dv).isStatic() : "non static field at root " + dv;
+      } else if (dv instanceof FieldInfo fieldInfo) {
+        assert fieldInfo.isStatic() : "non static field at root " + dv;
         merge_comparability(varmap, null, null, dv);
       } else if (dv instanceof StaticObjInfo) {
         for (DaikonVariableInfo static_dv : dv.children) {
@@ -1586,8 +1584,8 @@ public final class DCRuntime implements ComparabilityProvider {
     // object itself.  For static fields, the object is not passed in, but is
     // obtained via reflection.
     Object tag = obj;
-    if (dv instanceof FieldInfo) {
-      tag = get_field_tag((FieldInfo) dv, parent, obj);
+    if (dv instanceof FieldInfo fieldInfo) {
+      tag = get_field_tag(fieldInfo, parent, obj);
     }
 
     if (!dv.declShouldPrint()) {
@@ -1696,7 +1694,7 @@ public final class DCRuntime implements ComparabilityProvider {
     // Process all of the children
     for (DaikonVariableInfo child : dv) {
       Object child_obj;
-      if ((child instanceof ArrayInfo) && ((ArrayInfo) child).getType().isPrimitive()) {
+      if ((child instanceof ArrayInfo arrayInfo) && arrayInfo.getType().isPrimitive()) {
         // It's a primitive array.
         // System.out.printf("child array type %s = %s%n", ai, ai.getType());
         Object[] arr_tags = field_map.get(tag);
@@ -1895,8 +1893,8 @@ public final class DCRuntime implements ComparabilityProvider {
         tostring_cnt++;
       } else if (dv.getName().contains(DaikonVariableInfo.class_suffix)) {
         class_var_cnt++;
-      } else if (dv instanceof FieldInfo) {
-        Field field = ((FieldInfo) dv).getField();
+      } else if (dv instanceof FieldInfo fieldInfo) {
+        Field field = fieldInfo.getField();
         int modifiers = field.getModifiers();
         if (field.isEnumConstant()) {
           enum_cnt++;
@@ -2467,24 +2465,14 @@ public final class DCRuntime implements ComparabilityProvider {
    * @param indent how many spaces to indent each line
    * @return a string representation of {@code dvsets}
    */
-  @SuppressWarnings("JdkObsolete") // Charset overload needs Java 10+; Daikon supports 8
   static String dvSetsToString(List<DVSet> dvsets, int indent) {
-    // On Java 11, do
-    //   ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    //   try (PrintStream ps = new PrintStream(baos, true, StandardCharsets.UTF_8)) {
-    //   ...
-    //   return baos.toString(StandardCharsets.UTF_8);
-    // and drop the catch clause.
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    String utf8 = StandardCharsets.UTF_8.name();
-    try (PrintStream ps = new PrintStream(baos, true, utf8)) {
+    try (PrintStream ps = new PrintStream(baos, true, StandardCharsets.UTF_8)) {
       for (DVSet dvset : dvsets) {
         ps.println(StringsPlume.indentLines(indent, dvset.toStringWithIdentityHashCode()));
       }
-      return baos.toString(utf8);
-    } catch (UnsupportedEncodingException e) {
-      throw new Error(e);
     }
+    return baos.toString(StandardCharsets.UTF_8);
   }
 
   /**
@@ -3113,7 +3101,7 @@ public final class DCRuntime implements ComparabilityProvider {
     Throwable stack = new Throwable("caller");
     StackTraceElement[] ste_arr = stack.getStackTrace();
     StackTraceElement ste = ste_arr[2];
-    // If JDK 11 runtime transfer method, need to skip another level.
+    // If the caller is a method of the java.lang.DCRuntime transfer class, skip another level.
     if (ste.getClassName().equals("java.lang.DCRuntime")) {
       ste = ste_arr[3];
     }
@@ -3292,13 +3280,14 @@ public final class DCRuntime implements ComparabilityProvider {
 
     /** Gets the tag for this static reference. */
     @Override
-    @SuppressWarnings("deprecation") // in Java 9+, use canAccess instead of isAccessible
     public Object get_tag(Object parent, Object obj) {
 
       // assert parent == null && obj == null;
       if (!is_class_initialized) {
         if (is_class_initialized(declaring_class)) {
-          if (!field.isAccessible()) {
+          @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+          boolean canAccess = field.canAccess(null);
+          if (!canAccess) {
             field.setAccessible(true);
           }
           is_class_initialized = true;

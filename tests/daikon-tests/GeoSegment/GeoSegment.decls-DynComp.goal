@@ -1,5 +1,5 @@
 // Declarations for MapQuick1.GeoPoint
-// Declarations written 2020-11-18T07:39:33.832 by daikon.DynComp
+// Declarations written 2024-06-27T15:24:08.468109691 by daikon.DynComp
 
 decl-version 2.0
 var-comparability implicit
@@ -354,7 +354,7 @@ variable return
   var-kind return
   dec-type double
   rep-type double
-  comparability 5
+  comparability 4
 
 ppt MapQuick1.GeoPoint.headingTo(MapQuick1.GeoPoint):::ENTER
 ppt-type enter

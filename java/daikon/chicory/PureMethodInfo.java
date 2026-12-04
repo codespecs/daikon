@@ -2,6 +2,7 @@ package daikon.chicory;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
@@ -59,21 +60,11 @@ public class PureMethodInfo extends DaikonVariableInfo {
 
   /** Invokes this pure method on the given parentVal. This is safe because the method is pure! */
   @Override
-  @SuppressWarnings({
-    "unchecked",
-    "deprecation" // in Java 9+, use canAccess instead of isAccessible
-  })
+  @SuppressWarnings("unchecked")
   public @Nullable Object getMyValFromParentVal(Object parentVal) {
     @SuppressWarnings("nullness") // not a class initializer, so meth != null
     @NonNull Method meth = (Method) minfo.member;
-    boolean changedAccess = false;
     Object retVal;
-
-    // we want to access all methods...
-    if (!meth.isAccessible()) {
-      changedAccess = true;
-      meth.setAccessible(true);
-    }
 
     if (isArray) {
       // First check if parentVal is null or nonsensical
@@ -101,10 +92,6 @@ public class PureMethodInfo extends DaikonVariableInfo {
       }
     }
 
-    if (changedAccess) {
-      meth.setAccessible(false);
-    }
-
     return retVal;
   }
 
@@ -120,9 +107,8 @@ public class PureMethodInfo extends DaikonVariableInfo {
     for (int i = 0; i < args.length; i++) {
       Object currentVal = args[i].getMyValFromParentVal(parentVal);
 
-      if (currentVal instanceof Runtime.PrimitiveWrapper) {
+      if (currentVal instanceof Runtime.PrimitiveWrapper x) {
         // Convert Chicory primitive wrapper to java.lang's primitive wrapper
-        Runtime.PrimitiveWrapper x = (Runtime.PrimitiveWrapper) currentVal;
         params[i] = x.getJavaWrapper();
       } else {
         params[i] = currentVal;
@@ -132,7 +118,8 @@ public class PureMethodInfo extends DaikonVariableInfo {
   }
 
   /**
-   * Returns the result of invoking the method.
+   * Returns the result of invoking the method. If the method is not accessible, this temporarily
+   * makes it accessible.
    *
    * @param meth a method
    * @param receiverVal the receiver value
@@ -147,7 +134,16 @@ public class PureMethodInfo extends DaikonVariableInfo {
     // startPure has been called and wouldn't do any output.
     synchronized (Runtime.class) {
       Object retVal;
+      boolean changedAccess = false;
       try {
+        @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+        boolean canAccess =
+            meth.canAccess(Modifier.isStatic(meth.getModifiers()) ? null : receiverVal);
+        if (!canAccess) {
+          meth.setAccessible(true);
+          changedAccess = true;
+        }
+
         // TODO is this the best way to handle this problem?
         // (when we invoke a pure method, Runtime.Enter should not be
         // called)
@@ -171,6 +167,9 @@ public class PureMethodInfo extends DaikonVariableInfo {
         throw new Error(e);
       } finally {
         Runtime.endPure();
+        if (changedAccess) {
+          meth.setAccessible(false);
+        }
       }
 
       return retVal;
@@ -186,22 +185,22 @@ public class PureMethodInfo extends DaikonVariableInfo {
       return obj;
     }
 
-    if (obj instanceof Integer) {
-      return new Runtime.IntWrap((Integer) obj);
-    } else if (obj instanceof Boolean) {
-      return new Runtime.BooleanWrap((Boolean) obj);
-    } else if (obj instanceof Byte) {
-      return new Runtime.ByteWrap((Byte) obj);
-    } else if (obj instanceof Character) {
-      return new Runtime.CharWrap((Character) obj);
-    } else if (obj instanceof Float) {
-      return new Runtime.FloatWrap((Float) obj);
-    } else if (obj instanceof Double) {
-      return new Runtime.DoubleWrap((Double) obj);
-    } else if (obj instanceof Long) {
-      return new Runtime.LongWrap((Long) obj);
-    } else if (obj instanceof Short) {
-      return new Runtime.ShortWrap((Short) obj);
+    if (obj instanceof Integer i) {
+      return new Runtime.IntWrap(i);
+    } else if (obj instanceof Boolean b) {
+      return new Runtime.BooleanWrap(b);
+    } else if (obj instanceof Byte b) {
+      return new Runtime.ByteWrap(b);
+    } else if (obj instanceof Character c) {
+      return new Runtime.CharWrap(c);
+    } else if (obj instanceof Float f) {
+      return new Runtime.FloatWrap(f);
+    } else if (obj instanceof Double d) {
+      return new Runtime.DoubleWrap(d);
+    } else if (obj instanceof Long l) {
+      return new Runtime.LongWrap(l);
+    } else if (obj instanceof Short s) {
+      return new Runtime.ShortWrap(s);
     } else {
       // Not a primitive object (wrapper), so just keep it the same
       return obj;

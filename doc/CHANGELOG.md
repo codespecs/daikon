@@ -21,7 +21,11 @@ Further documentation can be found in:
      `make -C $DAIKONDIR/java javadoc`
    It is also available at <https://plse.cs.washington.edu/daikon/download/api/> .
 
-## Version 5.9.2 (December 1, 2026)
+## Version 6.0.0 (2027-??-??)
+
+Daikon requires Java 21 or later, both to build Daikon and to run it.
+
+## Version 5.9.2 (2026-12-01)
 
 This release can be built with Java 11 but subsequent releases will require Java 21.
 
@@ -140,7 +144,7 @@ Bug fixes:
 * Fixed Daikon issues 3, 7, 83, 203, 365, 537, 554, and 678.
 
 
-## Version 5.9.0 (September 1, 2026)
+## Version 5.9.0 (2026-09-01)
 
 * All Daikon tools now work with Java 8-26.
 * Compiling Daikon with Java 8 is no longer supported.
@@ -156,7 +160,7 @@ Fjalar/Kvasir:
 * Added support for DWARF-4 binary format (in addition to 2 & 3).
 * Initial support for Rust programs.
 
-## Version 5.8.24 (May 6, 2026)
+## Version 5.8.24 (2026-05-06)
 
 All Daikon tools now work with Java 8-25.
 
@@ -165,7 +169,7 @@ Bug fixes and implementation details:
 * Kvasir now supports DWARF-3 in addition to DWARF-2.
 * fixed Daikon issue 618
 
-## Version 5.8.22 (June 3, 2025)
+## Version 5.8.22 (2025-06-03)
 
 All Daikon tools now work with Java 8-24.
 
@@ -174,7 +178,7 @@ Bug fixes:
 * fixed Daikon issues 515, 532, 536 and 556
 * fixed Fjalar issues 66 and 68
 
-## Version 5.8.20 (May 14, 2024)
+## Version 5.8.20 (2024-05-14)
 
 Improved DtraceDiff tool.
 
@@ -184,19 +188,19 @@ Bug fixes and implementation details:
 * Checker Framework update to 3.42.
 * fixed a problem with DynComp (#532)
 
-## Version 5.8.18 (June 23, 2023)
+## Version 5.8.18 (2023-06-23)
 
 Support Rocky Linux.
 
 All Daikon tools now work with Java 20.
 
-## Version 5.8.16 (Nov 9, 2022)
+## Version 5.8.16 (2022-11-09)
 
 All Daikon tools now work with Java 18.
 
 Fixed a bug in DynComp's command-line processing.
 
-## Version 5.8.14 (October 6, 2022)
+## Version 5.8.14 (2022-10-06)
 
 DynComp now supports the JUnit 5 test framework.
 
@@ -207,7 +211,7 @@ Bug fixes and implementation details:
 * fix DynComp command line input (#399)
 * fix Fjalar support for Ubuntu 22.04 (#56)
 
-## Version 5.8.12 (July 14, 2022)
+## Version 5.8.12 (2022-07-14)
 
 All Daikon tools now work with Java 17.
 Javadoc Doclets are supported for Java 8, 11 and 17.
@@ -222,7 +226,7 @@ Bug fixes and implementation details:
 * Update bcel-util to version 1.1.15 (support for Groovy objects and
   improvements to local variable table generation).
 
-## Version 5.8.10 (November 1, 2021)
+## Version 5.8.10 (2021-11-01)
 
 DynComp can now handle synthesized bridge methods.
 Merge comparability fix for fields.
@@ -241,13 +245,13 @@ Bug fixes and implementation details:
 * Update bcel-util to version 1.1.12 (#344).
   Includes several fixes to local variable table generation.
 
-## Version 5.8.8 (March 2, 2021)
+## Version 5.8.8 (2021-03-02)
 
 Added DynComp `--dump` option, which dumps instrumented classes to a file.
 
 Improved DynComp comparability results for JDK 11.
 
-## Version 5.8.6 (December 2, 2020)
+## Version 5.8.6 (2020-12-02)
 
 DynComp handles lambdas (Java anonymous functions).
 
@@ -257,7 +261,7 @@ Removed DynComp option `--no-primitives`.
 
 Removed support for the obsolete version 1 file format.
 
-## Version 5.8.4 (July 22, 2020)
+## Version 5.8.4 (2020-07-22)
 
 Moved the SplitDtrace class from the unnamed package to the daikon/ package.
 
@@ -272,13 +276,13 @@ Fjalar/Kvasir:
 * Improved documentation on gcc compiler options.
 * Updated the underlying Binutils infrastructure to version 2.34.
 
-## Version 5.8.2 (May 4, 2020)
+## Version 5.8.2 (2020-05-04)
 
 Improved installation instructions.
 
 Updated Valgrind from 3.14.0 to 3.15.0.
 
-## Version 5.8.0 (April 14, 2020)
+## Version 5.8.0 (2020-04-14)
 
 Daikon runs under both Java 8 and Java 11.
 
@@ -294,7 +298,7 @@ if the `javac` executable is on the path.
 Updated the readelf, Valgrind, and BCEL libraries.  This should improve
 compatibility with operating systems and C versions.
 
-## Version 5.7.2 (November 7, 2018)
+## Version 5.7.2 (2018-11-07)
 
 The Daikon instructions no longer suggest to set `CLASSPATH`, which is bad
 style.  Instead, a new environment variable `DAIKON_CLASSPATH` is set by
@@ -309,14 +313,14 @@ Windows and Unix paths.  If you want to develop Daikon on a computer that
 runs Windows, we suggest using Linux in a virtual machine, or Linux
 Subsystem for Windows (available since August 2016).
 
-## Version 5.7.0 (August 22, 2018)
+## Version 5.7.0 (2018-08-22)
 
 Daikon now requires Java JDK 8; Java JDK 7 is no longer supported.
 
 Implementation detail:  Daikon no longer uses the monolithic plume-lib
 repository, which has been split into smaller ones such as plume-scripts.
 
-## Version 5.6.6 (July 2, 2018)
+## Version 5.6.6 (2018-07-02)
 
 DynComp:
 
@@ -326,7 +330,7 @@ Fjalar/Kvasir:
 
 * Fix issue #27 - Incorrect categorization of some SIMD instructions.
 
-## Version 5.6.4 (April 3, 2018)
+## Version 5.6.4 (2018-04-03)
 
 Eliminate reliance on `plume.jar` file, in favor of smaller libraries
 (checklink, html-tools, options, plume-util, etc.).
@@ -337,7 +341,7 @@ Fjalar/Kvasir:
 
 The `--wrap_xml` command-line option now produces valid XML.
 
-## Version 5.6.2 (February 2, 2018)
+## Version 5.6.2 (2018-02-02)
 
 It is no longer necessary to set the `DAIKONDIR` environment variable when
 using or building Daikon.
@@ -348,7 +352,7 @@ Fjalar/Kvasir:
 * We updated the underlying Binutils infrastructure to version 2.29.1.
 * Improved Ubuntu 17.10 support.
 
-## Version 5.6.0 (December 4, 2017)
+## Version 5.6.0 (2017-12-04)
 
 Support was added for Ubuntu 17.10.  Please see User Guide notes about using
 the `-no-pie` option on gcc.
@@ -357,7 +361,7 @@ DynComp:
 
 * Fixed a few DynComp bugs.
 
-## Version 5.5.14 (October 3, 2017)
+## Version 5.5.14 (2017-10-03)
 
 Chicory:
 
@@ -366,7 +370,7 @@ Chicory:
 Updated our internal version of BCEL to match Apache version 6.1.
 Daikon will fail if some other version of BCEL is found first on the classpath.
 
-## Version 5.5.12 (September 5, 2017)
+## Version 5.5.12 (2017-09-05)
 
 Chicory:
 
@@ -377,19 +381,19 @@ Fjalar/Kvasir:
 * We updated the underlying Binutils infrastructure to version 2.28.1.
 * Fix issue #10
 
-## Version 5.5.10 (July 4, 2017)
+## Version 5.5.10 (2017-07-04)
 
 Chicory and DynComp:
 
 * Refactored some instrumentation code. Includes a few bug fixes.
 
-## Version 5.5.8 (June 2, 2017)
+## Version 5.5.8 (2017-06-02)
 
 DynComp:
 
 * Fixed a few DynComp bugs.
 
-## Version 5.5.6 (May 2, 2017)
+## Version 5.5.6 (2017-05-02)
 
 DynComp:
 
@@ -399,7 +403,7 @@ Kvasir:
 
 * We updated the underlying Binutils infrastructure to version 2.27.0.
 
-## Version 5.5.4 (April 3, 2017)
+## Version 5.5.4 (2017-04-03)
 
 DynComp and Chicory:
 
@@ -410,7 +414,7 @@ Kvasir:
 
 * We updated the underlying Valgrind infrastructure to version 3.12.0.
 
-## Version 5.5.2 (March 1, 2017)
+## Version 5.5.2 (2017-03-01)
 
 DynComp:
 
@@ -424,7 +428,7 @@ Chicory:
 
 Updated our internal version of BCEL as part of StackMap fix.
 
-## Version 5.5.0 (February 1, 2017)
+## Version 5.5.0 (2017-02-01)
 
 Kvasir:
 
@@ -443,7 +447,7 @@ Documentation:
 
 * Improved discussion of DynComp and comparability sets.
 
-## Version 5.4.6 (January 3, 2017)
+## Version 5.4.6 (2017-01-03)
 
 The changes in this release reflect an increased emphasis on using the
 DynComp tool for both Java and C/C++.
@@ -461,24 +465,24 @@ Documentation:
 * Modified the Example usage chapter of the User Guide to more accurately
   describe the tool options and expected outputs.
 
-## Version 5.4.4 (December 2, 2016)
+## Version 5.4.4 (2016-12-02)
 
 * Fixed calculation of a class's fields to include fields of its superclass(es).
 * Corrected files included in daikon.tar to support building the documents.
 * Corrected behavior of the calc_possible_invs configuration option.
 
-## Version 5.4.2 (November 3, 2016)
+## Version 5.4.2 (2016-11-03)
 
 Fixed numerous DynComp bugs.
 
-## Version 5.4.0 (October 4, 2016)
+## Version 5.4.0 (2016-10-04)
 
 daikon.jar now includes Apache Commons BCEL 6.0; previously it used a
 locally-modified version of BCEL.  We have removed the "--default-bcel"
 command-line option; Daikon will fail if some other version of BCEL is
 found on the classpath.
 
-## Version 5.3.10 (September 1, 2016)
+## Version 5.3.10 (2016-09-01)
 
 A new front end for LLVM is available.
 See <https://github.com/markus-kusano/udon>.
@@ -507,7 +511,7 @@ to be more consistent:
 * `--dyncomp-units`              => `--dyncomp-interactions=units`
 * [new option; is the default] => `--dyncomp-interactions=all`
 
-## Version 5.3.8 (August 1, 2016)
+## Version 5.3.8 (2016-08-01)
 
 Improved portability:
 
@@ -517,7 +521,7 @@ Improved portability:
 
 Miscellaneous bug fixes and minor improvements.
 
-## Version 5.3.6 (July 5, 2016)
+## Version 5.3.6 (2016-07-05)
 
 A new front end for Simulink/Stateflow (SLSF) block diagrams is available.
 See <https://github.com/verivital/hynger> .
@@ -527,11 +531,11 @@ Fjalar/Kvasir:
 * DynComp has been modified to improve its accuracy and correct its
    garbage collection routine.
 
-## Version 5.3.4 (June 1, 2016)
+## Version 5.3.4 (2016-06-01)
 
 Miscellaneous bug fixes and minor improvements.
 
-## Version 5.3.2 (May 2, 2016)
+## Version 5.3.2 (2016-05-02)
 
 Daikon:
 
@@ -550,7 +554,7 @@ Documentation:
 * Improved the discussion in the Troubleshooting chapter of the User Guide
   on how to respond to "Could not find or load main class."
 
-## Version 5.3.0 (April 5, 2016)
+## Version 5.3.0 (2016-04-05)
 
 Daikon:
 
@@ -577,21 +581,21 @@ We have decided to deprecate support for 32-bit hosts.
   32-bit platform, but we have stopped testing this configuration and make
   no guarantees for the future.
 
-## Version 5.2.26 (March 10, 2016)
+## Version 5.2.26 (2016-03-10)
 
 This is an update to 5.2.24 to correct a small problem in Chicory.  It was
 inadvertently adding extra information to its output files.  This did not
 cause Daikon to operate incorrectly.  It only made the data files larger
 than necessary.
 
-## Version 5.2.24 (March 4, 2016)
+## Version 5.2.24 (2016-03-04)
 
 Documentation:
 
 * Added more examples of invariants.
 * Improved instructions on building Daikon and Kvasir.
 
-## Version 5.2.22 (February 1, 2016)
+## Version 5.2.22 (2016-02-01)
 
 We have updated the Daikon tool set to include a newer version of BCEL.
 If Chicory throws an error such as the following:
@@ -599,13 +603,13 @@ If Chicory throws an error such as the following:
 Then the problem is most likely that your classpath contains a previous
 version of daikon.jar or plume.jar.
 
-## Version 5.2.20 (January 5, 2016)
+## Version 5.2.20 (2016-01-05)
 
 Documentation:
 
 * Improved instructions on building Daikon and Kvasir.
 
-## Version 5.2.18 (December 5, 2015)
+## Version 5.2.18 (2015-12-05)
 
 Daikon:
 
@@ -627,7 +631,7 @@ Distribution:
 * The distribution contains new directories doc/www, java/jtb, and java/lib,
   which makes the directory layout more like the repository's.
 
-## Version 5.2.16 (November 2, 2015)
+## Version 5.2.16 (2015-11-02)
 
 Chicory:
 
@@ -646,7 +650,7 @@ Kvasir:
   comparability information. Occasionally, the system loader was causing
   unrelated items to be placed in the same comparability set.
 
-## Version 5.2.14 (October 5, 2015)
+## Version 5.2.14 (2015-10-05)
 
 Daikon:
   We have improved splitter verification testing.
@@ -654,7 +658,7 @@ Daikon:
 Documentation:
   Improved discussion of splitters
 
-## Version 5.2.12 (September 3, 2015)
+## Version 5.2.12 (2015-09-03)
 
 Daikon:
   We have improved splitter file processing.
@@ -662,7 +666,7 @@ Daikon:
 Documentation:
   Improved discussion of splitters
 
-## Version 5.2.10 (August 4, 2015)
+## Version 5.2.10 (2015-08-04)
 
 Chicory:
 
@@ -685,7 +689,7 @@ Changes relevant to building from source:
 
 * Now support gcc 5.1.1 and Fedora 22.
 
-## Version 5.2.8 (July 1, 2015)
+## Version 5.2.8 (2015-07-01)
 
 The Daikon and Fjalar version control repositories have moved from Google
 Code to GitHub, and from the Mercurial version control system to Git.  You
@@ -713,7 +717,7 @@ Documentation:
   Chicory and DynComp with Daikon.
 * Improved formatting of Javadoc.
 
-## Version 5.2.6 (June 2, 2015)
+## Version 5.2.6 (2015-06-02)
 
 Daikon:
   Changed default value of `--suppressSplitterErrors` command-line option to true.
@@ -736,7 +740,7 @@ Changes relevant to building from source:
      make -C $DAIKONDIR compile
 ```
 
-## Version 5.2.4 (May 1, 2015)
+## Version 5.2.4 (2015-05-01)
 
 Tools that process invariant files:
   Fixed a problem with Annotate and improved its output
@@ -751,7 +755,7 @@ Documentation:
 The location of the Celeriac front end has changed:
   <https://github.com/melonhead901/daikon-dot-net-front-end>
 
-## Version 5.2.2 (April 10, 2015)
+## Version 5.2.2 (2015-04-10)
 
 **Tools that process invariant files:**
 
@@ -786,7 +790,7 @@ Fixed several Daikon issues:
 * #22: runtimechecker fails on inner classes with multiple constructors
 * #23: runtimechecker crashes when foreach variable has a final modifier
 
-## Version 5.2.0 (March 3, 2015)
+## Version 5.2.0 (2015-03-03)
 
 We updated the underlying Valgrind infrastructure to version 3.10.1
 (build 14784).  Users of Kvasir to analyze C/C++ codes should not see
@@ -794,7 +798,7 @@ any differences in behavior from the previous version.
 
 We made various improvements to the documentation.
 
-## Version 5.1.16 (February 2, 2015)
+## Version 5.1.16 (2015-02-02)
 
 Splitters now properly support unqualified member variables within
 .spinfo files.
@@ -805,14 +809,14 @@ see Daikon issue #37: <https://github.com/codespecs/daikon/issues/37>.)
 Updated bcel.jar (within plume.jar) for some minor improvements in
 JDK 8 support.
 
-## Version 5.1.14 (December 22, 2014)
+## Version 5.1.14 (2014-12-22)
 
 Fjalar now builds correctly on Ubuntu 14.10.
 Improved installation instructions.
 Improved documentation on Simplify tool.
 Chicory and DynComp now support Java/JDK 8. (tested with 1.8.0-b129)
 
-## Version 5.1.12 (December 2, 2014)
+## Version 5.1.12 (2014-12-02)
 
 Celeriac, Daikon's front end for .NET programs, works under Mono.
 See <https://github.com/codespecs/daikon-dot-net-front-end> .
@@ -852,7 +856,7 @@ To accomplish all of this, run the following commands:
   ./configure --prefix=`pwd`/inst
 ```
 
-## Version 5.1.10 (October 31, 2014)
+## Version 5.1.10 (2014-10-31)
 
 We have fixed some problems in Kvasir with C++ code.  We now correctly
 support unnamed parameters and subclasses that add no additional data
@@ -872,7 +876,7 @@ own tool to manipulate a .dtrace file.
 The manual contains a link to Takuan, a Daikon front end for WS-BPEL
 tool process definitions.
 
-## Version 5.1.8 (September 30, 2014)
+## Version 5.1.8 (2014-09-30)
 
 A large number of small corrections were made to the Javadoc annotations
 in the Daikon source tree.  This will most often manifest in the HTML
@@ -884,7 +888,7 @@ provide more accurate invariants in these cases.
 We have fixed a problem in DynComp with lambda expressions in Java 8
 programs.  Previously, this syntax would cause a program fault.
 
-## Version 5.1.6 (August 29, 2014)
+## Version 5.1.6 (2014-08-29)
 
 A section has been added to the Daikon User Manual describing how to
 deal with a "duplicate class definition error" when running Chicory.
@@ -896,7 +900,7 @@ crash on input of the form:
   private static final Boolean name = false;
 ```
 
-## Version 5.1.4 (July 31, 2014)
+## Version 5.1.4 (2014-07-31)
 
 Improved StackMap support.
 
@@ -904,7 +908,7 @@ Improved StackMap support.
 * for BASTORE instruction
 Improved Kvasir (C/C++ Daikon front end) support for 32bit hosts.
 
-## Version 5.1.2 (June 30, 2014)
+## Version 5.1.2 (2014-06-30)
 
 Improved StackMap support.
 
@@ -913,7 +917,7 @@ Improved StackMap support.
 Documentation updates and cleanup.
 * Added material on CSharpContracts; usage and copyright.
 
-## Version 5.1.0 (May 30, 2014)
+## Version 5.1.0 (2014-05-30)
 
 Daikon can now infer code contracts for .NET programs, such as C# programs.
 You will require the Celeriac front end:
@@ -925,7 +929,7 @@ DynComp for Java now works with Java 7.  Chicory already worked with Java 7,
 but the DynComp component did not work with Java 7 until this release.
 (This is the fix for Daikon issue #24.)
 
-## Version 5.0.8 (May 2, 2014)
+## Version 5.0.8 (2014-05-02)
 
 **General:**
   We have modified the directory layout relationship between Daikon
@@ -951,7 +955,7 @@ but the DynComp component did not work with Java 7 until this release.
   <https://github.com/codespecs/daikon/issues/29>
   <https://github.com/codespecs/daikon/issues/30>
 
-## Version 5.0.6 (March 28, 2014)
+## Version 5.0.6 (2014-03-28)
 
 **Daikon:**
   This release contains a fix for Daikon issue #28.  See:
@@ -970,7 +974,7 @@ but the DynComp component did not work with Java 7 until this release.
   Lots of changes to correct spelling and .texinfo tag usage.
   No significant content changes were made.
 
-## Version 5.0.4 (February 28, 2014)
+## Version 5.0.4 (2014-02-28)
 
 **Daikon:**
   This release contains a fix for Daikon issue #27.  See:
@@ -988,7 +992,7 @@ but the DynComp component did not work with Java 7 until this release.
 **Documentation:**
   We no longer distribute PostScript formatted versions of the documentation.
 
-## Version 5.0.2 (January 31, 2014)
+## Version 5.0.2 (2014-01-31)
 
 General
 
@@ -1006,7 +1010,7 @@ Documentation
 * Added split html document versions to drop.
 * Improved General Index(s).
 
-## Version 5.0.0 (January 3, 2014)
+## Version 5.0.0 (2014-01-03)
 
 Highlights
 
@@ -1073,17 +1077,17 @@ Documentation
 * We have added a section to the developer documentation on how to make
   a distribution.
 
-## Version 4.7.5 (December 12, 2013)
+## Version 4.7.5 (2013-12-12)
 
 * Fix for stack map problem in Chicory.
 * The bin directory is now called scripts to be consistent with the Google
 * Code repository and the documentation.
 
-## Version 4.7.3 (November 1, 2013)
+## Version 4.7.3 (2013-11-01)
 
 * Fix for stack map problem in Chicory.
 
-## Version 4.7.1 (October 8, 2013)
+## Version 4.7.1 (2013-10-08)
 
 * Support for more recent versions of Linux (tested with Fedora 17).
 * Support for more recent versions of gnu tools (tested with gcc 4.7.2
@@ -1094,7 +1098,7 @@ Documentation
     revision 1953 to 2538.  Together, this represents Valgrind 3.8.1.
 * Many improvements and bug fixes to Chicory, the Java front end for Daikon.
 
-## Version 4.6.4 (June 23 2010)
+## Version 4.6.4 (2010-06-23)
 
 ### Daikon
 
@@ -1165,7 +1169,7 @@ now be found if it is anywhere in the classpath.
 Added `--verbose` option that will print all samples that violate an
 invariant.
 
-## Version 4.6.3 (December 18 2009)
+## Version 4.6.3 (2009-12-18)
 
 Kvasir's support for GCC 4.4 has been improved.
 
@@ -1185,7 +1189,7 @@ of g++.
 Fixed comparability errors which occurred when Kvasir was run
 with dyncomp on an x86-64 host.
 
-## Version 4.6.2 (October 1 2009)
+## Version 4.6.2 (2009-10-01)
 
 Kvasir's support for x86-64 hosts and C++ programs has been improved.
 
@@ -1227,7 +1231,7 @@ C++ programs with large amounts of debugging information.
 Added an explanation of how additional data changes invariant
 output.
 
-## Version 4.6.1 (September 1 2009)
+## Version 4.6.1 (2009-09-01)
 
 Support for GCC 4.3+ created binaries has been improved for Kvasir.
 
@@ -1250,7 +1254,7 @@ Bug fixes
 * Fixed an issue where Kvasir would not detect entry to a function if
     it's body consisted of only a loop.
 
-## Version 4.6.0 (July 1 2009)
+## Version 4.6.0 (2009-07-01)
 
 Kvasir now supports binaries created with GCC 4.0+ and glibc versions 2.2
 to 2.10.  The Daikon user manual was updated for clarity and completeness.
@@ -1314,7 +1318,7 @@ Bug fixes
  Fixed an issue where Kvasir attempted to print variables for which
  there was no debugging information available.
 
-## Version 4.5.5 (April 1 2009)
+## Version 4.5.5 (2009-04-01)
 
 Support for Daikon and DynComp for Java has been improved for Mac OS X.
 The Daikon user and developer manuals were enhanced.
@@ -1341,7 +1345,7 @@ Documentation
 * Information describing how to create an instrumented JDK on Mac OS X
   was added to Section 7.2.1 (Instrumenting the JDK with DynComp)
 
-## Version 4.5.4 (February 2 2009)
+## Version 4.5.4 (2009-02-02)
 
 Bugs were fixed in Chicory and AnnotateNullable.  Daikon's
 documentation was improved.
@@ -1372,7 +1376,7 @@ Bug fixes
 * A null pointer exception that occurred in the case of the default package
   was fixed.
 
-## Version 4.5.3 (January 2 2009)
+## Version 4.5.3 (2009-01-02)
 
 Resolved a number of problems in the build scripts and documentation for a
 complete Windows installation.
@@ -1391,7 +1395,7 @@ Documentation
   instructions were largely rewritten to make the required setup clear
   (particularly the format of filenames and paths).
 
-## Version 4.5.2 (December 1 2008)
+## Version 4.5.2 (2008-12-01)
 
 Some new String invariants were added to Daikon.
 
@@ -1405,7 +1409,7 @@ User-visible changes
 * Added a SubString invariant and an elementwise SubString invariant
     (disabled by default)
 
-## Version 4.5.1 (November 3 2008)
+## Version 4.5.1 (2008-11-03)
 
 A new front end for Eiffel is available and a new tool (MergeInvariants)
 for merging serialized invariant files was added.  Some modifications and
@@ -1439,7 +1443,7 @@ Bug fixes
     are no longer considered.  Using such suppressors could cause otherwise
     valid invariants to be missed.
 
-## Version 4.5.0 (September 3 2008)
+## Version 4.5.0 (2008-09-03)
 
 Kvasir was updated to create the new format for declaration records.
 Kvasir was also upgraded to support newer versions of glibc.
@@ -1471,7 +1475,7 @@ Bug fixes
     correctly leading to memory locations to appear in trace files
     as opposed to the value being referenced
 
-## Version 4.4.2 (August 1 2008)
+## Version 4.4.2 (2008-08-01)
 
 Daikon's set of invariants and derived variables enabled by default was
 changed to provide more relevant invariants.  Configuration options
@@ -1533,7 +1537,7 @@ Bug fixes
   as part of processing a list or pure functions).  Recursive calls to
   enter() or exit() are simply ignored.
 
-## Version 4.4.1 (July 1 2008)
+## Version 4.4.1 (2008-07-01)
 
 A number of bugs were fixed in Daikon, Chicory, and DynComp.  The
 user manual was improved.  Support for IOA format was removed from
@@ -1581,7 +1585,7 @@ Documentation
 * Indicated that a NoSuchMethodException will be generated if a method
   in the JDK that could not be instrumented is called.
 
-## Version 4.4.0 (June 11 2008)
+## Version 4.4.0 (2008-06-11)
 
 A new format for declaration records in Daikon trace data was
 introduced.  The AnnotateNullable tool was released.  A number
@@ -1630,7 +1634,7 @@ User-visible changes
 
 * Support new declaration format
 
-## Version 4.3.5 (April 3 2008)
+## Version 4.3.5 (2008-04-03)
 
 Daikon was enhanced to better support program points that are basic
 blocks.  Also, some minor enhancements and bugs fixes were made and the
@@ -1674,7 +1678,7 @@ Documentation
 
 * A section on using Eclipse for editing the Daikon source was added.
 
-## Version 4.3.4 (December 1, 2007)
+## Version 4.3.4 (2007-12-01)
 
 DynComp (Java) was enhanced with a number of new options.  It has a
 new significantly faster mode where it only tracks references (and
@@ -1701,13 +1705,13 @@ Bug fixes
   necessary input files are resources in the jar file and the unit test
   code handles them as resources.
 
-## Version 4.3.3 (October 3, 2007)
+## Version 4.3.3 (2007-10-03)
 
 A number of problems with building Daikon on Windows were resolved.
 Daikon now builds correctly with Cygwin.  The installation and build
 instructions were updated.
 
-## Version 4.3.2 (September 3, 2007)
+## Version 4.3.2 (2007-09-03)
 
 Bug fixes and minor enhancements were made to Daikon, Kvasir, and
 DynComp (Java).  The "repair" output format is no longer supported
@@ -1746,7 +1750,7 @@ Bug fixes
 
 * The clone method of Object is now instrumented.
 
-## Version 4.3.1 (August 2, 2007)
+## Version 4.3.1 (2007-08-02)
 
 Bug fixes and minor enhancements were made to Kvasir, DynComp (Java),
 DynComp (binary) and Daikon.
@@ -1807,7 +1811,7 @@ Bug fixes
     printing simplify output on some OneOfSequence invariants on a
     subsequence with a lower bound.
 
-## Version 4.3.0 (July 1, 2007)
+## Version 4.3.0 (2007-07-01)
 
 A new tool (DynComp) calculates variable comparability information
 for Java programs.  Kvasir has been enhanced to support x86-64 Linux
@@ -1841,7 +1845,7 @@ Bug fixes
   can make Daikon run faster and avoid generating irrelevant invariants.
   See section 7.2 of the manual for more information.
 
-## Version 4.2.16 (May 1, 2007)
+## Version 4.2.16 (2007-05-01)
 
 This is a maintenance release with few substantive changes.
 
@@ -1858,7 +1862,7 @@ User-visible changes
 
 * Error messages are more informative.
 
-## Version 4.2.15 (March 31, 2007)
+## Version 4.2.15 (2007-03-31)
 
 Configuration-variable-related Error messages were improved.
 Two bugs in Annotate, and one in the utilMDE utility package, were fixed.
@@ -1891,7 +1895,7 @@ Bug fixes
 * Daikon now compiles cleanly when using Java 6.  (Java 6's compiler
     issues more warning messages than Java 5's compiler does.)
 
-## Version 4.2.14 (February 1, 2007)
+## Version 4.2.14 (2007-02-01)
 
 A new mode was added to Daikon that allows it to handle constants
 more efficiently.  Also, a new configuration option was added
@@ -1920,7 +1924,7 @@ User-visible changes
 * The configuration option daikon.Daikon.disable_derived_variables was
     renamed to daikon.derive.Derivation.disable_derived_variables
 
-## Version 4.2.13 (January 1, 2007)
+## Version 4.2.13 (2007-01-01)
 
 A server mode was added to Daikon.  Two new command line switches
 were added to InvariantChecker to more finely control what invariants
@@ -1944,7 +1948,7 @@ User-visible changes
   In this mode, Daikon processes files that are placed in the specified
   server directory until a filename that ends in ".end" is encountered.
 
-## Version 4.2.12 (December 1, 2006)
+## Version 4.2.12 (2006-12-01)
 
 InvariantChecker was enhanced to handle multiple input files and count
 the violations for each file. Some minor enhancements and bugs fixes
@@ -1977,7 +1981,7 @@ Bug fixes
 * The percentage progress information was fixed to work on dtrace
     files specified with full pathnames.
 
-## Version 4.2.11 (November 1, 2006)
+## Version 4.2.11 (2006-11-01)
 
 Some enhancements and bug fixes were made to Daikon.  Repeated declarations
 are no longer an error.  A new invariant and derived variable were added.
@@ -2004,7 +2008,7 @@ Bug fixes
 * Simplify output now correctly references the length of synthetic
     arrays such as a[].getClass().
 
-## Version 4.2.10 (October 2, 2006)
+## Version 4.2.10 (2006-10-02)
 
 Some enhancements and bug fixes were made to Daikon.  Programs with a
 large number of variables are handled more efficiently.  A number of
@@ -2034,7 +2038,7 @@ Bug fixes
     resulted in both unnecessary and missing guarding.  This has
     been fixed.
 
-## Version 4.2.9 (September 1, 2006)
+## Version 4.2.9 (2006-09-01)
 
 Bugs were fixed in Chicory, Kvasir, and Daikon.  Chicory was enhanced
 to correctly instrument programs that use an incompatible version of
@@ -2080,7 +2084,7 @@ can cause problems on some versions of Linux.
   in Daikon's output for values of type "float", because Daikon
   represents them internally with type "double".
 
-## Version 4.2.8 (August 1, 2006)
+## Version 4.2.8 (2006-08-01)
 
 This is a maintenance release with few substantive changes.
 
@@ -2091,7 +2095,7 @@ This is a maintenance release with few substantive changes.
 * Non-instantiating suppression processing has been optimized to
     run 5 to 15% faster.
 
-## Version 4.2.7 (July 1, 2006)
+## Version 4.2.7 (2006-07-01)
 
 Minor enhancements were made to Chicory, Daikon, and Kvasir.  Chicory
 more accurately determines whether or not a class is a boot (system)
@@ -2138,7 +2142,7 @@ User-visible changes
     indexes used in array dereferences are now always counted as
     interacting.
 
-## Version 4.2.6 (June 1, 2006)
+## Version 4.2.6 (2006-06-01)
 
 This is a maintenance release with few substantive changes.
 
@@ -2165,7 +2169,7 @@ User-visible changes
 
 * New command-line option `--array-length-limit` has been added.
 
-## Version 4.2.5 (May 1, 2006)
+## Version 4.2.5 (2006-05-01)
 
 Some enhancements were made to Daikon.  The list of modified and
 unmodified variables in DBC and JML output is more accurate.  A
@@ -2199,7 +2203,7 @@ Bug fixes
 * Fixed a bug in the Simplify formatting of index comparison invariants
     that occurred on slices starting from non-zero indices.
 
-## Version 4.2.4 (April 1, 2006)
+## Version 4.2.4 (2006-04-01)
 
 This is a bug-fix release.  Several bugs in Daikon were fixed.
 
@@ -2225,7 +2229,7 @@ Bug fixes
 * Fixed InvariantChecker so that it works correctly with trace files
     that contain declaration records.
 
-## Version 4.2.3 (March 1, 2006)
+## Version 4.2.3 (2006-03-01)
 
 This is a bug-fix release.  It also adds a new, more detailed mode to
 the x86 DynComp tool.
@@ -2254,10 +2258,10 @@ User-visible changes
   Implementation changes
 
 * Ported Kvasir to use a recent development version of Valgrind
-    3.2.0 from the Feb. 10, 2006 snapshot of the Subversion
+    3.2.0 from the 2006-02-10 snapshot of the Subversion
     repository.
 
-## Version 4.2.2 (February 1, 2006)
+## Version 4.2.2 (2006-02-01)
 
 Enhancements were made to the Chicory and Kvasir front ends.
 Chicory allows a regular expression to choose variables to be
@@ -2298,7 +2302,7 @@ User-visible changes
     finer user control over the DynComp comparability analysis tool,
     which is distributed along with Kvasir.
 
-## Version 4.2.1 (January 1, 2006)
+## Version 4.2.1 (2006-01-01)
 
 Enhancements were made to the Mangel-Wurzel and Kvasir front ends.
 Mangel-Wurzel better supports arrays, C++, and regular expressions for
@@ -2340,7 +2344,7 @@ User-visible changes
     the file that contains the static variable.  The new option
     `--all-static-vars` outputs static variables at all program points.
 
-## Version 4.2.0 (December 6, 2005)
+## Version 4.2.0 (2005-12-06)
 
 Daikon's support for C and C++ has been substantially improved.  The
 Mangel-Wurzel C/C++ front end now runs on Windows, and it supports new
@@ -2477,7 +2481,7 @@ User-visible changes
   `--purity-file` option.  The Purity Analysis Kit was written by Alexandru
   Salcianu and is available from <https://www.mit.edu/~salcianu/purity/>.
 
-## Version 4.1.7 (November 1 2005)
+## Version 4.1.7 (2005-11-01)
 
 Enhancements were made to the Kvasir, Mangel-Wurzel and Chicory front
 ends.  Kvasir and Mangel-Wurzel both handle arrays of structures and
@@ -2565,7 +2569,7 @@ Bug fixes
 * Arrays of structs are now treated as arrays of each scalar struct field
      (instead of being ignored), as in the other Daikon front ends.
 
-## Version 4.1.6 (October 1 2005)
+## Version 4.1.6 (2005-10-01)
 
 A number of bug fixes and minor enhancements have been made to the
 Mangel-Wurzel, Kvasir, and Chicory front ends.  The older front
@@ -2644,7 +2648,7 @@ Bug fixes
     only works with Java 1.1 and is the bottleneck in running dfej.  A
     replacement is in testing and will be included in a future release.
 
-## Version 4.1.5 (September 1 2005)
+## Version 4.1.5 (2005-09-01)
 
 A new source-based C/C++ front end, Mangel-Wurzel, is now available.
 Mangel-Wurzel uses Rational Purify to determine the validity and extent
@@ -2665,7 +2669,7 @@ Bug fixes
 * Optimized initialization code to greatly reduce start-up time when
     running Kvasir on large programs.
 
-## Version 4.1.4 (August 1 2005)
+## Version 4.1.4 (2005-08-01)
 
 Kvasir and Chicory have been enhanced with new command line options,
 improved performance and documentation.  Kvasir can more efficiently
@@ -2752,7 +2756,7 @@ User-visible changes:
     disambiguation with partial program tracing" entries to the Kvasir
     section of the Daikon User Manual.
 
-## Version 4.1.3 (July 1 2005)
+## Version 4.1.3 (2005-07-01)
 
 The dynamic comparability analysis in Kvasir has been improved (it
 indicates which variables interact with one another).  Switch
@@ -2793,7 +2797,7 @@ User-visible changes:
     while running Kvasir with DynComp, try the `--dyncomp-fast-mode`
     option.
 
-## Version 4.1.2 (June 1 2005)
+## Version 4.1.2 (2005-06-01)
 
 Kvasir can now produce variable comparability information, Chicory can now
 run Daikon online (without writing any files to disk), and the new
@@ -2856,7 +2860,7 @@ User-visible changes:
 
 * Runtime-check instrumenter can emit "invariant-checker" classes.
 
-## Version 4.1.1 (May 1 2005)
+## Version 4.1.1 (2005-05-01)
 
 This is primarily a maintenance release with bug fixes to Kvasir and
 Chicory.
@@ -2889,7 +2893,7 @@ User-visible changes:
     in the distribution.  Examples for Kvasir (the recommended C front end)
     are still available.
 
-## Version 4.1.0 (Apr 1 2005)
+## Version 4.1.0 (2005-04-01)
 
 Daikon now supports C++:  it is possible to infer invariants over C++
 programs, using the Kvasir front end.  (Kvasir works on Linux/x86 systems.)
@@ -2951,7 +2955,7 @@ Bug fixes
     programs of significant size (for example, gcc 3.4.3, which is over
     300,000 lines of code).
 
-## Version 4.0.3 (Mar 1 2005)
+## Version 4.0.3 (2005-03-01)
 
 This version includes significant improvements to the manual, enhancements
 to Kvasir, and bug fixes.  Version 3.1.10 of the Daikon plug-in for Eclipse
@@ -2977,7 +2981,7 @@ Bug fixes
 
 * Kvasir now compiles on older versions of gcc such as 2.96.
 
-## Version 4.0.2 (Feb 19 2005)
+## Version 4.0.2 (2005-02-19)
 
 ### Daikon
 
@@ -3027,7 +3031,7 @@ Bug fixes
 
 * Correct a problem with outputting values of type "char".
 
-## Version 4.0.1 (Feb 13 2005)
+## Version 4.0.1 (2005-02-13)
 
 ### Daikon
 
@@ -3069,7 +3073,7 @@ Bug fixes
   downloaded from the Daikon webpage).  A version of the plug-in that is
   fully compatible with Daikon 4 is still in preparation.
 
-## Version 4.0.0 (Feb 7 2005)
+## Version 4.0.0 (2005-02-07)
 
 The 4.0.0 version of Daikon introduces many substantial enhancements.
 These improvements include:
@@ -3254,7 +3258,7 @@ dfepl
     --instr-basedir=     --instr-dir=
 ```
 
-## Version 3.1.7 (Jan 1 2005)
+## Version 3.1.7 (2005-01-01)
 
 This version includes some improvements to the website, documentation
 enhancements and several bug fixes.
@@ -3276,7 +3280,7 @@ Bug fixes
 * An incorrect assertion that caused Daikon to fail on some inputs
     was fixed.  Some other minor problems were resolved as well.
 
-## Version 3.1.6 (Dec 1 2004)
+## Version 3.1.6 (2004-12-01)
 
 ### Daikon
 
@@ -3345,7 +3349,7 @@ Bug fixes
     another that caused arrays to have too many elements.  On the
     whole, Kvasir produces significantly more output than before.
 
-## Version 3.1.5 (Nov 1 2004)
+## Version 3.1.5 (2004-11-01)
 
 ### Daikon
 
@@ -3433,7 +3437,7 @@ User changes
     entry, and some parts of Daikon's toolset require .dtrace files to
     contain nonces.
 
-## Version 3.1.4 (01 Oct 2004)
+## Version 3.1.4 (2004-10-01)
 
 Changed the way that output formats are specified to the Daikon,
 PrintInvariants, and Annotate tools.  Previously, one supplied
@@ -3492,7 +3496,7 @@ and arrays.  The only user-visible changes so far are minor
 improvements in finding the names of structure members and the correct
 locations of function parameters in some circumstances.
 
-## Version 3.1.3 (01 Sep 2004)
+## Version 3.1.3 (2004-09-01)
 
 Several bugs in the LinearyTernary invariant were fixed.  Under some
 conditions, LinearTernary invariants were missed when initial points
@@ -3507,7 +3511,7 @@ Added configuration options daikon.Daikon.undo_opts and
 daikon.Daikon.quiet, See the "List of Configuration Options" section
 of the user manual for more information.
 
-## Version 3.1.2 (03 Aug 2004)
+## Version 3.1.2 (2004-08-03)
 
 The non-instantiating suppression mechanism has been significantly
 optimized.  Performance for programs with large number of variables
@@ -3551,7 +3555,7 @@ variable specific factories have been replaced with a single list of
 invariants.  See the "New Invariants" section of the developer manual
 for more information.
 
-## Version 3.1.1 (01 July 2004)
+## Version 3.1.1 (2004-07-01)
 
 Modified Java formatting to use FuzzyFloat comparisons rather than
 directly comparing floating point numbers.  By default, FuzzyFloat
@@ -3574,7 +3578,7 @@ We have moved the Daikon mailing lists (daikon-announce, daikon-discuss,
 and daikon-developers) from pag.csail.mit.edu to lists.csail.mit.edu.  Any
 changes to your subscription must be made at lists.csail.mit.edu.
 
-## Version 3.1.0 (01 June 2004)
+## Version 3.1.0 (2004-06-01)
 
 Daikon now includes a new front-end for C programs, named "Kvasir".
 Unlike previous C front-ends, which worked by rewriting source code,
@@ -3591,7 +3595,7 @@ parsed correctly by both the JML tools and ESC/Java2.  (However, the
 "assignable" clause is given a default value; it will be made more accurate
 in a future release.)
 
-## Version 3.0.4 (01 May 2004)
+## Version 3.0.4 (2004-05-01)
 
 Added Annotate as a replacement for MergeEsc.  Annotate inserts
 Daikon-generated invariants into Java source files as ESC/JML/DBC
@@ -3619,7 +3623,7 @@ terminate with an error if the trace file ends in the middle of the
 record.  The last record will simply be ignored.  The dtype-perl script
 is now included in the distribution.
 
-## Version 3.0.3 (01 April 2004)
+## Version 3.0.3 (2004-04-01)
 
 A new optimization was added to Daikon to suppress invariants that
 are implied by other invariants.  Suppressed invariants are neither
@@ -3649,7 +3653,7 @@ The manual was updated to explain how to work-around the use of
 realloc in C programs.  See the "C program requirements" section
 of the user manual for more information.
 
-## Version 3.0.2 (27 February 2004)
+## Version 3.0.2 (2004-02-27)
 
 The environment variables DTRACELIMIT and DTRACELIMITTERMINATE were
 added to dfej.  These allow the size of the output tracefile to be controlled.
@@ -3672,7 +3676,7 @@ were also updated.
 
 The developer manual has been updated with a new "Unit Testing" section.
 
-## Version 3.0.1 (02 February 2004)
+## Version 3.0.1 (2004-02-02)
 
 Three new binary invariants were added to Daikon: square, bitwise subset,
 and divides without remainder.  Each of these is checked both between
@@ -3696,7 +3700,7 @@ file.  It is possible to remove program points that are not referenced in
 the trace file, reflexive invariants, and invariants that are suppressed.
 See the "Command line options" section of the manual for more information.
 
-## Version 3.0.0 (19 December 2003)
+## Version 3.0.0 (2003-12-19)
 
 Daikon version 3 is now the standard distribution.
 
@@ -3735,7 +3739,7 @@ program.  See the manual for details.
 The developers manual has been significantly rewritten for clarity and
 some sections have been added.
 
-## Version 2.5.3 (01 October 2003)
+## Version 2.5.3 (2003-10-01)
 
 The default VarComparability has been changed from none to implicit.
 Decls file may need to be changed to specify the comparability as
@@ -3747,7 +3751,7 @@ enhance clarity.
 
 A number of bugs were fixed, particularly in Daikon version 3 (experimental).
 
-## Version 2.5.2 (03 September 2003)
+## Version 2.5.2 (2003-09-03)
 
 Fixed some Simplify formatting bugs.
 
@@ -3762,7 +3766,7 @@ from the SubSet invariants (SuperSet, and SuperSetFloat).  See the
 information.  These invariants are also documented in the "Invariant
 List" section of the user manual.
 
-## Version 2.5.1 (01 August 2003)
+## Version 2.5.1 (2003-08-01)
 
 Added the LogicalCompare program which compares two sets of invariants
 describing a software module and determines if one set of the
@@ -3796,7 +3800,7 @@ SeqFloatGreaterEqual, etc).  See the "List of Configuration Options"
 section of the user manual for more information.  These invariants are
 also documented in the "Invariant List" section of the user manual.
 
-## Version 2.5.0 (01 July 2003)
+## Version 2.5.0 (2003-07-01)
 
 Daikon now requires JDK 1.4.  If you are still using JDK 1.3, you will
 need to upgrade in order to run Daikon.
@@ -3814,7 +3818,7 @@ of invariants found by Daikon and create a specialized checking
 program that checks only those invariants.  See the "Invariant
 Checker" section of the manual for more information.
 
-## Version 2.4.9 (02 June 2003)
+## Version 2.4.9 (2003-06-02)
 
 Changed the default for Simplify iterations from 1000000 to 1000.
 This should provide reasonable results while being less
@@ -3827,7 +3831,7 @@ Added new command line options for daikon.pl (`--instrument`, `--nogui`,
 `--src`, and `--debug`).  See the "Command line options for daikon.pl"
 section of the manual for more information.
 
-## Version 2.4.8 (13 May 2003)
+## Version 2.4.8 (2003-05-13)
 
 The internal mechanism for formatting output has been enhanced.  There
 is now a single routine (format_using (OutputFormat)) that replaces
@@ -3838,7 +3842,7 @@ new formatting routines.
 Added the capability to use a decls file to the convertcsv.pl script.
 See the usage message of convertcsv.pl for more information.
 
-## Version 2.4.7 (30 April 2003)
+## Version 2.4.7 (2003-04-30)
 
 The perl front end (dfepl) has been significantly enhanced.  An
 additional Perl example has been added.  See the "Perl examples" and
@@ -3848,7 +3852,7 @@ information.
 The manual has been reformatted and edited in a number of areas to improve
 clarity and readability.
 
-## Version 2.4.6 (24 April 2003)
+## Version 2.4.6 (2003-04-24)
 
 Floating-point quantities can be considered equal even if they differ
 slightly (say, due to floating-point roundoff).  Configuration option
@@ -3866,7 +3870,7 @@ a short description of each.  Recall that users can add their own
 Other parts of the manual have been enhanced, such as descriptions of
 variable names and dealing with too-large datasets.
 
-## Version 2.4.5 (1 April 2003)
+## Version 2.4.5 (2003-04-01)
 
 "Dummy invariants" permit properties that are not in Daikon's grammar to be
 output, when they appear as splitting conditions.  It is possible to
@@ -3876,7 +3880,7 @@ the output formats that Daikon supports.
 The manual describes how to deal with contradictory invariants, which
 Daikon might sometimes produce due to a bug or a limitation.
 
-## Version 2.4.4 (2 March 2003)
+## Version 2.4.4 (2003-03-02)
 
 dfec now works with gcc 2.96 (the version that is distributed with Red Hat
 Linux, but which is not an official gcc release).
@@ -3884,16 +3888,16 @@ Linux, but which is not an official gcc release).
 The Context GUI bug that caused it to sometimes print question marks in
 invariants is fixed.
 
-## Version 2.4.3 (1 February 2003)
+## Version 2.4.3 (2003-02-01)
 
 dfej now produces output with program points named in Java, not JVML
 format:  "foo(int, java.lang.String[])", not "foo(I[Ljava/lang/String;)".
 
-## Version 2.4.2 (20 January 2003)
+## Version 2.4.2 (2003-01-20)
 
 Fix several bugs, mostly reported by Tao Xie.
 
-## Version 2.4.1 (1 January 2003)
+## Version 2.4.1 (2003-01-01)
 
 There are two improvements to running Daikon under Windows.  First, Cygwin
 is no longer necessary to run Daikon:  the daikonenv.bat file sets up the
@@ -3901,7 +3905,7 @@ Windows environment to permit Daikon to be run without Cygwin.  Second,
 when running under Cygwin, the cygwin-runner.pl script smooths over
 differences in path conventions between Cygwin and Windows.
 
-## Version 2.4.0 (1 December 2002)
+## Version 2.4.0 (2002-12-01)
 
 Daikon can detect invariants in Perl programs.  See the "Perl examples" and
 "Instrumenting Perl programs" sections of the manual.
@@ -3929,7 +3933,7 @@ $DAIKONDIR/front-end/c/daikon_runtime.h.
 The manual sections on dealing with variable comparability, large .dtrace
 files, and memory exhaustion have been revised and expanded.
 
-## Version 2.3.18 (2 November 2002)
+## Version 2.3.18 (2002-11-02)
 
 Improved directions for building dfec (if you have a license to the EDG
 C/C++ front end).  dfec has also been updated to use EDG 3.0 instead of EDG
@@ -3949,11 +3953,11 @@ Daikon can work over data that comes from sources other than program
 executions; that all exit points must have the same number of variables;
 that "nonsensical" is permitted as a value in a .dtrace file.
 
-## Version 2.3.16 (1 October 2002)
+## Version 2.3.16 (2002-10-01)
 
 Bugfix release.
 
-## Version 2.3.15 (12 September 2002)
+## Version 2.3.15 (2002-09-12)
 
 Discontinued the compiled distribution; now there is only one Daikon
 distribution, the source distribution, which includes both pre-compiled
@@ -3965,7 +3969,7 @@ dfec enhancements:
   added `--flatten-mdas` option
   improved documentation of disambiguation file
 
-## Version 2.3.14 (1 August 2002)
+## Version 2.3.14 (2002-08-01)
 
 CreateSpinfoC program creates splitting conditions via static analysis of C
 programs; this complements CreateSpinfo, which works for Java programs.
@@ -3973,7 +3977,7 @@ programs; this complements CreateSpinfo, which works for Java programs.
 daikon_runtime.h lists many customization variables for the Daikon C
 Runtime.
 
-## Version 2.3.13 (17 July 2002)
+## Version 2.3.13 (2002-07-17)
 
 Fix bug when running from daikon.jar.
 
@@ -3983,12 +3987,12 @@ Manual gives example of use of orig variables, explains what to do when
 Daikon runs slowly, discusses Ajax "too many levels of symbolic links"
 error.
 
-## Version 2.3.12 (11 July 2002)
+## Version 2.3.12 (2002-07-11)
 
 Daikon reports invariants over floating-point numbers.  Previously, it
 silently ignored floating-point numbers.
 
-## Version 2.3.11 (9 July 2002)
+## Version 2.3.11 (2002-07-09)
 
 The runcluster.pl program performs cluster analysis (a machine learning
 technique) to produce splitter info files.  This is in addition to other
@@ -4006,17 +4010,17 @@ The manual emphasizes that dfec only works on ANSI/ISO C programs (that are
 also legal C++ programs), and gives a number of hints for making your C
 programs compliant.
 
-## Version 2.3.10 (10 June 2002)
+## Version 2.3.10 (2002-06-10)
 
 Bugfix release.
 
-## Version 2.3.9 (4 June 2002)
+## Version 2.3.9 (2002-06-04)
 
 Improve dfec documentation: explain more error messages (including array
 bounds errors), add gcc installation instructions, explain uninitialized
 array element processing.
 
-## Version 2.3.8 (10 May 2002)
+## Version 2.3.8 (2002-05-10)
 
 This release coordinates with a new release of the dfec binaries (at
 <https://pag.csail.mit.edu/daikon/download/>).
@@ -4029,7 +4033,7 @@ The Context GUI now supports C programs.
 
 Rearrange distribution to avoid very long file names in tar file.
 
-## Version 2.3.7 (1 May 2002)
+## Version 2.3.7 (2002-05-01)
 
 Rewrite of dfec documentation.  dfec is now easier to use, more robust, and
 supports new options, such as struct instrumentation depth.
@@ -4041,7 +4045,7 @@ Add documentation for CreateSpinfo program.
 Add new configuration options daikon.split.FileCompiler.compiler and
 daikon.split.TimedProcess.compile_wait.
 
-## Version 2.3.6 (5 April 2002)
+## Version 2.3.6 (2002-04-05)
 
 MergeESC tool inserts Daikon output into Java source files as ESC/Java
 comments.
@@ -4058,13 +4062,13 @@ Ajax tool bug fixes.
 
 Improved installation and troubleshooting instructions.
 
-## Version 2.3.5 (1 March 2002)
+## Version 2.3.5 (2002-03-01)
 
 Add `--files_from` command-line argument to Daikon.
 
 Add -a and -l command-line arguments to Diff.
 
-## Version 2.3.4 (17 February 2002)
+## Version 2.3.4 (2002-02-17)
 
 Add four new programs to the distribution:
   `createspinfo.pl` `trace-untruncate` `trace-purge-fns.pl` `trace-purge-vars.pl`
@@ -4076,7 +4080,7 @@ Manual enhancements:
 * Add text about two new GUI filters.
 * Typo fixes.
 
-## Version 2.3.3 (11 February 2002)
+## Version 2.3.3 (2002-02-11)
 
 Add new flags to Diff program.
 
@@ -4088,7 +4092,7 @@ Manual enhancements:
 * Explain more invariant (Daikon output) syntax.
 * Discuss dealing with errors in the external Ajax and Simplify programs.
 
-## Version 2.3.2 (7 December 2001)
+## Version 2.3.2 (2001-12-07)
 
 Support for splitter files that specify conditions to use when detecting
 implications (conditional invariants).
@@ -4100,14 +4104,14 @@ The Daikon Java runtime respects the DTRACEAPPEND environment variable.
 
 dfec requires that gcc be present.
 
-## Version 2.3.1 (8 October 2001)
+## Version 2.3.1 (2001-10-08)
 
 Added Context GUI, which shows relevant invariants in a separate window as
 you browse code in a text editor.
 
 Added many index entries to manual.
 
-## Version 2.3.0 (11 September 2001)
+## Version 2.3.0 (2001-09-11)
 
 Added linear ternary invariants, of the form "z = ax + by + c".
 
