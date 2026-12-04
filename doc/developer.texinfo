@@ -42,13 +42,13 @@
 @center @titlefont{Developer Manual}
 
 @sp 2
-@center Daikon version 5.9.2
+@center Daikon version 5.9.3
 
 @sp 1
 
 @c The following comment is needed to help perl edit the release date.
-@c Print out the Daikon version 5.9.2 release date
-@center November 28, 2026
+@c Print out the Daikon version 5.9.3 release date
+@center December 1, 2026
 
 @sp 5
 @c reads daikon-logo.{eps,pdf} (not .txt, .png, or .jpg, because info
@@ -85,7 +85,7 @@ Copyright @copyright{} 1998-2025
 @top Daikon Invariant Detector Developer Manual
 
 This is the developer manual for the Daikon invariant detector.
-It describes Daikon version 5.9.2, released November 28, 2026.
+It describes Daikon version 5.9.3, released December 1, 2026.
 
 @menu
 * Introduction::
@@ -174,9 +174,10 @@ For more information about compiling Daikon, see the comments in the Makefiles.
 @node    Requirements for compiling Daikon
 @subsection Requirements for compiling Daikon
 
-Note that Daikon can both execute on and process programs built on systems
-with a Java 8 JDK. However, if you wish to compile Daikon you must use Java 11 (or later).
-(Rocky Linux 10 provides only Java 21 and later.)
+Compiling Daikon requires a Java 21 (or later) JDK.  The JDK that compiles
+Daikon determines which JVMs can run it:  JDK 21 through 24 produce class files
+that run on Java 21 or later, but JDK 25 and later produce class files that run
+only on Java 25 or later.
 
 Before compiling Daikon, you need to install some dependencies (that is,
 software used to build Daikon).  For
@@ -231,8 +232,7 @@ File > Import > General > Existing Projects into Workspace
 Choose the @file{java} directory of your Daikon checkout
 
 Project > properties > Java build path:
- libraries : @command{add external jars} everything in the lib/ directory,
-   plus also the @file{tools.jar} file in the @file{lib/} directory of your JDK.
+ libraries : @command{add external jars} everything in the lib/ directory.
    (I'm not sure why, but @command{add jars} doesn't show all @file{.jar}
    files in the directory.)
 
@@ -1773,8 +1773,8 @@ Daikon, @samp{jtb}, and plume.
 @item
 Finally, add the required jars for Daikon by right-clicking on
 the project and selecting the Properties menu.  Select "Java Build
-Path", then "Libraries", then "Add External Jars" and add @file{tools.jar}
-and all @file{.jar} files in @file{daikon/java/lib/}.
+Path", then "Libraries", then "Add External Jars" and add
+all @file{.jar} files in @file{daikon/java/lib/}.
 @end enumerate
 
 Note that if you follow these directions, then
@@ -1996,8 +1996,9 @@ A clone of
 
 @item
 Environment variable @env{JAVA_HOME} must be set to the appropriate JDK installation.
-For now, this should be a current version of JDK 11. If the default JDK on your
-system is not JDK 11, you will also need to add @file{$@{JAVA_HOME@}/bin} to your @env{PATH}.
+It should be a current version of JDK 21, because the release check requires
+that every class file of the release runs on JDK 21.  If the default JDK on your
+system is not JDK 21, you will also need to add @file{$@{JAVA_HOME@}/bin} to your @env{PATH}.
 See the example in the next section.
 
 @item
@@ -2014,15 +2015,13 @@ Optionally, set environment variable @env{BIBDIR} to a clone of
 
 @need 1000
 Get a fresh copy of your Bash shell (e.g., log out and log back in), then
-run the following bash commands.  Note that your system may no longer have
-JDK 11 installed. If you do not have a local
-copy, one can be found at @file{/homes/gws/markro/jdk-11.0.22}.
-In any case, adjust environment variables below as necessary.
+run the following bash commands.  Adjust the environment variables below as
+necessary.
 @c DAIKONDIR is necessary only for the instructions in this file.
 @c Maybe use a different environment variable?
 @example
 export DAIKONDIR=$inv/daikon
-export JAVA_HOME=/usr/lib/jvm/java-11
+export JAVA_HOME=/usr/lib/jvm/java-21
 export PATH=$@{JAVA_HOME@}/bin:$@{PATH@}
 unset CHECKERFRAMEWORK
 @end example
@@ -2087,7 +2086,8 @@ complete overnight.
 @need 1000
 @item
 Edit the @file{doc/CHANGELOG.md} file to indicate what has changed
-in this version.  A good way to determine what has changed is to diff
+in this version.  Write the release date in the version's heading in the form
+YYYY-MM-DD, as in @samp{## Version 5.9.2 (2026-12-01)}.  A good way to determine what has changed is to diff
 the Texinfo source files in the @file{doc/} directory against the previous
 versions:
 
@@ -2291,10 +2291,7 @@ export TODAY='November 1, 2013'
 
 @need 1000
 Now, update the appropriate files with the date and version number
-of the release and commit these changes back to the repository: @*
-(WARNING: This step uses a tool that is no longer supported on JDK 11.
-You must switch to a different bash shell running at least JDK 17 for
-this step only. Switch back to your original bash shell afterwards.)
+of the release and commit these changes back to the repository:
 
 @example
 make update-run-google-java-format && make update-and-commit-version
@@ -2330,7 +2327,7 @@ cd /tmp/$@{USER@}/stage-daikon
 git clone --depth=1 https://github.com/codespecs/daikon
 cd daikon
 export DAIKONDIR=`pwd`
-export JAVA_HOME=/usr/lib/jvm/java-11
+export JAVA_HOME=/usr/lib/jvm/java-21
 export PATH=$@{JAVA_HOME@}/bin:$@{PATH@}
 unset CHECKERFRAMEWORK
 make compile && make staging
@@ -2535,10 +2532,7 @@ Success is indicated by invariant output being written to the screen.
 
 @need 1000
 @item
-Commit changes back to the repository: @*
-(WARNING: This step uses a tool that is no longer supported on JDK 11.
-You must switch to a different bash shell running at least JDK 17 for
-this step only. Switch back to your original bash shell afterwards.)
+Commit changes back to the repository:
 
 @example
 cd $@{DAIKONDIR@}

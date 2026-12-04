@@ -4,7 +4,9 @@ package daikon;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.AbstractCollection;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
@@ -130,6 +132,95 @@ public final class Quant {
       itor.next();
     }
     return itor.next();
+  }
+
+  /**
+   * Returns the value of the given member of the given object. The member is a field, or a
+   * zero-argument method such as {@code toString()}. A field can be declared in the object's class
+   * or in a superclass, and a method also in an interface; neither needs to be public. If the
+   * object is a {@code Class}, a field member is a static field of that class or of a superclass.
+   *
+   * <p>This method calls the method that {@code member} names, so it is side-effect-free only if
+   * that method is.
+   *
+   * @param object an object, or a class whose static field to read
+   * @param member a field name such as "x", or a method name followed by "()" such as "toString()"
+   * @return the value of the field, or the result of calling the method
+   * @throws Exception if the object has no such member, the member is inaccessible, or the method
+   *     throws an exception
+   */
+  private static @Nullable Object getMember(Object object, String member) throws Exception {
+    if (member.endsWith("()")) {
+      Method method = findMethod(object.getClass(), member.substring(0, member.length() - 2));
+      return method.invoke(object);
+    }
+    Field field =
+        findField((object instanceof Class<?>) ? (Class<?>) object : object.getClass(), member);
+    field.setAccessible(true);
+    return field.get(object);
+  }
+
+  /**
+   * Returns the field with the given name that is declared in the given class or in its nearest
+   * superclass that declares such a field.
+   *
+   * @param cls a class
+   * @param name the name of a field of the class
+   * @return the field with the given name
+   * @throws NoSuchFieldException if neither the class nor any superclass declares such a field
+   */
+  private static Field findField(Class<?> cls, String name) throws NoSuchFieldException {
+    for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
+      try {
+        return c.getDeclaredField(name);
+      } catch (NoSuchFieldException e) {
+        // Look in the superclass.
+      }
+    }
+    throw new NoSuchFieldException(name + " in " + cls.getName());
+  }
+
+  /**
+   * Returns the zero-argument method with the given name that is declared in the given class, in
+   * one of its superclasses, or in one of its superinterfaces, nearest first, and that has been
+   * made accessible. A declaration that cannot be made accessible, such as one in a non-public JDK
+   * class like the class of {@code List.of(1, 2)}, is skipped in favor of a later one that it
+   * overrides, such as {@code List.size()}.
+   *
+   * @param cls a class
+   * @param name the name of a zero-argument method of the class
+   * @return the accessible method with the given name
+   * @throws NoSuchMethodException if no accessible declaration of such a method exists
+   */
+  private static Method findMethod(Class<?> cls, String name) throws NoSuchMethodException {
+    // The class and its superclasses, nearest first, followed by their superinterfaces.
+    List<Class<?>> types = new ArrayList<>();
+    for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
+      types.add(c);
+    }
+    for (int i = 0; i < types.size(); i++) {
+      for (Class<?> iface : types.get(i).getInterfaces()) {
+        if (!types.contains(iface)) {
+          types.add(iface);
+        }
+      }
+    }
+    for (Class<?> type : types) {
+      Method method;
+      try {
+        method = type.getDeclaredMethod(name);
+      } catch (NoSuchMethodException e) {
+        continue;
+      }
+      try {
+        method.setAccessible(true);
+        return method;
+      } catch (RuntimeException e) {
+        // The type is in a module that is not open to Daikon.  Look for a declaration that this
+        // one overrides.
+      }
+    }
+    throw new NoSuchMethodException(name + "() in " + cls.getName());
   }
 
   /** True iff the sequence contains no null elements. */
