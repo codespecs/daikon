@@ -12,7 +12,7 @@ import typequals.prototype.qual.Prototype;
 /**
  * Indicates that all the non-null elements of an array of strings are dates in MM/DD/YYYY format,
  * as defined by {@link IsDateMMDDYYYY}. Prints as {@code All the elements of x are dates in
- * MM/DD/YYYY format}.
+ * MM/DD/YYYY format (separator: /, -, or .)}.
  */
 public class SequenceStringElementsAreDateMMDDYYYY extends SingleStringSequenceEltsMatch {
 
@@ -76,6 +76,6 @@ public class SequenceStringElementsAreDateMMDDYYYY extends SingleStringSequenceE
     if (format != OutputFormat.DAIKON) {
       return format_unimplemented(format);
     }
-    return "All the elements of " + var().name() + " are dates in MM/DD/YYYY format";
+    return "All the elements of " + var().name() + " are dates in MM/DD/YYYY format (separator: /, -, or .)";
   }
 }
