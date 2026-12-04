@@ -317,40 +317,40 @@ end
 
 daikon.inv.unary.string.dates.IsDateDDMMYYYY
 string
-add: "25/12/2020"; no_change; a is a date in DD/MM/YYYY format
-add: "29.02.2020"; no_change; a is a date in DD/MM/YYYY format
-add: "31-01-1999"; no_change; a is a date in DD/MM/YYYY format
-add: "05/06/2050"; no_change; a is a date in DD/MM/YYYY format
-check: "29/02/2021"; falsified; a is a date in DD/MM/YYYY format
-check: "31/04/2020"; falsified; a is a date in DD/MM/YYYY format
-check: "12/25/2020"; falsified; a is a date in DD/MM/YYYY format
-check: "25/12/2051"; falsified; a is a date in DD/MM/YYYY format
-check: "25/12/1899"; falsified; a is a date in DD/MM/YYYY format
-check: "5/6/2020"; falsified; a is a date in DD/MM/YYYY format
+add: "25/12/2020"; no_change; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+add: "29.02.2020"; no_change; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+add: "31-01-1999"; no_change; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+add: "05/06/2050"; no_change; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+check: "29/02/2021"; falsified; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+check: "31/04/2020"; falsified; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+check: "12/25/2020"; falsified; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+check: "25/12/2051"; falsified; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+check: "25/12/1899"; falsified; a is a date in DD/MM/YYYY format (separator: /, -, or .)
+check: "5/6/2020"; falsified; a is a date in DD/MM/YYYY format (separator: /, -, or .)
 end
 
 daikon.inv.unary.string.dates.IsDateMMDDYYYY
 string
-add: "12/25/2020"; no_change; a is a date in MM/DD/YYYY format
-add: "02-29-2000"; no_change; a is a date in MM/DD/YYYY format
-add: "01.31.1999"; no_change; a is a date in MM/DD/YYYY format
-check: "02/29/1900"; falsified; a is a date in MM/DD/YYYY format
-check: "04/31/2020"; falsified; a is a date in MM/DD/YYYY format
-check: "25/12/2020"; falsified; a is a date in MM/DD/YYYY format
+add: "12/25/2020"; no_change; a is a date in MM/DD/YYYY format (separator: /, -, or .)
+add: "02-29-2000"; no_change; a is a date in MM/DD/YYYY format (separator: /, -, or .)
+add: "01.31.1999"; no_change; a is a date in MM/DD/YYYY format (separator: /, -, or .)
+check: "02/29/1900"; falsified; a is a date in MM/DD/YYYY format (separator: /, -, or .)
+check: "04/31/2020"; falsified; a is a date in MM/DD/YYYY format (separator: /, -, or .)
+check: "25/12/2020"; falsified; a is a date in MM/DD/YYYY format (separator: /, -, or .)
 end
 
 daikon.inv.unary.string.dates.IsDateYYYYMMDD
 string
-add: "2020-12-25"; no_change; a is a date in YYYY-MM-DD format
-add: "20200229"; no_change; a is a date in YYYY-MM-DD format
-add: "1999/01/31"; no_change; a is a date in YYYY-MM-DD format
-add: "2050.06.30"; no_change; a is a date in YYYY-MM-DD format
-check: "2021-02-29"; falsified; a is a date in YYYY-MM-DD format
-check: "20210431"; falsified; a is a date in YYYY-MM-DD format
-check: "2020-13-01"; falsified; a is a date in YYYY-MM-DD format
-check: "2020-12-25T00:00"; falsified; a is a date in YYYY-MM-DD format
-check: "2020-12/25"; falsified; a is a date in YYYY-MM-DD format
-check: "2020-1-05"; falsified; a is a date in YYYY-MM-DD format
+add: "2020-12-25"; no_change; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+add: "20200229"; no_change; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+add: "1999/01/31"; no_change; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+add: "2050.06.30"; no_change; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+check: "2021-02-29"; falsified; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+check: "20210431"; falsified; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+check: "2020-13-01"; falsified; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+check: "2020-12-25T00:00"; falsified; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+check: "2020-12/25"; falsified; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+check: "2020-1-05"; falsified; a is a date in YYYY-MM-DD format (separator: -, /, ., or none)
 end
 
 daikon.inv.unary.string.dates.IsTimeOfDay
@@ -431,20 +431,20 @@ end
 
 daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateDDMMYYYY
 string_array
-add: [ "25/12/2020" "29.02.2020" ]; no_change; All the elements of a[] are dates in DD/MM/YYYY format
-check: [ "25/12/2020" "29/02/2021" ]; falsified; All the elements of a[] are dates in DD/MM/YYYY format
+add: [ "25/12/2020" "29.02.2020" ]; no_change; All the elements of a[] are dates in DD/MM/YYYY format (separator: /, -, or .)
+check: [ "25/12/2020" "29/02/2021" ]; falsified; All the elements of a[] are dates in DD/MM/YYYY format (separator: /, -, or .)
 end
 
 daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateMMDDYYYY
 string_array
-add: [ "12/25/2020" "02-29-2000" ]; no_change; All the elements of a[] are dates in MM/DD/YYYY format
-check: [ "12/25/2020" "04/31/2020" ]; falsified; All the elements of a[] are dates in MM/DD/YYYY format
+add: [ "12/25/2020" "02-29-2000" ]; no_change; All the elements of a[] are dates in MM/DD/YYYY format (separator: /, -, or .)
+check: [ "12/25/2020" "04/31/2020" ]; falsified; All the elements of a[] are dates in MM/DD/YYYY format (separator: /, -, or .)
 end
 
 daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMMDD
 string_array
-add: [ "2020-12-25" "20200229" ]; no_change; All the elements of a[] are dates in YYYY-MM-DD format
-check: [ "2020-12-25" "2021-02-29" ]; falsified; All the elements of a[] are dates in YYYY-MM-DD format
+add: [ "2020-12-25" "20200229" ]; no_change; All the elements of a[] are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+check: [ "2020-12-25" "2021-02-29" ]; falsified; All the elements of a[] are dates in YYYY-MM-DD format (separator: -, /, ., or none)
 end
 
 daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDay

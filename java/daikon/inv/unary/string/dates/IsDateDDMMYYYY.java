@@ -12,7 +12,8 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that the value of a string variable is always a date in the format DD/MM/YYYY,
- * DD-MM-YYYY, or DD.MM.YYYY. Prints as {@code x is a date in DD/MM/YYYY format}.
+ * DD-MM-YYYY, or DD.MM.YYYY. Prints as {@code x is a date in DD/MM/YYYY format (separator: /,
+ * -, or .)}.
  *
  * <p>The date must exist (for example, it is not February 30), and its year must be from 1900 to
  * 2050.
@@ -90,7 +91,7 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
         // ESC/Java and Simplify cannot reason about string contents.
         return format_unimplemented(format);
       case DAIKON:
-        return var().name() + " is a date in DD/MM/YYYY format";
+        return var().name() + " is a date in DD/MM/YYYY format (separator: /, -, or .)";
       case DBCJAVA:
       case JAVA:
       case JML:
