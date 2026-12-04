@@ -48,6 +48,14 @@ Daikon:
   had an effect only for version 1 files.
 * `--ppt-select-pattern` and `--ppt-omit-pattern` apply consistently to the
   invariants that Daikon prints, including combined exit points.
+* Daikon supports the following new invariants, over strings and sequences of
+  strings; all of them are enabled by default:
+  * IsUrl
+  * IsNumeric
+  * IsEmail
+  * SequenceStringElementsAreUrl
+  * SequenceStringElementsAreNumeric
+  * SequenceStringElementsAreEmail
 
 Scripts:
 
