@@ -84,10 +84,10 @@ public class OperandStack24 implements Cloneable {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof OperandStack24)) {
+    if (!(o instanceof OperandStack24 other)) {
       return false;
     }
-    final OperandStack24 other = (OperandStack24) o;
+
     if (this.stack.size() != other.stack.size()) {
       return false;
     }

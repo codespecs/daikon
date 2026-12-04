@@ -859,11 +859,9 @@ public abstract class CLASSNAME extends SUPERCLASS {
       // you know this invariant of the form "x % y == 0" is obvious.
       for(Invariant inv : ppt2.invs) {
         #if defined(TYPEDOUBLE)
-        if (inv instanceof LinearBinaryFloat) {
-          LinearBinaryFloat linv = (LinearBinaryFloat) inv;
+        if (inv instanceof LinearBinaryFloat linv) {
         #else
-        if (inv instanceof LinearBinary) {
-          LinearBinary linv = (LinearBinary) inv;
+        if (inv instanceof LinearBinary linv) {
         #endif
 
           // General form for linear binary: a*x + b*y + c == 0,

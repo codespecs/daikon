@@ -257,10 +257,10 @@ public class ExtractConsequent {
     // Maps a variable's name to the value that some invariant in invs gives it.
     Map<String, Object> values = new HashMap<>();
     for (Invariant inv : invs) {
-      if (!(inv instanceof OneOf)) {
+      if (!(inv instanceof OneOf oneOf)) {
         continue;
       }
-      OneOf oneOf = (OneOf) inv;
+
       if (oneOf.num_elts() != 1) {
         continue;
       }
@@ -283,8 +283,8 @@ public class ExtractConsequent {
    * @return true if the values are equal
    */
   private static boolean sameValue(Object v1, Object v2) {
-    if (v1 instanceof Double && v2 instanceof Double) {
-      return Global.fuzzy.eq((Double) v1, (Double) v2);
+    if (v1 instanceof Double d1 && v2 instanceof Double d2) {
+      return Global.fuzzy.eq(d1, d2);
     }
     return v1.equals(v2);
   }
@@ -363,8 +363,8 @@ public class ExtractConsequent {
   static boolean isLegalForBooleans(Invariant inv) {
     VarInfo[] vis = inv.ppt.var_infos;
     // OneOfScalar is the only scalar invariant that formats a boolean specially, as "b == true".
-    if (inv instanceof OneOfScalar) {
-      return ((OneOfScalar) inv).is_boolean() == isBoolean(vis[0]);
+    if (inv instanceof OneOfScalar oneOfScalar) {
+      return oneOfScalar.is_boolean() == isBoolean(vis[0]);
     }
     if (inv instanceof IntEqual || inv instanceof IntNonEqual) {
       // "b == i" is not legal Java if exactly one of the operands is a boolean.
@@ -615,8 +615,7 @@ public class ExtractConsequent {
   }
 
   private static boolean contains_constant_non_012(Invariant inv) {
-    if (inv instanceof OneOfScalar) {
-      OneOfScalar oneof = (OneOfScalar) inv;
+    if (inv instanceof OneOfScalar oneof) {
       // TODO: isInteresting has been removed.  Do we need to deal with it specially here?
       // OneOf invariants that indicate a small set ( > 1 element) of
       // possible values are not interesting, and have already been

@@ -153,8 +153,7 @@ public abstract class DaikonWriter {
     String fullname;
     Class<?>[] params;
     Class<?> declaring_class = member.getDeclaringClass();
-    if (member instanceof Method) {
-      Method method = (Method) member;
+    if (member instanceof Method method) {
       fullname = declaring_class.getName() + "." + method.getName();
       params = method.getParameterTypes();
     } else {

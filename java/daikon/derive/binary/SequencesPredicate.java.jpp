@@ -123,16 +123,16 @@ public final class CLASSNAME extends BinaryDerivation {
       length2 = 0;
     }
 
-    if (val1 instanceof PRIMITIVE[]) {
-      length1 = ((PRIMITIVE[]) val1).length;
+    if (val1 instanceof PRIMITIVE[] array) {
+      length1 = array.length;
     }
 
-    if (val2 instanceof PRIMITIVE[]) {
-      length2 = ((PRIMITIVE[]) val2).length;
+    if (val2 instanceof PRIMITIVE[] array) {
+      length2 = array.length;
     }
 
-    if (val1 instanceof Object[]) {
-      length1 = ((Object[]) val1).length;
+    if (val1 instanceof Object[] array) {
+      length1 = array.length;
     }
 
     assert val2 == null || val2 instanceof PRIMITIVE[];
@@ -176,9 +176,8 @@ public final class CLASSNAME extends BinaryDerivation {
       }
     }
 
-    if (val1 instanceof PRIMITIVE[]) {
+    if (val1 instanceof PRIMITIVE[] values) {
       PRIMITIVE[] result = new PRIMITIVE[count];
-      PRIMITIVE[] values = (PRIMITIVE[]) val1;
       int j = 0;
       for (int i = 0; i < length1; i++) {
         if ((predicate[i] == choose) ^ !keep) {
@@ -187,9 +186,8 @@ public final class CLASSNAME extends BinaryDerivation {
         }
       }
       return new ValueAndModified(Intern.intern(result), mod);
-    } else if (val1 instanceof Object[]) {
+    } else if (val1 instanceof @Interned Object[] values) {
       @Interned Object[] result = new @Interned Object[count];
-      @Interned Object[] values = (@Interned Object[]) val1;
       int j = 0;
       for (int i = 0; i < length1; i++) {
         if ((predicate[i] == choose) ^ !keep) {
@@ -226,8 +224,7 @@ public final class CLASSNAME extends BinaryDerivation {
   @Override
   public boolean isSameFormula(Derivation other) {
     // For Toh (tohn) to do.
-    if (other instanceof CLASSNAME) {
-      CLASSNAME o = (CLASSNAME) other;
+    if (other instanceof CLASSNAME o) {
       return o.var1().equals(var1()) && o.var2().equals(var2()) && choose == o.choose;
     }
     return false;

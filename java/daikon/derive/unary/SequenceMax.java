@@ -32,14 +32,12 @@ public final class SequenceMax extends UnaryDerivation {
     if (val == null) {
       return ValueAndModified.MISSING_NONSENSICAL;
     }
-    if (val instanceof long[]) {
-      long[] val_array = (long[]) val;
+    if (val instanceof long[] val_array) {
       if (val_array.length == 0) {
         return ValueAndModified.MISSING_NONSENSICAL;
       }
       return new ValueAndModified(Intern.internedLong(ArraysPlume.max(val_array)), source_mod);
-    } else if (val instanceof double[]) {
-      double[] val_array = (double[]) val;
+    } else if (val instanceof double[] val_array) {
       if (val_array.length == 0) {
         return ValueAndModified.MISSING_NONSENSICAL;
       }

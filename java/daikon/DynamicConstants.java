@@ -203,10 +203,10 @@ public class DynamicConstants implements Serializable {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied Constant this, @GuardSatisfied @Nullable Object obj) {
-      if (!(obj instanceof Constant)) {
+      if (!(obj instanceof Constant c)) {
         return false;
       }
-      Constant c = (Constant) obj;
+
       return c.vi == vi;
     }
 

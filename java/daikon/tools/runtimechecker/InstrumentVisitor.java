@@ -838,8 +838,7 @@ public class InstrumentVisitor extends DepthFirstVisitor {
       // Left and right shifts are formatted properly by Daikon,
       // but as of 2/6/2005, a JTB bug prevents them from being
       // inserted into code.
-      if (inv instanceof FunctionBinary) {
-        FunctionBinary fb = (FunctionBinary) inv;
+      if (inv instanceof FunctionBinary fb) {
         if (fb.isLshift() || fb.isRshiftSigned() || fb.isRshiftUnsigned()) {
           // System.err.println("Warning: shift operation skipped: " +
           // inv.format_using(OutputFormat.JAVA));

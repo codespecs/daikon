@@ -405,10 +405,10 @@ public class DeclWriter extends DaikonWriter implements ComparabilityProvider {
     @EnsuresNonNullIf(result = true, expression = "#1")
     @Pure
     public boolean equals(@GuardSatisfied VarRelation this, @GuardSatisfied @Nullable Object o) {
-      if (!(o instanceof VarRelation) || (o == null)) {
+      if (!(o instanceof VarRelation vr) || (o == null)) {
         return false;
       }
-      VarRelation vr = (VarRelation) o;
+
       return (vr.parent_ppt_name.equals(parent_ppt_name)
           && (((vr.local_variable == null) && local_variable == null)
               || ((vr.local_variable != null) && vr.local_variable.equals(local_variable))));

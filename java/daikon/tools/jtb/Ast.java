@@ -319,8 +319,8 @@ public class Ast {
   public static @BinaryName String getClassName(Node d) {
 
     ClassOrInterfaceDeclaration n =
-        (d instanceof ClassOrInterfaceDeclaration)
-            ? (ClassOrInterfaceDeclaration) d
+        (d instanceof ClassOrInterfaceDeclaration classOrInterfaceDeclaration)
+            ? classOrInterfaceDeclaration
             : (ClassOrInterfaceDeclaration) Ast.getParent(ClassOrInterfaceDeclaration.class, d);
 
     String packageName;

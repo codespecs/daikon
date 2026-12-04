@@ -536,8 +536,8 @@ public class CLASSNAME extends SUPERCLASS {
   public static @Nullable CLASSNAME find(PptSlice ppt) {
     assert ppt.arity() == 2;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof CLASSNAME) {
-        return (CLASSNAME) inv;
+      if (inv instanceof CLASSNAME result) {
+        return result;
       }
     }
     return null;
@@ -666,8 +666,7 @@ public class CLASSNAME extends SUPERCLASS {
         System.out.println("Slice var =" + slice.var_infos[0]);
         for (Invariant superinv : slice.invs) {
           System.out.println("Inv = " + superinv);
-          if (superinv instanceof ELTONEOF) {
-            ELTONEOF eltinv = (ELTONEOF) superinv;
+          if (superinv instanceof ELTONEOF eltinv) {
             if (eltinv.num_elts() > 0) {
               inv.log(" obvious because of %s", eltinv.format());
               return true;
@@ -682,16 +681,15 @@ public class CLASSNAME extends SUPERCLASS {
       PptSlice1 slice = ppt_parent.findSlice(subvar);
       if (slice != null) {
         for (Invariant subinv : slice.invs) {
-          if (subinv instanceof ONEOFSEQUENCE) {
-            ONEOFSEQUENCE seqinv = (ONEOFSEQUENCE) subinv;
+          if (subinv instanceof ONEOFSEQUENCE seqinv) {
             if (seqinv.num_elts() == 1) {
               Object elt = seqinv.elt();
-              if (elt instanceof long[] && ((long[]) elt).length == 0) {
+              if (elt instanceof long[] array && array.length == 0) {
                 Debug.log(debug, inv.getClass(), inv.ppt, vis,
                                 "ObvSubSeq- True from subvar being []");
                 return true;
               }
-              if (elt instanceof double[] && ((double[]) elt).length == 0) {
+              if (elt instanceof double[] array && array.length == 0) {
                 inv.log("ObvSubSeq- True from subvar being []");
                 return true;
               }

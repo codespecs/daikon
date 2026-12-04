@@ -381,8 +381,8 @@ public class CLASSNAME extends SUPERCLASS {
   public static @Nullable CLASSNAME find(PptSlice ppt) {
     assert ppt.arity() == 1;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof CLASSNAME) {
-        return (CLASSNAME) inv;
+      if (inv instanceof CLASSNAME result) {
+        return result;
       }
     }
     return null;
@@ -484,8 +484,8 @@ public class CLASSNAME extends SUPERCLASS {
       // Find the slice with the full sequence, check for an invariant of this type
       PptSlice sliceToCheck;
 
-      if (deriv instanceof SequenceScalarSubsequence) {
-        sliceToCheck = ppt.parent.findSlice(((SequenceScalarSubsequence)deriv).seqvar());
+      if (deriv instanceof SequenceScalarSubsequence subseq) {
+        sliceToCheck = ppt.parent.findSlice(subseq.seqvar());
       } else {
         sliceToCheck = ppt.parent.findSlice(((SequenceFloatSubsequence)deriv).seqvar());
       }

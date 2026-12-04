@@ -1587,14 +1587,14 @@ public class PptTopLevel extends Ppt {
       UpperBound ub = null;
       UpperBoundFloat ubf = null;
       for (Invariant inv : slice.invs) {
-        if (inv instanceof LowerBound) {
-          lb = (LowerBound) inv;
-        } else if (inv instanceof LowerBoundFloat) {
-          lbf = (LowerBoundFloat) inv;
-        } else if (inv instanceof UpperBound) {
-          ub = (UpperBound) inv;
-        } else if (inv instanceof UpperBoundFloat) {
-          ubf = (UpperBoundFloat) inv;
+        if (inv instanceof LowerBound lowerBound) {
+          lb = lowerBound;
+        } else if (inv instanceof LowerBoundFloat lowerBoundFloat) {
+          lbf = lowerBoundFloat;
+        } else if (inv instanceof UpperBound upperBound) {
+          ub = upperBound;
+        } else if (inv instanceof UpperBoundFloat upperBoundFloat) {
+          ubf = upperBoundFloat;
         }
       }
       if ((lb != null) && (ub != null)) {
@@ -3348,10 +3348,10 @@ public class PptTopLevel extends Ppt {
 
   /** Mark an invariant as redundant. */
   private void flagRedundant(Invariant inv) {
-    if (inv instanceof Equality) {
+    if (inv instanceof Equality equality) {
       // Equality is not represented with a permanent invariant
       // object, so store the canonical variable instead.
-      redundant_invs_equality.add(((Equality) inv).leader());
+      redundant_invs_equality.add(equality.leader());
     } else {
       redundant_invs.add(inv);
     }

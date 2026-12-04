@@ -733,10 +733,10 @@ public class DCInstrument24 {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied MethodDef this, @GuardSatisfied @Nullable Object obj) {
-      if (!(obj instanceof MethodDef)) {
+      if (!(obj instanceof MethodDef md)) {
         return false;
       }
-      MethodDef md = (MethodDef) obj;
+
       return equals(md.name, md.arg_types);
     }
 
