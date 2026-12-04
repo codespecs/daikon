@@ -23,7 +23,6 @@ import daikon.plumelib.util.WeakIdentityHashMap;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.UnsupportedEncodingException;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -2467,24 +2466,14 @@ public final class DCRuntime implements ComparabilityProvider {
    * @param indent how many spaces to indent each line
    * @return a string representation of {@code dvsets}
    */
-  @SuppressWarnings("JdkObsolete") // Charset overload needs Java 10+; Daikon supports 8
   static String dvSetsToString(List<DVSet> dvsets, int indent) {
-    // On Java 11, do
-    //   ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    //   try (PrintStream ps = new PrintStream(baos, true, StandardCharsets.UTF_8)) {
-    //   ...
-    //   return baos.toString(StandardCharsets.UTF_8);
-    // and drop the catch clause.
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    String utf8 = StandardCharsets.UTF_8.name();
-    try (PrintStream ps = new PrintStream(baos, true, utf8)) {
+    try (PrintStream ps = new PrintStream(baos, true, StandardCharsets.UTF_8)) {
       for (DVSet dvset : dvsets) {
         ps.println(StringsPlume.indentLines(indent, dvset.toStringWithIdentityHashCode()));
       }
-      return baos.toString(utf8);
-    } catch (UnsupportedEncodingException e) {
-      throw new Error(e);
     }
+    return baos.toString(StandardCharsets.UTF_8);
   }
 
   /**
@@ -3113,7 +3102,7 @@ public final class DCRuntime implements ComparabilityProvider {
     Throwable stack = new Throwable("caller");
     StackTraceElement[] ste_arr = stack.getStackTrace();
     StackTraceElement ste = ste_arr[2];
-    // If JDK 11 runtime transfer method, need to skip another level.
+    // If the caller is a method of the java.lang.DCRuntime transfer class, skip another level.
     if (ste.getClassName().equals("java.lang.DCRuntime")) {
       ste = ste_arr[3];
     }

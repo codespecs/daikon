@@ -304,39 +304,31 @@ public class DynComp {
     cmdlist.add(
         "-Xmx" + (int) Math.ceil(java.lang.Runtime.getRuntime().maxMemory() / 1073741824.0) + "G");
 
-    if (!Runtime.isJava9orLater()) {
-      if (!no_jdk) {
-        // prepend to rather than replace boot classpath
-        // If daikonPath is nonempty, it starts with a pathSeparator.
-        cmdlist.add("-Xbootclasspath/p:" + rt_file + daikonPath);
-      }
-    } else {
-      // allow DCRuntime to make reflective access to java.land.Object.clone() without a warning
-      cmdlist.add("--add-opens");
-      cmdlist.add("java.base/java.lang=ALL-UNNAMED");
+    // allow DCRuntime to make reflective access to java.land.Object.clone() without a warning
+    cmdlist.add("--add-opens");
+    cmdlist.add("java.base/java.lang=ALL-UNNAMED");
+    if (Runtime.isJava24orLater()) {
+      // needed to eliminate warning for JNI access to native code
+      cmdlist.add("--enable-native-access=ALL-UNNAMED");
+    }
+    if (!no_jdk) {
+      // If we are processing JDK classes, then we need our code on the boot classpath as well.
+      // Otherwise, references to DCRuntime from the JDK would fail.
+      // If daikonPath is nonempty, it starts with a pathSeparator.
+      cmdlist.add("-Xbootclasspath/a:" + rt_file + daikonPath);
+      // allow java.base to access daikon.jar (for instrumentation runtime)
+      cmdlist.add("--add-reads");
+      cmdlist.add("java.base=ALL-UNNAMED");
+      // allow DCRuntime to make reflective access to sun.util.locale (equals_dcomp_instrumented)
+      cmdlist.add("--add-exports");
+      cmdlist.add("java.base/sun.util.locale=ALL-UNNAMED");
       if (Runtime.isJava24orLater()) {
-        // needed to eliminate warning for JNI access to native code
-        cmdlist.add("--enable-native-access=ALL-UNNAMED");
+        cmdlist.add("--add-opens");
+        cmdlist.add("java.base/sun.util.resources=ALL-UNNAMED");
       }
-      if (!no_jdk) {
-        // If we are processing JDK classes, then we need our code on the boot classpath as well.
-        // Otherwise, references to DCRuntime from the JDK would fail.
-        // If daikonPath is nonempty, it starts with a pathSeparator.
-        cmdlist.add("-Xbootclasspath/a:" + rt_file + daikonPath);
-        // allow java.base to access daikon.jar (for instrumentation runtime)
-        cmdlist.add("--add-reads");
-        cmdlist.add("java.base=ALL-UNNAMED");
-        // allow DCRuntime to make reflective access to sun.util.locale (equals_dcomp_instrumented)
-        cmdlist.add("--add-exports");
-        cmdlist.add("java.base/sun.util.locale=ALL-UNNAMED");
-        if (Runtime.isJava24orLater()) {
-          cmdlist.add("--add-opens");
-          cmdlist.add("java.base/sun.util.resources=ALL-UNNAMED");
-        }
-        // replace default java.base with our instrumented version
-        cmdlist.add("--patch-module");
-        cmdlist.add("java.base=" + rt_file);
-      }
+      // replace default java.base with our instrumented version
+      cmdlist.add("--patch-module");
+      cmdlist.add("java.base=" + rt_file);
     }
 
     cmdlist.add(String.format("-javaagent:%s=%s", premain, premain_args));

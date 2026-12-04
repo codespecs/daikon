@@ -29,7 +29,6 @@ import org.checkerframework.checker.nullness.qual.KeyFor;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.signature.qual.ClassGetName;
 import org.plumelib.reflection.ReflectionPlume;
-import org.plumelib.util.CollectionsPlume;
 import org.plumelib.util.FilesPlume;
 import org.plumelib.util.MapsP;
 
@@ -214,8 +213,8 @@ public class ParameterDoclet implements Doclet {
     }
 
     /**
-     * Returns true if the given variable (that represents a configuration option) should be included
-     * in this section.
+     * Returns true if the given variable (that represents a configuration option) should be
+     * included in this section.
      *
      * @param fullConfigName the fully-qualified name of a Daikon configuration variable (no
      *     "dkconfig_")

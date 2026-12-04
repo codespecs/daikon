@@ -1,5 +1,7 @@
 package daikon.split;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -336,16 +338,14 @@ public final class FileCompiler {
     boolean timedOut = executor.isFailure(exitValue) && watchdog.killedProcess();
 
     try {
-      @SuppressWarnings("DefaultCharset") // toString(Charset) was introduced in Java 10
-      String compile_errors_tmp = errStream.toString();
+      String compile_errors_tmp = errStream.toString(UTF_8);
       compile_errors = compile_errors_tmp;
     } catch (RuntimeException e) {
       throw new Error("Exception getting process error output", e);
     }
 
     try {
-      @SuppressWarnings("DefaultCharset") // toString(Charset) was introduced in Java 10
-      String compile_output_tmp = outStream.toString();
+      String compile_output_tmp = outStream.toString(UTF_8);
       compile_output = compile_output_tmp;
     } catch (RuntimeException e) {
       throw new Error("Exception getting process standard output", e);

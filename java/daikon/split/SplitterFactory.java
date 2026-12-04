@@ -51,12 +51,8 @@ public class SplitterFactory {
    * String. Specifies which Java compiler is used to compile Splitters. This can be the full path
    * name or whatever is used on the command line. Uses the current classpath.
    */
-  public static String dkconfig_compiler
-      // "-source 8 -target 8" is a hack for when using a Java 9+ compiler but
-      // a Java 8 runtime.  A better solution would be to add
-      // these command-line arguments only when running
-      // SplitterFactoryTestUpdater, but that program does not support that.
-      = "javac -nowarn -source 8 -target 8 -classpath " + System.getProperty("java.class.path");
+  public static String dkconfig_compiler =
+      "javac -nowarn -classpath " + System.getProperty("java.class.path");
 
   /**
    * Positive integer. Specifies the timeout for each Splitter compilation, in seconds. If a

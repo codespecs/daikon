@@ -232,8 +232,7 @@ File > Import > General > Existing Projects into Workspace
 Choose the @file{java} directory of your Daikon checkout
 
 Project > properties > Java build path:
- libraries : @command{add external jars} everything in the lib/ directory,
-   plus also the @file{tools.jar} file in the @file{lib/} directory of your JDK.
+ libraries : @command{add external jars} everything in the lib/ directory.
    (I'm not sure why, but @command{add jars} doesn't show all @file{.jar}
    files in the directory.)
 
@@ -1774,8 +1773,8 @@ Daikon, @samp{jtb}, and plume.
 @item
 Finally, add the required jars for Daikon by right-clicking on
 the project and selecting the Properties menu.  Select "Java Build
-Path", then "Libraries", then "Add External Jars" and add @file{tools.jar}
-and all @file{.jar} files in @file{daikon/java/lib/}.
+Path", then "Libraries", then "Add External Jars" and add
+all @file{.jar} files in @file{daikon/java/lib/}.
 @end enumerate
 
 Note that if you follow these directions, then

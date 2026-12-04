@@ -7567,9 +7567,7 @@ Daikon yourself with JDK 25 or later, you must run Daikon on Java 25 or later
 @cindex out of memory error
 @cindex java.lang.OutOfMemoryError
 @cindex memory exhaustion
-@cindex HotSpot JVM
 @cindex JVM memory management
-@cindex permanent generation (in HotSpot JVM)
 
 If Daikon runs out of memory, generating a message like
 @example
@@ -7604,18 +7602,6 @@ available to Chicory and to Daikon (the latter with Chicory's
 @example
 java -Xmx7g daikon.Chicory --comparability-file=MyClass.decls-DynComp \
      --heap-size=7g --daikon mypackage.MyClass arg1 arg2 arg3
-@end example
-
-When using the Java @command{HotSpot} JVM, an additional parameter may need to
-be increased.  @command{HotSpot} uses a separately-limited memory region, called
-the @dfn{permanent generation}, for several special kinds of allocation,
-one of which (interned strings) Daikon sometimes uses heavily.  It may
-be necessary to increase this limit as well, with the
-@option{-XX:MaxPermSize=} option.  For instance, to use 512 megabytes,
-of which at most 256 can be used for the permanent generation, you
-would run Java like so:
-@example
-java -Xmx7g -XX:MaxPermSize=256m
 @end example
 
 Another possible problem is the creation of too many derived variables.
@@ -8184,8 +8170,7 @@ Exception in thread "main" java.lang.ClassFormatError:
 then the problem is most likely that the classpath contains a version
 of the BCEL library that is newer than the 6.0 release.  A modification
 was made to Apache BCEL after the 6.0 release that causes this problem.
-The incompatible version might appear in @file{bcel.jar}, in Java's
-@file{rt.jar}, or elsewhere.  You should either remove that version of
+The incompatible version might appear in @file{bcel.jar} or elsewhere.  You should either remove that version of
 BCEL from the classpath, or you should ensure that it appears after
 @file{daikon.jar}, which contains the correct version of BCEL@.  (If you
 are running Daikon from sources rather than from @file{daikon.jar}, then

@@ -25,8 +25,8 @@ endif
 include $(dir $(lastword ${MAKEFILE_LIST}))../java/java-home.mk
 
 ifdef JAVAC_JAVA_HOME
-  ifneq ($(realpath ${JAVA_HOME}),$(realpath $(call jdk_of_jre,${JAVAC_JAVA_HOME})))
-    $(error JAVA_HOME=${JAVA_HOME} differs from the JDK of JAVAC=${JAVAC}, which is $(call jdk_of_jre,${JAVAC_JAVA_HOME}))
+  ifneq ($(realpath ${JAVA_HOME}),$(realpath ${JAVAC_JAVA_HOME}))
+    $(error JAVA_HOME=${JAVA_HOME} differs from the JDK of JAVAC=${JAVAC}, which is ${JAVAC_JAVA_HOME})
   endif
 endif
 
