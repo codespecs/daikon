@@ -110,8 +110,8 @@ public abstract class SequenceSubsequence extends BinaryDerivation {
     // The slice routine needs the actual length as opposed to the
     // highest legal index.
     Quantify.Term upper = get_upper_bound();
-    if (upper instanceof Quantify.Length) {
-      ((Quantify.Length) upper).set_offset(0);
+    if (upper instanceof Quantify.Length length) {
+      length.set_offset(0);
     }
 
     if (seqvar().isPrestate()) {

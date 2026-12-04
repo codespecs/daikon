@@ -1659,14 +1659,13 @@ public String format_csharp_contract(@GuardSatisfied ONEOFSCALAR this) {
     PptTopLevel parent = ppt.parent;
     for (Iterator<Invariant> itor = parent.invariants_iterator(); itor.hasNext(); ) {
       Invariant inv = itor.next();
-      if ((inv instanceof ELTONEOF) && inv.enoughSamples()) {
+      if ((inv instanceof ELTONEOF other) && inv.enoughSamples()) {
         VarInfo v1 = var();
         VarInfo v2 = inv.ppt.var_infos[0];
         // System.out.println("isObviousImplied: calling  Member.isObviousMember(" + v1.name + ", " + v2.name + ")");
         // Don't use isEqualToObviousMember:  that is too subtle
         // and eliminates desirable invariants such as "return == null".
         if (Member.isObviousMember(v1, v2)) {
-          ELTONEOF other = (ELTONEOF) inv;
           if (num_elts == other.num_elts()) {
             sort_rep();
             if (other.compare_rep(num_elts, elts)) {
@@ -1768,8 +1767,7 @@ public String format_csharp_contract(@GuardSatisfied ONEOFSCALAR this) {
       if (inv == this) {
         continue;
       }
-      if (inv instanceof ONEOFSCALAR) {
-        ONEOFSCALAR other = (ONEOFSCALAR) inv;
+      if (inv instanceof ONEOFSCALAR other) {
         if (isSameFormula(other)
           && SubSequence.isObviousSubSequenceDynamically(this, v, other.var())) {
           debug.fine("isObviousDyn: Returning true because isObviousSubSequenceDynamically");
@@ -1912,8 +1910,7 @@ public String format_csharp_contract(@GuardSatisfied ONEOFSCALAR this) {
   @Pure
   @Override
   public boolean isExclusiveFormula(Invariant o) {
-    if (o instanceof ONEOFSCALAR) {
-      ONEOFSCALAR other = (ONEOFSCALAR) o;
+    if (o instanceof ONEOFSCALAR other) {
 
       if (num_elts == 0 || other.num_elts == 0) {
         return false;
@@ -1958,10 +1955,10 @@ public String format_csharp_contract(@GuardSatisfied ONEOFSCALAR this) {
       elts_min = Math.min(elts_min, elts[i]);
       elts_max = Math.max(elts_max, elts[i]);
     }
-    if ((o instanceof LOWERBOUND) && (elts_max < ((LOWERBOUND)o).min())) {
+    if ((o instanceof LOWERBOUND lb) && (elts_max < lb.min())) {
       return true;
     }
-    if ((o instanceof UPPERBOUND) && (elts_min > ((UPPERBOUND)o).max())) {
+    if ((o instanceof UPPERBOUND ub) && (elts_min > ub.max())) {
       return true;
     }
 #endif
@@ -2014,8 +2011,8 @@ public String format_csharp_contract(@GuardSatisfied ONEOFSCALAR this) {
   public static @Nullable ONEOFSCALAR find(PptSlice ppt) {
     assert ppt.arity() == 1;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof ONEOFSCALAR) {
-        return (ONEOFSCALAR) inv;
+      if (inv instanceof ONEOFSCALAR result) {
+        return result;
       }
     }
     return null;

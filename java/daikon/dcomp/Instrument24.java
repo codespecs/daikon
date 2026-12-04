@@ -2,7 +2,6 @@ package daikon.dcomp;
 
 import daikon.DynComp;
 import daikon.chicory.ClassInfo;
-import daikon.chicory.Runtime;
 import daikon.plumelib.bcelutil.BcelUtil;
 import daikon.plumelib.bcelutil.SimpleLog;
 import daikon.plumelib.reflection.Signatures;
@@ -195,7 +194,7 @@ public class Instrument24 implements ClassFileTransformer {
         }
       }
 
-      if (Runtime.isJava9orLater() && Premain.problem_classes.contains(binaryClassName)) {
+      if (Premain.problem_classes.contains(binaryClassName)) {
         debug_transform.log("Skipping problem class %s%n", binaryClassName);
         return null;
       }
@@ -282,7 +281,7 @@ public class Instrument24 implements ClassFileTransformer {
 
     // As `instrumentation_interface` is a static field, we initialize it here rather than
     // in the DCInstrument24 constructor.
-    if (Premain.jdk_instrumented && Runtime.isJava9orLater()) {
+    if (Premain.jdk_instrumented) {
       dcompPrefix = "java.lang";
     } else {
       dcompPrefix = "daikon.dcomp";

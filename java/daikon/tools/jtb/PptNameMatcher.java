@@ -146,16 +146,17 @@ public class PptNameMatcher {
     @Identifier String methodname;
     List<FormalParameter> params;
 
-    if (methodOrConstructorDeclaration instanceof MethodDeclaration) {
-      classname = Ast.getClassName((MethodDeclaration) methodOrConstructorDeclaration);
-      methodname = Ast.getName((MethodDeclaration) methodOrConstructorDeclaration);
-      params = Ast.getParameters((MethodDeclaration) methodOrConstructorDeclaration);
-    } else if (methodOrConstructorDeclaration instanceof ConstructorDeclaration) {
-      classname = Ast.getClassName((ConstructorDeclaration) methodOrConstructorDeclaration);
+    if (methodOrConstructorDeclaration instanceof MethodDeclaration methodDeclaration) {
+      classname = Ast.getClassName(methodDeclaration);
+      methodname = Ast.getName(methodDeclaration);
+      params = Ast.getParameters(methodDeclaration);
+    } else if (methodOrConstructorDeclaration
+        instanceof ConstructorDeclaration constructorDeclaration) {
+      classname = Ast.getClassName(constructorDeclaration);
       @SuppressWarnings("signature:assignment") // there should be a @MethodName qualifier
       @Identifier String initMethodName = "<init>";
       methodname = initMethodName;
-      params = Ast.getParameters((ConstructorDeclaration) methodOrConstructorDeclaration);
+      params = Ast.getParameters(constructorDeclaration);
     } else {
       throw new Error(
           "Bad type in Ast.getMatches: must be a MethodDeclaration or a ConstructorDeclaration:"

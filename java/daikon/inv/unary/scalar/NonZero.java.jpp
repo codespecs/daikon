@@ -370,8 +370,7 @@ public class NONZERO extends SINGLESCALAR {
   @Pure
   @Override
   public boolean isExclusiveFormula(Invariant other) {
-    if (other instanceof OneOfScalar) {
-      OneOfScalar oos = (OneOfScalar) other;
+    if (other instanceof OneOfScalar oos) {
       if ((oos.num_elts() == 1) && (((WRAPPER)oos.elt()).WRAP_VALUE() == 0)) {
         return true;
       }

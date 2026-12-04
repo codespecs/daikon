@@ -16,27 +16,24 @@ export SHELLOPTS
 
 echo "HEAD=$(git rev-parse HEAD)"
 
-# Test that daikon-plumelib.jar builds.  Gradle requires Java 17.
-JAVA_VER=$(java -version 2>&1 | head -1 | cut -d'"' -f2 | sed '/^1\./s///' | cut -d'.' -f1 | sed 's/-ea//')
-if [ "$JAVA_VER" -ge "17" ]; then
-  gradle_shadowjar() {
-    (cd java/lib && gradle shadowJar --console=plain \
-      -Dorg.gradle.internal.http.socketTimeout=60000 \
-      -Dorg.gradle.internal.http.connectionTimeout=60000)
-  }
-  # After a network failure (status 429 or 5xx, or a timeout), retry once.
-  # The random pause keeps jobs that failed together from retrying together.
-  gradle_log=$(mktemp)
-  if ! gradle_shadowjar 2>&1 | tee "$gradle_log"; then
-    if grep -q -E 'Received status code (429|5[0-9][0-9]) from server|timed out' "$gradle_log"; then
-      sleep $((60 + RANDOM % 60))
-      gradle_shadowjar
-    else
-      exit 1
-    fi
+# Test that daikon-plumelib.jar builds.
+gradle_shadowjar() {
+  (cd java/lib && gradle shadowJar --console=plain \
+    -Dorg.gradle.internal.http.socketTimeout=60000 \
+    -Dorg.gradle.internal.http.connectionTimeout=60000)
+}
+# After a network failure (status 429 or 5xx, or a timeout), retry once.
+# The random pause keeps jobs that failed together from retrying together.
+gradle_log=$(mktemp)
+if ! gradle_shadowjar 2>&1 | tee "$gradle_log"; then
+  if grep -q -E 'Received status code (429|5[0-9][0-9]) from server|timed out' "$gradle_log"; then
+    sleep $((60 + RANDOM % 60))
+    gradle_shadowjar
+  else
+    exit 1
   fi
-  rm -f "$gradle_log"
 fi
+rm -f "$gradle_log"
 
 make compile daikon.jar
 
@@ -63,17 +60,9 @@ PLUME_SCRIPTS="${PLUME_SCRIPTS:-.utils/plume-scripts}"
 make plume-scripts-update || true
 
 # Documentation
-if java -version 2>&1 | grep -q '"1.8'; then
-  # Java version 8
-  if ! grep -q Ubuntu /etc/os-release; then
-    # Not Ubuntu
-    SKIP_JAVADOC=1
-  fi
-fi
 if [ -n "${SKIP_JAVADOC+x}" ]; then
-  echo Skipping javadoc because of https://bugs.openjdk.java.net/browse/JDK-8215542
+  echo "Skipping javadoc because SKIP_JAVADOC is set"
 else
-
   make javadoc doc-all
 
   # For refactorings that touch a lot of code that you don't understand, create

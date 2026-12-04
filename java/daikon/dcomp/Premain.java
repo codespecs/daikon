@@ -77,14 +77,11 @@ public class Premain {
           Arrays.asList(
               // Packages to support reflection and Lambda expressions cause instrumentation
               // problems and probably don't affect user program comparability values.
-              // JDK8 and JDK11
               "java.lang.invoke",
               "java.lang.reflect",
               "sun.reflect.annotation",
               "sun.reflect.misc",
-              // JDK8
               "sun.reflect",
-              // JDK11
               "jdk.internal.reflect"));
 
   /** Set of classes known to cause problems when instrumented. */
@@ -251,13 +248,13 @@ public class Premain {
     inst.addTransformer(transformer, true);
 
     // See the "General Java Runtime instrumentation strategy" comments in DCInstrument.java
-    // for an explanation of how we deal with instrumenting the JDK 11 runtime.
+    // for an explanation of how we deal with instrumenting the JDK runtime.
     //
     // At this point in DynComp start up, we use java.lang.instrument.redefineClasses to replace the
     // dummy java.lang.DCRuntime with a version where each method calls the corresponding method in
     // daikon.dcomp.DCRuntime. The Java runtime does not enforce the security check in this case.
     //
-    if (daikon.chicory.Runtime.isJava9orLater() && jdk_instrumented) {
+    if (jdk_instrumented) {
 
       // Buffer for input of our replacement java.lang.DCRuntime.
       // The size of the current version is 6326 bytes and we do not

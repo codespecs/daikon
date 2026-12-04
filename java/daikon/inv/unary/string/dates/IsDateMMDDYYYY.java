@@ -12,8 +12,8 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that the value of a string variable is always a date in the format MM/DD/YYYY,
- * MM-DD-YYYY, or MM.DD.YYYY. Prints as {@code x is a date in MM/DD/YYYY format (separator: /,
- * -, or .)}.
+ * MM-DD-YYYY, or MM.DD.YYYY. Prints as {@code x is a date in MM/DD/YYYY format (separator: /, -, or
+ * .)}.
  *
  * <p>The date must exist (for example, it is not February 30), and its year must be from 1900 to
  * 2050.

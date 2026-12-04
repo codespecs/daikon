@@ -457,8 +457,8 @@ public class CLASSNAME extends SUPERCLASS {
   public static @Nullable CLASSNAME find(PptSlice ppt) {
     assert ppt.arity() == 1;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof CLASSNAME) {
-        return (CLASSNAME) inv;
+      if (inv instanceof CLASSNAME result) {
+        return result;
       }
     }
     return null;

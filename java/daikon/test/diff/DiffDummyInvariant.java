@@ -71,8 +71,7 @@ public class DiffDummyInvariant extends Invariant {
   @Pure
   @Override
   public boolean isSameFormula(Invariant other) {
-    if (other instanceof DiffDummyInvariant) {
-      DiffDummyInvariant o = (DiffDummyInvariant) other;
+    if (other instanceof DiffDummyInvariant o) {
       return this.formula.equals(o.formula);
     } else {
       return false;

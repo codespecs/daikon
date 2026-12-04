@@ -5,6 +5,7 @@ import java.io.PrintWriter;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Member;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
@@ -189,8 +190,8 @@ public class DTraceWriter extends DaikonWriter {
         val = ret_val;
       } else if (child instanceof ThisObjInfo) {
         val = thisObj;
-      } else if (child instanceof ParameterInfo) {
-        val = args[((ParameterInfo) child).getArgNum()];
+      } else if (child instanceof ParameterInfo parameterInfo) {
+        val = args[parameterInfo.getArgNum()];
       } else if (child instanceof FieldInfo) {
         // can only occur for static fields
         // non-static fields will appear as children of "this"
@@ -275,7 +276,6 @@ public class DTraceWriter extends DaikonWriter {
    *     a type which contains the field classField.
    * @return the value of the classField field in theObj
    */
-  @SuppressWarnings("deprecation") // in Java 9+, use canAccess instead of isAccessible
   public static Object getValue(Field classField, Object theObj) {
     // if we don't have a real object, return NonsensicalValue
     if ((theObj == null) || (theObj instanceof NonsensicalObject)) {
@@ -284,7 +284,10 @@ public class DTraceWriter extends DaikonWriter {
 
     Class<?> fieldType = classField.getType();
 
-    if (!classField.isAccessible()) {
+    @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+    boolean canAccess =
+        classField.canAccess(Modifier.isStatic(classField.getModifiers()) ? null : theObj);
+    if (!canAccess) {
       classField.setAccessible(true);
     }
 
@@ -321,9 +324,10 @@ public class DTraceWriter extends DaikonWriter {
    * @param classField the field whose static value to return
    * @return the static value of the field
    */
-  @SuppressWarnings("deprecation") // in Java 9+, use canAccess instead of isAccessible
   public static Object getStaticValue(Field classField) {
-    if (!classField.isAccessible()) {
+    @SuppressWarnings("nullness:argument") // canAccess permits null for a static member
+    boolean canAccess = classField.canAccess(null);
+    if (!canAccess) {
       classField.setAccessible(true);
     }
 
@@ -473,8 +477,8 @@ public class DTraceWriter extends DaikonWriter {
       return declared;
     }
 
-    if (val instanceof Runtime.PrimitiveWrapper) {
-      return ((Runtime.PrimitiveWrapper) val).primitiveClass();
+    if (val instanceof Runtime.PrimitiveWrapper primitiveWrapper) {
+      return primitiveWrapper.primitiveClass();
     }
 
     if (val == null) {

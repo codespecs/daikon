@@ -126,16 +126,10 @@ public class CreateSpinfoC {
     // .spinfo file.
     boolean written = false;
     try {
-      // When Daikon requires Java 9 or later, simplify this to:
-      //   try (printer) {
-      //     printer.setActualStrings(finder.functionStringMapping);
-      //     printer.setStringArrays(finder.stringMatrices);
-      //     root.accept(printer);
-      //   }
-      try (ConditionPrinter p = printer) {
-        p.setActualStrings(finder.functionStringMapping);
-        p.setStringArrays(finder.stringMatrices);
-        root.accept(p);
+      try (printer) {
+        printer.setActualStrings(finder.functionStringMapping);
+        printer.setStringArrays(finder.stringMatrices);
+        root.accept(printer);
       }
       written = true;
     } catch (IOException e) {

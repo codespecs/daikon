@@ -6,7 +6,6 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 import daikon.DynComp;
 import daikon.chicory.ClassInfo;
-import daikon.chicory.Runtime;
 import daikon.plumelib.bcelutil.BcelUtil;
 import daikon.plumelib.options.Options;
 import daikon.plumelib.reflection.Signatures;
@@ -35,12 +34,9 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.jar.JarEntry;
-import java.util.jar.JarFile;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.signature.qual.BinaryName;
 import org.checkerframework.checker.signature.qual.DotSeparatedIdentifiers;
@@ -146,13 +142,13 @@ public final class BuildJDK24 {
 
     File dest_dir = new File(cl_args[0]);
 
-    // Key is a class file name, jar entry name, or the file name within a jmod archive.  It is
+    // Key is a class file name or the file name within a jmod archive.  It is
     // almost always identical to the name of the class it contains. Throughout the BuildJDK code we
     // call this the 'classFileName'. We use this as the key to the class_stream_map and it maps to
     // an InputStream that supplies the contents of the class file.
     //
-    // <p>We want to share code to read and instrument the Java class file members of a jar file
-    // (JDK 8) or a module file (JDK 9+). However, jar files and module files are located in two
+    // <p>We want to share code to read and instrument the Java class file members of a module file
+    // and of individual class files. However, module files and class files are located in two
     // completely different file systems. So we open an InputStream for each class file we wish to
     // instrument and save it in the class_stream_map with the file name as the key. From that
     // point the code to instrument a class file can be shared.
@@ -187,11 +183,7 @@ public final class BuildJDK24 {
 
       check_java_home();
 
-      if (Runtime.isJava9orLater()) {
-        class_stream_map = build.gather_runtime_from_modules();
-      } else {
-        class_stream_map = build.gather_runtime_from_jar();
-      }
+      class_stream_map = build.gather_runtime_from_modules();
 
       // Instrument the Java runtime classes identified in class_stream_map.
       build.instrument_classes(dest_dir, class_stream_map);
@@ -258,50 +250,9 @@ public final class BuildJDK24 {
   }
 
   /**
-   * For Java 8 the Java runtime is located in rt.jar. This method creates an InputStream for each
-   * class in rt.jar and returns this information in a map from class file name to InputStream.
-   *
-   * @return a map from class file name to the associated InputStream
-   */
-  @SuppressWarnings({
-    "JdkObsolete", // JarEntry.entries() returns Enumeration
-    "builder:required.method.not.called" // assignment into collection of @Owning
-  })
-  Map<String, InputStream> gather_runtime_from_jar() {
-
-    Map<String, InputStream> class_stream_map = new HashMap<>();
-    String jar_name = java_home + "/lib/rt.jar";
-    System.out.printf("using jar file %s%n", jar_name);
-    // We intentionally do not close the jar file as we save
-    // input streams into it to be read later.
-    try {
-      JarFile jfile = new JarFile(jar_name);
-      // Get each class to be instrumented and store it away
-      Enumeration<JarEntry> entries = jfile.entries();
-      while (entries.hasMoreElements()) {
-        JarEntry entry = entries.nextElement();
-        // System.out.printf("processing entry %s%n", entry);
-        final String entryName = entry.getName();
-        if (entryName.endsWith("/") || entryName.endsWith("~")) {
-          continue;
-        }
-
-        // Get the InputStream for this file
-        InputStream is = jfile.getInputStream(entry);
-        assert is != null : "@AssumeAssertion(nullness): entry was obtained from jfile.entries()";
-        class_stream_map.put(entryName, is);
-      }
-    } catch (Exception e) {
-      throw new Error("Problem while reading " + jar_name, e);
-    }
-    return class_stream_map;
-  }
-
-  /**
-   * For Java 9+ the Java runtime is located in a series of modules. At this time, we are only
-   * pre-instrumenting the java.base module. This method initializes the DirectoryStream used to
-   * explore java.base. It calls {@link #gather_runtime_from_modules_directory} to process the
-   * directory structure.
+   * The Java runtime is located in a series of modules. At this time, we are only pre-instrumenting
+   * the java.base module. This method initializes the DirectoryStream used to explore java.base. It
+   * calls {@link #gather_runtime_from_modules_directory} to process the directory structure.
    *
    * @return a map from class file name to the associated InputStream
    */
@@ -349,7 +300,7 @@ public final class BuildJDK24 {
     } else {
       String entryName = path.toString().substring(modulePrefixLength + 1);
       if (!entryName.endsWith(".class")) {
-        // For JDK 9+ we do not process non-.class files.
+        // Do not process non-.class files.
         return;
       }
       // Note: java/lang/Object.class is added to class_stream_map
@@ -402,27 +353,12 @@ public final class BuildJDK24 {
           continue;
         }
 
-        // Handle non-.class files and Object.class.  In JDK 8, copy them unchanged.
-        // For JDK 9+ we do not copy them as these items will be loaded from the original module
-        // file. See {@link gather_runtime_from_modules_directory} for more details.
+        // Skip non-.class files and Object.class.  They are not copied, because they will be loaded
+        // from the original module file.  See {@link gather_runtime_from_modules_directory} for
+        // more details.
         if (!classFileName.endsWith(".class") || classFileName.equals("java/lang/Object.class")) {
-          if (Runtime.isJava9orLater()) {
-            if (verbose) {
-              System.out.printf("Skipping file %s%n", classFileName);
-            }
-            continue;
-          }
-          // This File constructor ignores dest_dir if classFileName is absolute.
-          File classFile = new File(dest_dir, classFileName);
-          if (classFile.getParentFile() == null) {
-            throw new Error("This can't happen: " + classFile);
-          }
-          classFile.getParentFile().mkdirs();
           if (verbose) {
-            System.out.println("Copying Object.class or non-classfile: " + classFile);
-          }
-          try (InputStream in = class_stream_map.get(classFileName)) {
-            Files.copy(in, classFile.toPath());
+            System.out.printf("Skipping file %s%n", classFileName);
           }
           continue;
         }
@@ -451,7 +387,7 @@ public final class BuildJDK24 {
 
         // As `instrumentation_interface` is a static field, we initialize it here rather than
         // in the DCInstrument24 constructor.
-        if (Premain.jdk_instrumented && Runtime.isJava9orLater()) {
+        if (Premain.jdk_instrumented) {
           dcompPrefix = "java.lang";
         } else {
           dcompPrefix = "daikon.dcomp";
@@ -481,12 +417,9 @@ public final class BuildJDK24 {
     // Create the DcompMarker class which is used to identify instrumented calls.
     createDCompClass(destDir, "DCompMarker", false);
 
-    // The remainder of the generated classes are needed for JDK 9+ only.
-    if (Runtime.isJava9orLater()) {
-      createDCompClass(destDir, "DCompInstrumented", true);
-      createDCompClass(destDir, "DCompClone", false);
-      createDCompClass(destDir, "DCompToString", false);
-    }
+    createDCompClass(destDir, "DCompInstrumented", true);
+    createDCompClass(destDir, "DCompClone", false);
+    createDCompClass(destDir, "DCompToString", false);
   }
 
   /**

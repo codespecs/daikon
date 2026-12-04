@@ -29,15 +29,13 @@ public final class SequenceSum extends UnaryDerivation {
     if (val == null) {
       return ValueAndModified.MISSING_NONSENSICAL;
     }
-    if (val instanceof long[]) {
-      long[] val_array = (long[]) val;
+    if (val instanceof long[] val_array) {
       long result = 0;
       for (int i = 0; i < val_array.length; i++) {
         result += val_array[i];
       }
       return new ValueAndModified(Intern.internedLong(result), source_mod);
-    } else if (val instanceof double[]) {
-      double[] val_array = (double[]) val;
+    } else if (val instanceof double[] val_array) {
       double result = 0;
       for (int i = 0; i < val_array.length; i++) {
         result += val_array[i];

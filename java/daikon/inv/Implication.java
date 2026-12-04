@@ -277,10 +277,10 @@ public class Implication extends Joiner {
     if (other == null) {
       return false;
     }
-    if (!(other instanceof Implication)) {
+    if (!(other instanceof Implication implication)) {
       return false;
     }
-    if (iff != ((Implication) other).iff) {
+    if (iff != implication.iff) {
       return false;
     }
     return super.isSameInvariant(other);
