@@ -533,8 +533,8 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
     if (name() == "this") { // interned
       return true;
     }
-    if (this instanceof VarInfoName.Prestate
-        && ((VarInfoName.Prestate) this).term.name() == "this") { // interned
+    if (this instanceof VarInfoName.Prestate prestate
+        && prestate.term.name() == "this") { // interned
       return true;
     }
 
@@ -612,7 +612,7 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
   @Pure
   @Override
   public boolean equals(@GuardSatisfied VarInfoName this, @GuardSatisfied @Nullable Object o) {
-    return (o instanceof VarInfoName) && equalsVarInfoName((VarInfoName) o);
+    return (o instanceof VarInfoName varInfoName) && equalsVarInfoName(varInfoName);
   }
 
   @EnsuresNonNullIf(result = true, expression = "#1")
@@ -929,10 +929,10 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
     /** Returns the hashcode that is the base of the array. */
     @Pure
     public VarInfoName get_term() {
-      if (sequence instanceof Elements) {
-        return ((Elements) sequence).term;
-      } else if (sequence instanceof Prestate) {
-        VarInfoName term = ((Prestate) sequence).term;
+      if (sequence instanceof Elements elements) {
+        return elements.term;
+      } else if (sequence instanceof Prestate prestate) {
+        VarInfoName term = prestate.term;
         return ((Elements) term).term;
       }
       throw new RuntimeException("unexpected term in sizeof " + this);
@@ -1633,11 +1633,9 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
    * @return a name for the prestate value of this object
    */
   public VarInfoName applyPrestate(@Interned VarInfoName this) {
-    if (this instanceof Poststate) {
-      return ((Poststate) this).term;
-    } else if ((this instanceof Add) && ((Add) this).term instanceof Poststate) {
-      Add a = (Add) this;
-      Poststate p = (Poststate) a.term;
+    if (this instanceof Poststate poststate) {
+      return poststate.term;
+    } else if ((this instanceof Add a) && a.term instanceof Poststate p) {
       return p.term.applyAdd(a.amount);
     } else {
       return new Prestate(this).intern();
@@ -2063,8 +2061,8 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
       index = ((Prestate) index).term; // #1
     } else if (index instanceof Add) {
       Add add = (Add) index;
-      if (add.term instanceof Prestate) {
-        index = ((Prestate) add.term).term.applyAdd(add.amount); // #1
+      if (add.term instanceof Prestate prestate) {
+        index = prestate.term.applyAdd(add.amount); // #1
       } else {
         index = index.applyPoststate(); // #2
       }
@@ -2300,17 +2298,17 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
           || derived instanceof SequenceScalarArbitrarySubsequence
           || derived instanceof SequenceFloatArbitrarySubsequence
           || derived instanceof SequenceStringArbitrarySubsequence;
-      if (derived instanceof SequenceSubsequence) {
+      if (derived instanceof SequenceSubsequence sequenceSubsequence) {
         assert i == null || j == null;
         if (i == null) { // sequence[0..j]
           assert j != null;
           return "daikon.Quant.slice("
-              + sequence.name_using(format, ((SequenceSubsequence) derived).seqvar())
+              + sequence.name_using(format, sequenceSubsequence.seqvar())
               + ", 0, "
-              + j.name_using(format, ((SequenceSubsequence) derived).sclvar())
+              + j.name_using(format, sequenceSubsequence.sclvar())
               + ")";
         } else {
-          VarInfo seqVarInfo = ((SequenceSubsequence) derived).seqvar();
+          VarInfo seqVarInfo = sequenceSubsequence.seqvar();
           String prefix = sequence.name_using(format, seqVarInfo);
           String lastIdxString = "daikon.Quant.size(" + prefix + ")";
           //           if (seqVarInfo.type.pseudoDimensions() > seqVarInfo.type.dimensions()) {
@@ -2326,18 +2324,16 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
           //             lastIdxString = prefix + ".length-1";
           //           }
           return "daikon.Quant.slice("
-              + sequence.name_using(format, ((SequenceSubsequence) derived).seqvar())
+              + sequence.name_using(format, sequenceSubsequence.seqvar())
               + ", "
-              + i.name_using(format, ((SequenceSubsequence) derived).sclvar())
+              + i.name_using(format, sequenceSubsequence.sclvar())
               + ", "
               + lastIdxString
               + ")";
         }
       } else {
         assert i != null && j != null;
-        if (derived instanceof SequenceScalarArbitrarySubsequence) {
-          SequenceScalarArbitrarySubsequence derived2 =
-              (SequenceScalarArbitrarySubsequence) derived;
+        if (derived instanceof SequenceScalarArbitrarySubsequence derived2) {
           return "daikon.Quant.slice("
               + sequence.name_using(format, derived2.seqvar())
               + ", "
@@ -2345,8 +2341,7 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
               + ", "
               + j.name_using(format, derived2.endvar())
               + ")";
-        } else if (derived instanceof SequenceFloatArbitrarySubsequence) {
-          SequenceFloatArbitrarySubsequence derived2 = (SequenceFloatArbitrarySubsequence) derived;
+        } else if (derived instanceof SequenceFloatArbitrarySubsequence derived2) {
           return "daikon.Quant.slice("
               + sequence.name_using(format, derived2.seqvar())
               + ", "
@@ -3390,13 +3385,11 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
       VarInfoName replace_with;
       VarInfoName lower;
       VarInfoName upper;
-      if (needy instanceof Elements) {
-        Elements sequence = (Elements) needy;
+      if (needy instanceof Elements sequence) {
         replace_with = sequence.getSubscript(index);
         lower = sequence.getLowerBound();
         upper = sequence.getUpperBound();
-      } else if (needy instanceof Slice) {
-        Slice slice = (Slice) needy;
+      } else if (needy instanceof Slice slice) {
         replace_with = slice.getSubscript(index);
         lower = slice.getLowerBound();
         upper = slice.getUpperBound();
@@ -4210,14 +4203,14 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
   // often what is wanted is the name of the reference (we have a[], we want
   // a. This function provides the appropriate name for these circumstances.
   public VarInfoName JMLElementCorrector() {
-    if (this instanceof Elements) {
-      return ((Elements) this).term;
-    } else if (this instanceof Slice) {
-      return ((Slice) this).sequence.term;
-    } else if (this instanceof Prestate) {
-      return ((Prestate) this).term.JMLElementCorrector().applyPrestate();
-    } else if (this instanceof Poststate) {
-      return ((Poststate) this).term.JMLElementCorrector().applyPoststate();
+    if (this instanceof Elements elements) {
+      return elements.term;
+    } else if (this instanceof Slice slice) {
+      return slice.sequence.term;
+    } else if (this instanceof Prestate prestate) {
+      return prestate.term.JMLElementCorrector().applyPrestate();
+    } else if (this instanceof Poststate poststate) {
+      return poststate.term.JMLElementCorrector().applyPoststate();
     }
     return this;
   }

@@ -421,8 +421,7 @@ public final class Debug {
 
     // Figure out the sample count if possible
     String samp_str = "";
-    if (ppt instanceof PptSlice) {
-      PptSlice pslice = (PptSlice) ppt;
+    if (ppt instanceof PptSlice pslice) {
       samp_str = " s" + pslice.num_samples();
     }
 
@@ -532,8 +531,7 @@ public final class Debug {
 
     // Figure out the sample count if possible
     String samp_str = "";
-    if (ppt instanceof PptSlice) {
-      PptSlice pslice = (PptSlice) ppt;
+    if (ppt instanceof PptSlice pslice) {
       samp_str = " s" + pslice.num_samples();
     }
 
@@ -754,35 +752,35 @@ public final class Debug {
     if (val instanceof String) {
       return "\"" + val + "\"";
     }
-    if (val instanceof VarInfo[]) {
-      return Arrays.toString((VarInfo[]) val);
+    if (val instanceof VarInfo[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof String[]) {
-      return Arrays.toString((String[]) val);
+    if (val instanceof String[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof boolean[]) {
-      return Arrays.toString((boolean[]) val);
+    if (val instanceof boolean[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof byte[]) {
-      return Arrays.toString((byte[]) val);
+    if (val instanceof byte[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof char[]) {
-      return Arrays.toString((char[]) val);
+    if (val instanceof char[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof double[]) {
-      return Arrays.toString((double[]) val);
+    if (val instanceof double[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof float[]) {
-      return Arrays.toString((float[]) val);
+    if (val instanceof float[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof int[]) {
-      return Arrays.toString((int[]) val);
+    if (val instanceof int[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof long[]) {
-      return Arrays.toString((long[]) val);
+    if (val instanceof long[] array) {
+      return Arrays.toString(array);
     }
-    if (val instanceof short[]) {
-      return Arrays.toString((short[]) val);
+    if (val instanceof short[] array) {
+      return Arrays.toString(array);
     }
     return val.toString();
   }

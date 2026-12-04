@@ -67,8 +67,8 @@ public class StringInfo extends DaikonVariableInfo {
 
       if (str == null) {
         buf.add("null");
-      } else if (str instanceof String) {
-        buf.add("\"" + StringsPlume.escapeJava((String) str) + "\"");
+      } else if (str instanceof String string) {
+        buf.add("\"" + StringsPlume.escapeJava(string) + "\"");
       } else if (str instanceof NonsensicalObject || str instanceof NonsensicalList) {
         buf.add("nonsensical");
       } else {

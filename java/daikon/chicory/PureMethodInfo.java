@@ -107,9 +107,8 @@ public class PureMethodInfo extends DaikonVariableInfo {
     for (int i = 0; i < args.length; i++) {
       Object currentVal = args[i].getMyValFromParentVal(parentVal);
 
-      if (currentVal instanceof Runtime.PrimitiveWrapper) {
+      if (currentVal instanceof Runtime.PrimitiveWrapper x) {
         // Convert Chicory primitive wrapper to java.lang's primitive wrapper
-        Runtime.PrimitiveWrapper x = (Runtime.PrimitiveWrapper) currentVal;
         params[i] = x.getJavaWrapper();
       } else {
         params[i] = currentVal;
@@ -186,22 +185,22 @@ public class PureMethodInfo extends DaikonVariableInfo {
       return obj;
     }
 
-    if (obj instanceof Integer) {
-      return new Runtime.IntWrap((Integer) obj);
-    } else if (obj instanceof Boolean) {
-      return new Runtime.BooleanWrap((Boolean) obj);
-    } else if (obj instanceof Byte) {
-      return new Runtime.ByteWrap((Byte) obj);
-    } else if (obj instanceof Character) {
-      return new Runtime.CharWrap((Character) obj);
-    } else if (obj instanceof Float) {
-      return new Runtime.FloatWrap((Float) obj);
-    } else if (obj instanceof Double) {
-      return new Runtime.DoubleWrap((Double) obj);
-    } else if (obj instanceof Long) {
-      return new Runtime.LongWrap((Long) obj);
-    } else if (obj instanceof Short) {
-      return new Runtime.ShortWrap((Short) obj);
+    if (obj instanceof Integer i) {
+      return new Runtime.IntWrap(i);
+    } else if (obj instanceof Boolean b) {
+      return new Runtime.BooleanWrap(b);
+    } else if (obj instanceof Byte b) {
+      return new Runtime.ByteWrap(b);
+    } else if (obj instanceof Character c) {
+      return new Runtime.CharWrap(c);
+    } else if (obj instanceof Float f) {
+      return new Runtime.FloatWrap(f);
+    } else if (obj instanceof Double d) {
+      return new Runtime.DoubleWrap(d);
+    } else if (obj instanceof Long l) {
+      return new Runtime.LongWrap(l);
+    } else if (obj instanceof Short s) {
+      return new Runtime.ShortWrap(s);
     } else {
       // Not a primitive object (wrapper), so just keep it the same
       return obj;

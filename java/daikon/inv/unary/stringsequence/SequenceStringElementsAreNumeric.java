@@ -1,25 +1,18 @@
 package daikon.inv.unary.stringsequence;
 
 import daikon.PptSlice;
-import daikon.inv.DiscardInfo;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.IsNumeric;
-import java.util.List;
-import java.util.regex.Matcher;
-import org.checkerframework.checker.interning.qual.Interned;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.checker.nullness.qual.Nullable;
-import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the characters of all the elements of an array of strings are always numeric.
- * Prints as {@code All the elements of x are Numeric}.
+ * Indicates that all elements of an array of strings are decimal numbers, as defined by {@link
+ * IsNumeric}. Prints as {@code All the elements of x are numeric}.
  */
-public class SequenceStringElementsAreNumeric extends SingleStringSequence {
+public class SequenceStringElementsAreNumeric extends SingleStringSequenceEltsMatch {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -27,24 +20,12 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequence {
   // Variables starting with dkconfig_ should only be set via the
   // daikon.config.Configuration interface.
   /** Boolean. True iff SequenceStringElementsAreNumeric invariants should be considered. */
-  public static boolean dkconfig_enabled = true;
-
-  /**
-   * True if the array is always empty. Without this property, the invariant would be considered
-   * true if all the arrays are empty.
-   */
-  private boolean alwaysEmpty = true;
-
-  /**
-   * True if all the elements of the array are null. Without this property, the invariant would be
-   * reported if all the arrays contain only null elements.
-   */
-  private boolean allElementsAreNull = true;
+  public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
   /**
    * Creates a new SequenceStringElementsAreNumeric.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceStringElementsAreNumeric(PptSlice ppt) {
     super(ppt);
@@ -68,136 +49,43 @@ public class SequenceStringElementsAreNumeric extends SingleStringSequence {
     return proto;
   }
 
-  /** returns whether or not this invariant is enabled */
+  /** Returns true if this invariant is enabled. */
   @Override
   public boolean enabled() {
     return dkconfig_enabled;
   }
 
-  /** instantiate an invariant on the specified slice */
+  /** Returns a new invariant over the given slice. */
   @Override
   protected SequenceStringElementsAreNumeric instantiate_dyn(
       @Prototype SequenceStringElementsAreNumeric this, PptSlice slice) {
     return new SequenceStringElementsAreNumeric(slice);
   }
 
-  // Don't write clone, because this.intersect is read-only
-  // protected Object clone();
-
   @Override
-  public String repr(@GuardSatisfied SequenceStringElementsAreNumeric this) {
-    return "SequenceStringElementsAreNumeric " + varNames();
+  protected boolean matches(String elt) {
+    return IsNumeric.isNumeric(elt);
   }
 
   @SideEffectFree
   @Override
   public String format_using(
       @GuardSatisfied SequenceStringElementsAreNumeric this, OutputFormat format) {
-    return "All the elements of " + var().name() + " are Numeric";
-  }
-
-  @Override
-  public InvariantStatus check_modified(@Interned String @Interned [] a, int count) {
-    if (a.length > 0) {
-      alwaysEmpty = false;
+    switch (format) {
+      case CSHARPCONTRACT:
+        return format_unimplemented(format);
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      case DAIKON:
+        return "All the elements of " + var().name() + " are numeric";
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.inv.unary.string.IsNumeric.eltsAreNumeric(" + var().name_using(format) + ")";
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-
-    for (int i = 0; i < a.length; i++) {
-      String arrayElement = a[i];
-      if (arrayElement != null) {
-        allElementsAreNull = false;
-        Matcher matcher = IsNumeric.PATTERN.matcher(arrayElement);
-        // The invariant is falsified if one of the elements of the array is NOT numeric
-        if (!matcher.matches()) {
-          return InvariantStatus.FALSIFIED;
-        }
-      }
-    }
-
-    return InvariantStatus.NO_CHANGE;
-  }
-
-  @Override
-  public InvariantStatus add_modified(@Interned String @Interned [] a, int count) {
-    return check_modified(a, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-
-    if (alwaysEmpty || allElementsAreNull) {
-      return Invariant.CONFIDENCE_UNJUSTIFIED;
-    }
-
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
-  /**
-   * DiscardInfo is not used for this invariant
-   *
-   * @return null
-   */
-  @Pure
-  public @Nullable DiscardInfo isObviousImplied() {
-    return null;
-  }
-
-  @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof SequenceStringElementsAreNumeric;
-    return true;
-  }
-
-  @SideEffectFree
-  @Override
-  public SequenceStringElementsAreNumeric clone(
-      @GuardSatisfied SequenceStringElementsAreNumeric this) {
-    SequenceStringElementsAreNumeric result = (SequenceStringElementsAreNumeric) super.clone();
-    result.alwaysEmpty = alwaysEmpty;
-    result.allElementsAreNull = allElementsAreNull;
-    return result;
-  }
-
-  /**
-   * Merge the invariants in invs to form a new invariant. Each must be a
-   * SequenceStringElementsAreNumeric invariant. This code finds all of the
-   * SequenceStringElementsAreNumeric values from each of the invariants and returns the merged
-   * invariant (if any).
-   *
-   * @param invs list of invariants to merge. The invariants must all be of the same type and should
-   *     come from the children of parent_ppt.
-   * @param parent_ppt slice that will contain the new invariant
-   */
-  @Override
-  public @Nullable Invariant merge(List<Invariant> invs, PptSlice parent_ppt) {
-
-    // Create the initial parent invariant from the first child
-    SequenceStringElementsAreNumeric first = (SequenceStringElementsAreNumeric) invs.get(0);
-    SequenceStringElementsAreNumeric result = first.clone();
-    result.ppt = parent_ppt;
-
-    // Return result if both alwaysEmpty and allElementsAreNull are false
-    if (!result.alwaysEmpty && !result.allElementsAreNull) {
-      return result;
-    }
-
-    // Loop through the rest of the child invariants
-    for (int i = 1; i < invs.size(); i++) {
-      SequenceStringElementsAreNumeric ssean = (SequenceStringElementsAreNumeric) invs.get(i);
-      // If ssean.alwaysEmpty is false, set the value of result.alwaysEmpty to false
-      if (!ssean.alwaysEmpty) {
-        result.alwaysEmpty = false;
-      }
-      // If ssean.allElementsAreNull is false, set the value of result.allElementsAreNull to false
-      if (!ssean.allElementsAreNull) {
-        result.allElementsAreNull = false;
-      }
-      // If both result.alwaysEmpty and result.allElementsAreNull are false, return result
-      if (!result.alwaysEmpty && !result.allElementsAreNull) {
-        break;
-      }
-    }
-    return result;
   }
 }

@@ -557,7 +557,6 @@ number == 23
 ===========================================================================
 global.comatose():::EXIT
 return == "23"
-return is Numeric
 ===========================================================================
 global.config_screen():::ENTER
 tt has only one value
@@ -7414,7 +7413,7 @@ s == "150"
 val has only one value
 val[0] >= 0
 minmum one of { 0, 14 }
-errbuf is Numeric
+errbuf is numeric
 errbuf is printable
 varname is printable
 (val[0] == 0) ==> (minmum == 0)

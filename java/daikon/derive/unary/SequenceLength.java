@@ -127,7 +127,7 @@ public final class SequenceLength extends UnaryDerivation {
   @Pure
   @Override
   public boolean isSameFormula(Derivation other) {
-    return (other instanceof SequenceLength) && (((SequenceLength) other).shift == this.shift);
+    return (other instanceof SequenceLength sequenceLength) && (sequenceLength.shift == this.shift);
   }
 
   @Override

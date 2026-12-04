@@ -302,8 +302,8 @@ public final class VarInfoAux implements Cloneable, Serializable {
   @Pure
   @Override
   public boolean equals(@GuardSatisfied VarInfoAux this, @GuardSatisfied @Nullable Object o) {
-    if (o instanceof VarInfoAux) {
-      return equalsVarInfoAux((VarInfoAux) o);
+    if (o instanceof VarInfoAux varInfoAux) {
+      return equalsVarInfoAux(varInfoAux);
     } else {
       return false;
     }

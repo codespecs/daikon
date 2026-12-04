@@ -149,10 +149,9 @@ public class Property implements Serializable {
     if (o == null) {
       return false;
     }
-    if (!(o instanceof Property)) {
+    if (!(o instanceof Property anno)) {
       return false;
     }
-    Property anno = (Property) o;
     return (this.daikonRep().equals(anno.daikonRep())
         && this.methodSignature().equals(anno.methodSignature())
         && this.kind().equals(anno.kind()));

@@ -177,9 +177,9 @@ The correct way to build the system is to run 'make'.
 #if defined(OBJECT)
       return elt;
 #elif defined(STRING)
-      return (elt instanceof String) ? (String)elt : BAD_VALUE;
+      return (elt instanceof String s) ? s : BAD_VALUE;
 #else
-      return (elt instanceof _TYPE_WRAPPER_NAME) ? GETVALUE(elt) : BAD_VALUE;
+      return (elt instanceof _TYPE_WRAPPER_NAME wrapper) ? wrapper : BAD_VALUE;
 #endif
     }
     if (o == null

@@ -398,8 +398,8 @@ public class CLASSNAME extends SUPERCLASS {
   @Pure
   @Override
   public boolean isExclusiveFormula(Invariant other) {
-    if (other instanceof CLASSNAME) {
-      return core.isExclusiveFormula(((CLASSNAME) other).core);
+    if (other instanceof CLASSNAME o) {
+      return core.isExclusiveFormula(o.core);
     }
     return false;
   }
@@ -408,8 +408,8 @@ public class CLASSNAME extends SUPERCLASS {
   public static @Nullable CLASSNAME find(PptSlice ppt) {
     assert ppt.arity() == 3;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof CLASSNAME) {
-        return (CLASSNAME) inv;
+      if (inv instanceof CLASSNAME result) {
+        return result;
       }
     }
     return null;

@@ -193,10 +193,9 @@ public class Violation implements Serializable {
     if (o == null) {
       return false;
     }
-    if (!(o instanceof Violation)) {
+    if (!(o instanceof Violation other)) {
       return false;
     }
-    Violation other = (Violation) o;
     return this.property.equals(other.property) && this.time.equals(other.time);
   }
 

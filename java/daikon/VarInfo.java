@@ -2186,11 +2186,10 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied Pair this, @GuardSatisfied @Nullable Object obj) {
-      if (!(obj instanceof Pair)) {
+      if (!(obj instanceof Pair o)) {
         return false;
       }
 
-      Pair o = (Pair) obj;
       return (o.v1 == v1) && (o.v2 == v2);
     }
 
@@ -3029,8 +3028,8 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
       lower_name = String.format("|%s|", lower_name);
     }
     if (index_off != 0) {
-      if (lower instanceof Quantify.Constant) {
-        complete_index = String.format("%d", ((Quantify.Constant) lower).get_value() + index_off);
+      if (lower instanceof Quantify.Constant constant) {
+        complete_index = String.format("%d", constant.get_value() + index_off);
       } else {
         complete_index = String.format("(+ %s %d)", lower_name, index_off);
       }
@@ -3178,6 +3177,7 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
    * Returns true if this variable represents the type of a variable (eg, a.getClass().getName()).
    * This version finds prestate variables such as 'org(a.getClass().getName())'.
    */
+  @Pure
   public boolean has_typeof() {
     if (isPrestate()) {
       return postState.has_typeof();

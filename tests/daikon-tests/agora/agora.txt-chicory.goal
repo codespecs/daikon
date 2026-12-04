@@ -1,5 +1,5 @@
 // Declarations for agora.AgoraTest
-// Declarations written by Chicory 2023-10-04T13:54:13.386042310
+// Declarations written by Chicory 2026-11-28T22:28:43.167150370
 
 decl-version 2.0
 var-comparability implicit
@@ -51,7 +51,7 @@ variable args[..].toString
   flags synthetic to_string
   comparability 4[6]
 
-ppt agora.AgoraTest.main(java.lang.String[]):::EXIT53
+ppt agora.AgoraTest.main(java.lang.String[]):::EXIT101
 ppt-type subexit
 variable args
   var-kind variable
@@ -125,7 +125,7 @@ variable lst.getClass().getName()
   flags synthetic classname non_null
   comparability 1
 
-ppt agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+ppt agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 ppt-type subexit
 parent parent agora.AgoraTest:::OBJECT 1
 variable this
@@ -191,7 +191,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+ppt agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 ppt-type subexit
 parent parent agora.AgoraTest:::OBJECT 1
 variable this
@@ -241,7 +241,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+ppt agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 ppt-type subexit
 parent parent agora.AgoraTest:::OBJECT 1
 variable this
@@ -291,7 +291,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.stringParameter2(java.lang.String):::EXIT61
+ppt agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 ppt-type subexit
 parent parent agora.AgoraTest:::OBJECT 1
 variable this
@@ -316,7 +316,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.stringParameter3(java.lang.String):::ENTER
+ppt agora.AgoraTest.urlParameter(java.lang.String):::ENTER
 ppt-type enter
 parent parent agora.AgoraTest:::OBJECT 1
 variable this
@@ -341,7 +341,7 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
-ppt agora.AgoraTest.stringParameter3(java.lang.String):::EXIT63
+ppt agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
 ppt-type subexit
 parent parent agora.AgoraTest:::OBJECT 1
 variable this
@@ -366,6 +366,270 @@ variable s.toString
   flags synthetic to_string
   comparability 3
 
+ppt agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+ppt-type enter
+parent parent agora.AgoraTest:::OBJECT 1
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 4
+  parent agora.AgoraTest:::OBJECT 1
+variable s
+  var-kind variable
+  dec-type java.lang.String
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable s.toString
+  var-kind function toString()
+  enclosing-var s
+  dec-type java.lang.String
+  rep-type java.lang.String
+  function-args s
+  flags synthetic to_string
+  comparability 3
+
+ppt agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+ppt-type subexit
+parent parent agora.AgoraTest:::OBJECT 1
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 4
+  parent agora.AgoraTest:::OBJECT 1
+variable s
+  var-kind variable
+  dec-type java.lang.String
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable s.toString
+  var-kind function toString()
+  enclosing-var s
+  dec-type java.lang.String
+  rep-type java.lang.String
+  function-args s
+  flags synthetic to_string
+  comparability 3
+
+ppt agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+ppt-type enter
+parent parent agora.AgoraTest:::OBJECT 1
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 4
+  parent agora.AgoraTest:::OBJECT 1
+variable s
+  var-kind variable
+  dec-type java.lang.String
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable s.toString
+  var-kind function toString()
+  enclosing-var s
+  dec-type java.lang.String
+  rep-type java.lang.String
+  function-args s
+  flags synthetic to_string
+  comparability 3
+
+ppt agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT115
+ppt-type subexit
+parent parent agora.AgoraTest:::OBJECT 1
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 4
+  parent agora.AgoraTest:::OBJECT 1
+variable s
+  var-kind variable
+  dec-type java.lang.String
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable s.toString
+  var-kind function toString()
+  enclosing-var s
+  dec-type java.lang.String
+  rep-type java.lang.String
+  function-args s
+  flags synthetic to_string
+  comparability 3
+
+ppt agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+ppt-type enter
+parent parent agora.AgoraTest:::OBJECT 1
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 5
+  parent agora.AgoraTest:::OBJECT 1
+variable a
+  var-kind variable
+  dec-type java.lang.String[]
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable a.getClass().getName()
+  var-kind function getClass().getName()
+  enclosing-var a
+  dec-type java.lang.Class
+  rep-type java.lang.String
+  function-args a
+  flags synthetic classname non_null
+  comparability 1
+variable a[..]
+  var-kind array
+  enclosing-var a
+  array 1
+  dec-type java.lang.String[]
+  rep-type hashcode[]
+  comparability 3[6]
+variable a[..].toString
+  var-kind function toString()
+  enclosing-var a[..]
+  array 1
+  dec-type java.lang.String[]
+  rep-type java.lang.String[]
+  function-args a[]
+  flags synthetic to_string
+  comparability 4[7]
+
+ppt agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+ppt-type subexit
+parent parent agora.AgoraTest:::OBJECT 1
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 5
+  parent agora.AgoraTest:::OBJECT 1
+variable a
+  var-kind variable
+  dec-type java.lang.String[]
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable a.getClass().getName()
+  var-kind function getClass().getName()
+  enclosing-var a
+  dec-type java.lang.Class
+  rep-type java.lang.String
+  function-args a
+  flags synthetic classname non_null
+  comparability 1
+variable a[..]
+  var-kind array
+  enclosing-var a
+  array 1
+  dec-type java.lang.String[]
+  rep-type hashcode[]
+  comparability 3[6]
+variable a[..].toString
+  var-kind function toString()
+  enclosing-var a[..]
+  array 1
+  dec-type java.lang.String[]
+  rep-type java.lang.String[]
+  function-args a[]
+  flags synthetic to_string
+  comparability 4[7]
+
+ppt agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+ppt-type enter
+parent parent agora.AgoraTest:::OBJECT 1
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 5
+  parent agora.AgoraTest:::OBJECT 1
+variable a
+  var-kind variable
+  dec-type java.lang.String[]
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable a.getClass().getName()
+  var-kind function getClass().getName()
+  enclosing-var a
+  dec-type java.lang.Class
+  rep-type java.lang.String
+  function-args a
+  flags synthetic classname non_null
+  comparability 1
+variable a[..]
+  var-kind array
+  enclosing-var a
+  array 1
+  dec-type java.lang.String[]
+  rep-type hashcode[]
+  comparability 3[6]
+variable a[..].toString
+  var-kind function toString()
+  enclosing-var a[..]
+  array 1
+  dec-type java.lang.String[]
+  rep-type java.lang.String[]
+  function-args a[]
+  flags synthetic to_string
+  comparability 4[7]
+
+ppt agora.AgoraTest.nullArray(java.lang.String[]):::EXIT119
+ppt-type subexit
+parent parent agora.AgoraTest:::OBJECT 1
+variable this
+  var-kind variable
+  dec-type agora.AgoraTest
+  rep-type hashcode
+  flags is_param non_null
+  comparability 5
+  parent agora.AgoraTest:::OBJECT 1
+variable a
+  var-kind variable
+  dec-type java.lang.String[]
+  rep-type hashcode
+  flags is_param
+  comparability 2
+variable a.getClass().getName()
+  var-kind function getClass().getName()
+  enclosing-var a
+  dec-type java.lang.Class
+  rep-type java.lang.String
+  function-args a
+  flags synthetic classname non_null
+  comparability 1
+variable a[..]
+  var-kind array
+  enclosing-var a
+  array 1
+  dec-type java.lang.String[]
+  rep-type hashcode[]
+  comparability 3[6]
+variable a[..].toString
+  var-kind function toString()
+  enclosing-var a[..]
+  array 1
+  dec-type java.lang.String[]
+  rep-type java.lang.String[]
+  function-args a[]
+  flags synthetic to_string
+  comparability 4[7]
+
 ppt agora.AgoraTest:::OBJECT
 ppt-type object
 variable this
@@ -379,7 +643,7 @@ agora.AgoraTest.main(java.lang.String[]):::ENTER
 this_invocation_nonce
 0
 args
-885851948
+1007653873
 1
 args.getClass().getName()
 "java.lang.String[]"
@@ -399,17 +663,17 @@ agora.AgoraTest.AgoraTest():::EXIT7
 this_invocation_nonce
 1
 this
-2048834776
+836514715
 1
 
 agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 2
 this
-2048834776
+836514715
 1
 lst
-1605283233
+1414521932
 1
 lst[..]
 []
@@ -421,14 +685,14 @@ lst.getClass().getName()
 "java.util.ArrayList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 2
 this
-2048834776
+836514715
 1
 lst
-1605283233
+1414521932
 1
 lst[..]
 []
@@ -444,10 +708,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 3
 this
-2048834776
+836514715
 1
 lst
-1384722895
+828441346
 1
 lst[..]
 []
@@ -459,14 +723,14 @@ lst.getClass().getName()
 "java.util.LinkedList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 3
 this
-2048834776
+836514715
 1
 lst
-1384722895
+828441346
 1
 lst[..]
 []
@@ -482,10 +746,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 4
 this
-2048834776
+836514715
 1
 lst
-245475541
+1899073220
 1
 lst[..]
 []
@@ -497,14 +761,14 @@ lst.getClass().getName()
 "java.util.ArrayList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 4
 this
-2048834776
+836514715
 1
 lst
-245475541
+1899073220
 1
 lst[..]
 []
@@ -520,10 +784,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 5
 this
-2048834776
+836514715
 1
 lst
-22429093
+555826066
 1
 lst[..]
 []
@@ -535,14 +799,14 @@ lst.getClass().getName()
 "java.util.LinkedList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 5
 this
-2048834776
+836514715
 1
 lst
-22429093
+555826066
 1
 lst[..]
 []
@@ -558,10 +822,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 6
 this
-2048834776
+836514715
 1
 lst
-733957003
+174573182
 1
 lst[..]
 []
@@ -573,14 +837,14 @@ lst.getClass().getName()
 "java.util.ArrayList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 6
 this
-2048834776
+836514715
 1
 lst
-733957003
+174573182
 1
 lst[..]
 []
@@ -596,10 +860,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 7
 this
-2048834776
+836514715
 1
 lst
-815992954
+858242339
 1
 lst[..]
 []
@@ -611,14 +875,14 @@ lst.getClass().getName()
 "java.util.LinkedList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 7
 this
-2048834776
+836514715
 1
 lst
-815992954
+858242339
 1
 lst[..]
 []
@@ -634,10 +898,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 8
 this
-2048834776
+836514715
 1
 lst
-868737467
+1310540333
 1
 lst[..]
 []
@@ -649,14 +913,14 @@ lst.getClass().getName()
 "java.util.ArrayList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 8
 this
-2048834776
+836514715
 1
 lst
-868737467
+1310540333
 1
 lst[..]
 []
@@ -672,10 +936,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 9
 this
-2048834776
+836514715
 1
 lst
-55331187
+1715998167
 1
 lst[..]
 []
@@ -687,14 +951,14 @@ lst.getClass().getName()
 "java.util.LinkedList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 9
 this
-2048834776
+836514715
 1
 lst
-55331187
+1715998167
 1
 lst[..]
 []
@@ -710,10 +974,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 10
 this
-2048834776
+836514715
 1
 lst
-1991294891
+1386767190
 1
 lst[..]
 []
@@ -725,14 +989,14 @@ lst.getClass().getName()
 "java.util.ArrayList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 10
 this
-2048834776
+836514715
 1
 lst
-1991294891
+1386767190
 1
 lst[..]
 []
@@ -748,10 +1012,10 @@ agora.AgoraTest.emptySequence(java.util.List):::ENTER
 this_invocation_nonce
 11
 this
-2048834776
+836514715
 1
 lst
-399931359
+1558712965
 1
 lst[..]
 []
@@ -763,14 +1027,14 @@ lst.getClass().getName()
 "java.util.LinkedList"
 1
 
-agora.AgoraTest.emptySequence(java.util.List):::EXIT55
+agora.AgoraTest.emptySequence(java.util.List):::EXIT103
 this_invocation_nonce
 11
 this
-2048834776
+836514715
 1
 lst
-399931359
+1558712965
 1
 lst[..]
 []
@@ -786,23 +1050,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 12
 this
-2048834776
+836514715
 1
 s
-809762318
+2025864991
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 12
 this
-2048834776
+836514715
 1
 s
-809762318
+2025864991
 1
 s.toString
 ""
@@ -812,23 +1076,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 13
 this
-2048834776
+836514715
 1
 s
-2028371466
+1522311648
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 13
 this
-2048834776
+836514715
 1
 s
-2028371466
+1522311648
 1
 s.toString
 ""
@@ -838,23 +1102,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 14
 this
-2048834776
+836514715
 1
 s
-198761306
+36202360
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 14
 this
-2048834776
+836514715
 1
 s
-198761306
+36202360
 1
 s.toString
 ""
@@ -864,23 +1128,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 15
 this
-2048834776
+836514715
 1
 s
-798244209
+1318822808
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 15
 this
-2048834776
+836514715
 1
 s
-798244209
+1318822808
 1
 s.toString
 ""
@@ -890,23 +1154,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 16
 this
-2048834776
+836514715
 1
 s
-525571
+1836797772
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 16
 this
-2048834776
+836514715
 1
 s
-525571
+1836797772
 1
 s.toString
 ""
@@ -916,23 +1180,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 17
 this
-2048834776
+836514715
 1
 s
-1263877414
+1383547042
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 17
 this
-2048834776
+836514715
 1
 s
-1263877414
+1383547042
 1
 s.toString
 ""
@@ -942,23 +1206,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 18
 this
-2048834776
+836514715
 1
 s
-110771485
+329645619
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 18
 this
-2048834776
+836514715
 1
 s
-110771485
+329645619
 1
 s.toString
 ""
@@ -968,23 +1232,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 19
 this
-2048834776
+836514715
 1
 s
-141289226
+3213500
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 19
 this
-2048834776
+836514715
 1
 s
-141289226
+3213500
 1
 s.toString
 ""
@@ -994,23 +1258,23 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 20
 this
-2048834776
+836514715
 1
 s
-1208736537
+923219673
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 20
 this
-2048834776
+836514715
 1
 s
-1208736537
+923219673
 1
 s.toString
 ""
@@ -1020,257 +1284,257 @@ agora.AgoraTest.emptyString(java.lang.String):::ENTER
 this_invocation_nonce
 21
 this
-2048834776
+836514715
 1
 s
-710239027
+1604125387
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.emptyString(java.lang.String):::EXIT57
+agora.AgoraTest.emptyString(java.lang.String):::EXIT105
 this_invocation_nonce
 21
 this
-2048834776
+836514715
 1
 s
-710239027
+1604125387
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 22
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 22
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 23
 this
-2048834776
+836514715
 1
 s
-712256162
+1795799895
 1
 s.toString
 "122"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 23
 this
-2048834776
+836514715
 1
 s
-712256162
+1795799895
 1
 s.toString
 "122"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 24
 this
-2048834776
+836514715
 1
 s
-1018298342
+1698097425
 1
 s.toString
 "-322"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 24
 this
-2048834776
+836514715
 1
 s
-1018298342
+1698097425
 1
 s.toString
 "-322"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 25
 this
-2048834776
+836514715
 1
 s
-1039949752
+1376400422
 1
 s.toString
 "3.14159"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 25
 this
-2048834776
+836514715
 1
 s
-1039949752
+1376400422
 1
 s.toString
 "3.14159"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 26
 this
-2048834776
+836514715
 1
 s
-1182461167
+418304857
 1
 s.toString
 "1.618"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 26
 this
-2048834776
+836514715
 1
 s
-1182461167
+418304857
 1
 s.toString
 "1.618"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 27
 this
-2048834776
+836514715
 1
 s
-1297149880
+1050349584
 1
 s.toString
 "-333333333"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 27
 this
-2048834776
+836514715
 1
 s
-1297149880
+1050349584
 1
 s.toString
 "-333333333"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 28
 this
-2048834776
+836514715
 1
 s
-2116908859
+1815546035
 1
 s.toString
 "1234567890"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 28
 this
-2048834776
+836514715
 1
 s
-2116908859
+1815546035
 1
 s.toString
 "1234567890"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 29
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 29
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
 this_invocation_nonce
 30
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT109
 this_invocation_nonce
 30
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
@@ -1280,23 +1544,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 31
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 31
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
@@ -1306,23 +1570,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 32
 this
-2048834776
+836514715
 1
 s
-712256162
+1795799895
 1
 s.toString
 "122"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 32
 this
-2048834776
+836514715
 1
 s
-712256162
+1795799895
 1
 s.toString
 "122"
@@ -1332,23 +1596,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 33
 this
-2048834776
+836514715
 1
 s
-1018298342
+1698097425
 1
 s.toString
 "-322"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 33
 this
-2048834776
+836514715
 1
 s
-1018298342
+1698097425
 1
 s.toString
 "-322"
@@ -1358,23 +1622,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 34
 this
-2048834776
+836514715
 1
 s
-1039949752
+1376400422
 1
 s.toString
 "3.14159"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 34
 this
-2048834776
+836514715
 1
 s
-1039949752
+1376400422
 1
 s.toString
 "3.14159"
@@ -1384,23 +1648,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 35
 this
-2048834776
+836514715
 1
 s
-1182461167
+418304857
 1
 s.toString
 "1.618"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 35
 this
-2048834776
+836514715
 1
 s
-1182461167
+418304857
 1
 s.toString
 "1.618"
@@ -1410,23 +1674,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 36
 this
-2048834776
+836514715
 1
 s
-1297149880
+1050349584
 1
 s.toString
 "-333333333"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 36
 this
-2048834776
+836514715
 1
 s
-1297149880
+1050349584
 1
 s.toString
 "-333333333"
@@ -1436,23 +1700,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 37
 this
-2048834776
+836514715
 1
 s
-2116908859
+1815546035
 1
 s.toString
 "1234567890"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 37
 this
-2048834776
+836514715
 1
 s
-2116908859
+1815546035
 1
 s.toString
 "1234567890"
@@ -1462,23 +1726,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 38
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 38
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
@@ -1488,23 +1752,23 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 39
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 39
 this
-2048834776
+836514715
 1
 s
-2104545713
+1668627309
 1
 s.toString
 "22"
@@ -1514,33 +1778,1137 @@ agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
 this_invocation_nonce
 40
 this
-2048834776
+836514715
 1
 s
-1641775939
+1864350231
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.stringParameter1(java.lang.String):::EXIT59
+agora.AgoraTest.stringParameter1(java.lang.String):::EXIT107
 this_invocation_nonce
 40
 this
-2048834776
+836514715
 1
 s
-1641775939
+1864350231
 1
 s.toString
 ""
 1
 
-agora.AgoraTest.main(java.lang.String[]):::EXIT53
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+this_invocation_nonce
+41
+this
+836514715
+1
+s
+25548982
+1
+s.toString
+"http://example.com"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
+this_invocation_nonce
+41
+this
+836514715
+1
+s
+25548982
+1
+s.toString
+"http://example.com"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+this_invocation_nonce
+42
+this
+836514715
+1
+s
+1735934726
+1
+s.toString
+"https://www.example.org/path?q=1"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
+this_invocation_nonce
+42
+this
+836514715
+1
+s
+1735934726
+1
+s.toString
+"https://www.example.org/path?q=1"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+this_invocation_nonce
+43
+this
+836514715
+1
+s
+861842890
+1
+s.toString
+"ftp://ftp.example.net/file.txt"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
+this_invocation_nonce
+43
+this
+836514715
+1
+s
+861842890
+1
+s.toString
+"ftp://ftp.example.net/file.txt"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+this_invocation_nonce
+44
+this
+836514715
+1
+s
+553871028
+1
+s.toString
+"http://93.184.216.34/"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
+this_invocation_nonce
+44
+this
+836514715
+1
+s
+553871028
+1
+s.toString
+"http://93.184.216.34/"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+this_invocation_nonce
+45
+this
+836514715
+1
+s
+250370634
+1
+s.toString
+"https://example.xn--p1ai/"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
+this_invocation_nonce
+45
+this
+836514715
+1
+s
+250370634
+1
+s.toString
+"https://example.xn--p1ai/"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+this_invocation_nonce
+46
+this
+836514715
+1
+s
+724125922
+1
+s.toString
+"http://[2001:db8::1]:8080/"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
+this_invocation_nonce
+46
+this
+836514715
+1
+s
+724125922
+1
+s.toString
+"http://[2001:db8::1]:8080/"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+this_invocation_nonce
+47
+this
+836514715
+1
+s
+25548982
+1
+s.toString
+"http://example.com"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
+this_invocation_nonce
+47
+this
+836514715
+1
+s
+25548982
+1
+s.toString
+"http://example.com"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+this_invocation_nonce
+48
+this
+836514715
+1
+s
+1735934726
+1
+s.toString
+"https://www.example.org/path?q=1"
+1
+
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT111
+this_invocation_nonce
+48
+this
+836514715
+1
+s
+1735934726
+1
+s.toString
+"https://www.example.org/path?q=1"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+this_invocation_nonce
+49
+this
+836514715
+1
+s
+1843368112
+1
+s.toString
+"user@example.com"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+this_invocation_nonce
+49
+this
+836514715
+1
+s
+1843368112
+1
+s.toString
+"user@example.com"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+this_invocation_nonce
+50
+this
+836514715
+1
+s
+1465085305
+1
+s.toString
+"first.last@example.org"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+this_invocation_nonce
+50
+this
+836514715
+1
+s
+1465085305
+1
+s.toString
+"first.last@example.org"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+this_invocation_nonce
+51
+this
+836514715
+1
+s
+989938643
+1
+s.toString
+"a+b@sub.example.net"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+this_invocation_nonce
+51
+this
+836514715
+1
+s
+989938643
+1
+s.toString
+"a+b@sub.example.net"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+this_invocation_nonce
+52
+this
+836514715
+1
+s
+1519280649
+1
+s.toString
+"x@[192.0.2.1]"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+this_invocation_nonce
+52
+this
+836514715
+1
+s
+1519280649
+1
+s.toString
+"x@[192.0.2.1]"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+this_invocation_nonce
+53
+this
+836514715
+1
+s
+1262822392
+1
+s.toString
+"user@example.co.uk"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+this_invocation_nonce
+53
+this
+836514715
+1
+s
+1262822392
+1
+s.toString
+"user@example.co.uk"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+this_invocation_nonce
+54
+this
+836514715
+1
+s
+1843368112
+1
+s.toString
+"user@example.com"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+this_invocation_nonce
+54
+this
+836514715
+1
+s
+1843368112
+1
+s.toString
+"user@example.com"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+this_invocation_nonce
+55
+this
+836514715
+1
+s
+1465085305
+1
+s.toString
+"first.last@example.org"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+this_invocation_nonce
+55
+this
+836514715
+1
+s
+1465085305
+1
+s.toString
+"first.last@example.org"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+this_invocation_nonce
+56
+this
+836514715
+1
+s
+989938643
+1
+s.toString
+"a+b@sub.example.net"
+1
+
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT113
+this_invocation_nonce
+56
+this
+836514715
+1
+s
+989938643
+1
+s.toString
+"a+b@sub.example.net"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+this_invocation_nonce
+57
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT115
+this_invocation_nonce
+57
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+this_invocation_nonce
+58
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT115
+this_invocation_nonce
+58
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+this_invocation_nonce
+59
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT115
+this_invocation_nonce
+59
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+this_invocation_nonce
+60
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT115
+this_invocation_nonce
+60
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+this_invocation_nonce
+61
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT115
+this_invocation_nonce
+61
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
+this_invocation_nonce
+62
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT115
+this_invocation_nonce
+62
+this
+836514715
+1
+s
+120694604
+1
+s.toString
+"42"
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+63
+this
+836514715
+1
+a
+916419490
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[522764626 2106620844 2006034581]
+1
+a[..].toString
+["1" "2" "3"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+this_invocation_nonce
+63
+this
+836514715
+1
+a
+916419490
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[522764626 2106620844 2006034581]
+1
+a[..].toString
+["1" "2" "3"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+64
+this
+836514715
+1
+a
+979294118
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[1663411182 488044861]
+1
+a[..].toString
+["10" "-20.5"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+this_invocation_nonce
+64
+this
+836514715
+1
+a
+979294118
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[1663411182 488044861]
+1
+a[..].toString
+["10" "-20.5"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+65
+this
+836514715
+1
+a
+1740189450
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[731260860 null]
+1
+a[..].toString
+["1,000" null]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+this_invocation_nonce
+65
+this
+836514715
+1
+a
+1740189450
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[731260860 null]
+1
+a[..].toString
+["1,000" null]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+66
+this
+836514715
+1
+a
+1709366259
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[1335298403 1643691748 2068434592 1663411182]
+1
+a[..].toString
+["7" "8" "9" "10"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+this_invocation_nonce
+66
+this
+836514715
+1
+a
+1709366259
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[1335298403 1643691748 2068434592 1663411182]
+1
+a[..].toString
+["7" "8" "9" "10"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+67
+this
+836514715
+1
+a
+143110009
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[]
+1
+a[..].toString
+[]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+this_invocation_nonce
+67
+this
+836514715
+1
+a
+143110009
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[]
+1
+a[..].toString
+[]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+68
+this
+836514715
+1
+a
+2142003995
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[1376400422 1535634836]
+1
+a[..].toString
+["3.14159" "-1"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+this_invocation_nonce
+68
+this
+836514715
+1
+a
+2142003995
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[1376400422 1535634836]
+1
+a[..].toString
+["3.14159" "-1"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+69
+this
+836514715
+1
+a
+1846412426
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[522764626 2106620844 2006034581]
+1
+a[..].toString
+["1" "2" "3"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+this_invocation_nonce
+69
+this
+836514715
+1
+a
+1846412426
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[522764626 2106620844 2006034581]
+1
+a[..].toString
+["1" "2" "3"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+70
+this
+836514715
+1
+a
+1539805781
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[1663411182 488044861]
+1
+a[..].toString
+["10" "-20.5"]
+1
+
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT117
+this_invocation_nonce
+70
+this
+836514715
+1
+a
+1539805781
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[1663411182 488044861]
+1
+a[..].toString
+["10" "-20.5"]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+71
+this
+836514715
+1
+a
+1206883981
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null null]
+1
+a[..].toString
+[null null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT119
+this_invocation_nonce
+71
+this
+836514715
+1
+a
+1206883981
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null null]
+1
+a[..].toString
+[null null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+72
+this
+836514715
+1
+a
+601893033
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null]
+1
+a[..].toString
+[null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT119
+this_invocation_nonce
+72
+this
+836514715
+1
+a
+601893033
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null]
+1
+a[..].toString
+[null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+73
+this
+836514715
+1
+a
+1037324811
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[]
+1
+a[..].toString
+[]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT119
+this_invocation_nonce
+73
+this
+836514715
+1
+a
+1037324811
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[]
+1
+a[..].toString
+[]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+74
+this
+836514715
+1
+a
+1525037790
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null null null]
+1
+a[..].toString
+[null null null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT119
+this_invocation_nonce
+74
+this
+836514715
+1
+a
+1525037790
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null null null]
+1
+a[..].toString
+[null null null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+75
+this
+836514715
+1
+a
+1627821297
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null null]
+1
+a[..].toString
+[null null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT119
+this_invocation_nonce
+75
+this
+836514715
+1
+a
+1627821297
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null null]
+1
+a[..].toString
+[null null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+this_invocation_nonce
+76
+this
+836514715
+1
+a
+1132547352
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null]
+1
+a[..].toString
+[null]
+1
+
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT119
+this_invocation_nonce
+76
+this
+836514715
+1
+a
+1132547352
+1
+a.getClass().getName()
+"java.lang.String[]"
+1
+a[..]
+[null]
+1
+a[..].toString
+[null]
+1
+
+agora.AgoraTest.main(java.lang.String[]):::EXIT101
 this_invocation_nonce
 0
 args
-885851948
+1007653873
 1
 args.getClass().getName()
 "java.lang.String[]"

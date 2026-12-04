@@ -125,8 +125,8 @@ public final class CLASSNAME extends UnaryDerivation {
   @Pure
   @Override
   public boolean isSameFormula(Derivation other) {
-    return (other instanceof CLASSNAME)
-      && (((CLASSNAME) other).index == this.index);
+    return (other instanceof CLASSNAME o)
+      && (o.index == this.index);
   }
 
   @SideEffectFree

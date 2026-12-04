@@ -6,6 +6,17 @@ this != null
 agora.AgoraTest.AgoraTest():::EXIT
     Variables: this
 ===========================================================================
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.IsEmail.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is an email address
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.IsEmail.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is an email address
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
 agora.AgoraTest.emptySequence(java.util.List):::ENTER
     Variables: this lst lst[] lst[].getClass().getName() lst.getClass().getName() size(lst[]) size(lst[])-1
 warning: method daikon.inv.unary.sequence.OneOfSequence.format(OutputFormat:ESC/Java) needs to be implemented: lst[] == []
@@ -40,14 +51,65 @@ agora.AgoraTest.main(java.lang.String[]):::EXIT
 (args.length == 0) && ((\forall int i; (0 <= i && i <= args.length-1) ==> (args[i] != null)))
 warning: method daikon.inv.unary.stringsequence.OneOfStringSequence.format(OutputFormat:ESC/Java) needs to be implemented: args[].toString == []
 ===========================================================================
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+(\forall int i; (0 <= i && i <= a.length-1) ==> (a[i] == null))
+(\forall int i; (0 <= i && i <= a.length-1) ==> (warning: method daikon.inv.unary.stringsequence.EltOneOfString.format(OutputFormat:ESC/Java) needs to be implemented: a[].toString elements == null))
+===========================================================================
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+(\forall int i; (0 <= i && i <= a.length-1) ==> (a[i] == null))
+(\forall int i; (0 <= i && i <= a.length-1) ==> (warning: method daikon.inv.unary.stringsequence.EltOneOfString.format(OutputFormat:ESC/Java) needs to be implemented: a[].toString elements == null))
+===========================================================================
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+warning: method daikon.inv.unary.stringsequence.SequenceStringElementsAreNumeric.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are numeric
+===========================================================================
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+warning: method daikon.inv.unary.stringsequence.SequenceStringElementsAreNumeric.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are numeric
+===========================================================================
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
     Variables: this s s.toString
 s != null
-daikon.inv.unary.string.IsNumeric.PATTERN.matcher(s.toString).matches()
+warning: method daikon.inv.unary.string.OneOfString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString == "42"
+===========================================================================
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.OneOfString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString == "42"
+===========================================================================
+agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+    Variables: this s s.toString
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter1(java.lang.String):::EXIT
     Variables: this s s.toString orig(this) orig(s) orig(s.toString)
       Unmodified variables: this s s.toString
-daikon.inv.unary.string.IsNumeric.PATTERN.matcher(s.toString).matches()
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is numeric
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is numeric
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.IsUrl.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a URL
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.IsUrl.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a URL
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable

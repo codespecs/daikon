@@ -29,6 +29,7 @@ import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import daikon.*;
 import daikon.derive.*;
+import java.lang.reflect.Array;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.plumelib.util.Intern;
@@ -82,52 +83,18 @@ public final class CLASSNAME extends BinaryDerivation {
     Object val1 = var1().getValue(full_vt);
     Object val2 = var2().getValue(full_vt);
 
-    int length1 = -1;
-    int length2 = -2; // They must be equal in the end
-
-    if (val1 == null) {
-      length1 = 0;
-    }
-
-    if (val2 == null) {
-      length2 = 0;
-    }
-
-    if (val1 instanceof PRIMITIVE[]) {
-      length1 = ((PRIMITIVE[]) val1).length;
-    }
-
-    if (val2 instanceof PRIMITIVE[]) {
-      length2 = ((PRIMITIVE[]) val2).length;
-    }
-
-    if (val1 instanceof PRIMITIVE[]) {
-      length1 = ((PRIMITIVE[]) val1).length;
-    }
-
-    if (val2 instanceof PRIMITIVE[]) {
-      length2 = ((PRIMITIVE[]) val2).length;
-    }
+    // Each value is null or an array, such as a long[], a double[], or a String[].
+    int length1 = (val1 == null) ? 0 : Array.getLength(val1);
+    int length2 = (val2 == null) ? 0 : Array.getLength(val2);
 
     assert length1 == length2;
 
     PRIMITIVE[] result = new PRIMITIVE[length1];
 
     for (int i = 0; i < length1; i++) {
-      Object e1 = null;
-      Object e2 = null;
-      if (val1 instanceof PRIMITIVE[]) {
-        e1 = NUMWRAPPER.valueOf(((PRIMITIVE[]) val1)[i]);
-      }
-      if (val2 instanceof PRIMITIVE[]) {
-        e2 = NUMWRAPPER.valueOf(((PRIMITIVE[]) val2)[i]);
-      }
-      if (val1 instanceof Object[]) {
-        e1 = ((Object[]) val1)[i];
-      }
-      if (val2 instanceof Object[]) {
-        e2 = ((Object[]) val2)[i];
-      }
+      // Array.get boxes a primitive element, as in a long[], into a wrapper such as a Long.
+      Object e1 = (val1 == null) ? null : Array.get(val1, i);
+      Object e2 = (val2 == null) ? null : Array.get(val2, i);
       if (e1 == null) {
         e1 = NUMWRAPPER.valueOf(0);
       }
@@ -198,6 +165,8 @@ public final class CLASSNAME extends BinaryDerivation {
       debug.fine("New decl type is " + vi.type.toString());
     }
     vi.file_rep_type = ProglangType.HASHCODE_ARRAY;
+    // make_function copied the rep type of var1, which might be an array of strings or doubles.
+    vi.rep_type = vi.file_rep_type.fileTypeToRepType();
 
     // Generate a new comparability based on base comparabilities' indices
     vi.comparability =

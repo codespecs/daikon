@@ -6,6 +6,17 @@ this != null
 agora.AgoraTest.AgoraTest():::EXIT
     Variables: this
 ===========================================================================
+agora.AgoraTest.emailParameter(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.IsEmail.isEmail(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.emailParameter(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.IsEmail.isEmail(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
 agora.AgoraTest.emptySequence(java.util.List):::ENTER
     Variables: this lst lst[] lst[].getClass().getName() lst.getClass().getName() size(lst[]) size(lst[])-1
 ("oneOf.java.jpp: SEQUENCE unimplemented" != null)
@@ -40,14 +51,65 @@ daikon.Quant.pairwiseEqual(args, \old(args))
 ("oneOf.java.jpp: SEQUENCE unimplemented" != null)
 daikon.Quant.pairwiseEqual(daikon.Quant.collectObject(args, "toString()"), new String[] {  })
 ===========================================================================
-agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+agora.AgoraTest.nullArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.Quant.eltsEqual(a, null)
+daikon.Quant.eltsEqual(daikon.Quant.collectObject(a, "toString()"), null)
+===========================================================================
+agora.AgoraTest.nullArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.Quant.eltsEqual(a, null)
+daikon.Quant.eltsEqual(daikon.Quant.collectObject(a, "toString()"), null)
+===========================================================================
+agora.AgoraTest.numericArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.inv.unary.string.IsNumeric.eltsAreNumeric(daikon.Quant.collectObject(a, "toString()"))
+===========================================================================
+agora.AgoraTest.numericArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.inv.unary.string.IsNumeric.eltsAreNumeric(daikon.Quant.collectObject(a, "toString()"))
+===========================================================================
+agora.AgoraTest.oneNumericValue(java.lang.String):::ENTER
     Variables: this s s.toString
 s != null
-daikon.inv.unary.string.IsNumeric.PATTERN.matcher(s.toString).matches()
+s.toString().equals("42")
+===========================================================================
+agora.AgoraTest.oneNumericValue(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+s.toString().equals("42")
+===========================================================================
+agora.AgoraTest.stringParameter1(java.lang.String):::ENTER
+    Variables: this s s.toString
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.stringParameter1(java.lang.String):::EXIT
     Variables: this s s.toString orig(this) orig(s) orig(s.toString)
 s.toString().equals(\old(s.toString()))
-daikon.inv.unary.string.IsNumeric.PATTERN.matcher(s.toString).matches()
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.stringParameter2(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.IsNumeric.isNumeric(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.IsNumeric.isNumeric(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.urlParameter(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.IsUrl.isUrl(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.urlParameter(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.IsUrl.isUrl(s.toString())
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable

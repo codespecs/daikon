@@ -1425,15 +1425,12 @@ public final class PrintInvariants {
   public static void get_csharp_invariant_variables(
       Invariant invariant, Set<String> variables, boolean group) {
 
-    if (invariant instanceof GuardingImplication) {
-      GuardingImplication gi = (GuardingImplication) invariant;
+    if (invariant instanceof GuardingImplication gi) {
       get_csharp_invariant_variables(gi.right, variables, group);
     }
-    if (invariant instanceof Implication) {
-      Implication implication = ((Implication) invariant);
+    if (invariant instanceof Implication implication) {
       get_csharp_invariant_variables(implication.right, variables, group);
-    } else if (invariant instanceof Joiner) {
-      Joiner joiner = ((Joiner) invariant);
+    } else if (invariant instanceof Joiner joiner) {
       // Get the variables on each side of the joiner.
       get_csharp_invariant_variables(joiner.left, variables, group);
       get_csharp_invariant_variables(joiner.right, variables, group);
@@ -1449,14 +1446,11 @@ public final class PrintInvariants {
    * @return the invariant type string of the invariant
    */
   public static String get_csharp_inv_type(Invariant invariant) {
-    if (invariant instanceof GuardingImplication) {
-      GuardingImplication gi = ((GuardingImplication) invariant);
+    if (invariant instanceof GuardingImplication gi) {
       return get_csharp_inv_type(gi.right);
-    } else if (invariant instanceof Implication) {
-      Implication implication = ((Implication) invariant);
+    } else if (invariant instanceof Implication implication) {
       return get_csharp_inv_type(implication.right);
-    } else if (invariant instanceof Joiner) {
-      Joiner joiner = ((Joiner) invariant);
+    } else if (invariant instanceof Joiner joiner) {
       return get_csharp_inv_type(joiner.right);
     } else {
       String invType = invariant.getClass().toString();

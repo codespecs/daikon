@@ -139,8 +139,8 @@ public final class SEQUENCESCALARSUBSCRIPT extends BinaryDerivation {
   @Pure
   @Override
   public boolean isSameFormula(Derivation other) {
-    return (other instanceof SEQUENCESCALARSUBSCRIPT)
-      && (((SEQUENCESCALARSUBSCRIPT) other).index_shift == this.index_shift);
+    return (other instanceof SEQUENCESCALARSUBSCRIPT o)
+      && (o.index_shift == this.index_shift);
   }
 
   @SuppressWarnings("nullness")

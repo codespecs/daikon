@@ -98,8 +98,8 @@ public class DotNetStringFilter extends InvariantFilter {
 
         for (Invariant other : var.ppt.getInvariants()) {
           if (!other.is_false()
-              && other instanceof OneOfString
-              && ((OneOfString) other).var().enclosing_var == var.enclosing_var) {
+              && other instanceof OneOfString oneOfString
+              && oneOfString.var().enclosing_var == var.enclosing_var) {
             // search for a variable.ToString() invariant
 
             return true;
@@ -119,14 +119,12 @@ public class DotNetStringFilter extends InvariantFilter {
    * @return true iff {@code invariant} encodes {@code x != null} and is implied
    */
   boolean shouldDiscardNonNullInvariant(Invariant invariant) {
-    if (invariant instanceof NonZero) {
+    if (invariant instanceof NonZero i) {
 
-      NonZero i = (NonZero) invariant;
       if (i.var().type == ProglangType.STRING) {
 
         for (Invariant other : i.var().ppt.getInvariants()) {
-          if (!other.is_false() && other instanceof OneOfScalar) {
-            OneOfScalar o = (OneOfScalar) other;
+          if (!other.is_false() && other instanceof OneOfScalar o) {
 
             if (o.var().enclosing_var == i.var()
                 && (isNullOrEmptyVar(o.var()) || isNullOrWhitespaceVar(o.var()))
@@ -149,15 +147,13 @@ public class DotNetStringFilter extends InvariantFilter {
    * @return true iff {@code invariant} encodes {@code x != null} and is implied
    */
   boolean shouldDiscardNullOrEmptyInvariant(Invariant invariant) {
-    if (invariant instanceof OneOfScalar) {
-      OneOfScalar i = (OneOfScalar) invariant;
+    if (invariant instanceof OneOfScalar i) {
 
       if (isNullOrEmptyVar(i.var()) && i.getElts()[0] == 0) {
         // invariant encodes !string.IsNullOrEmpty()
 
         for (Invariant other : i.var().ppt.getInvariants()) {
-          if (!other.is_false() && other instanceof OneOfScalar) {
-            OneOfScalar o = (OneOfScalar) other;
+          if (!other.is_false() && other instanceof OneOfScalar o) {
 
             if (o.var().enclosing_var == i.var().enclosing_var
                 && isNullOrWhitespaceVar(o.var())
@@ -181,15 +177,13 @@ public class DotNetStringFilter extends InvariantFilter {
    * @return true iff {@code invariant} encodes {@code x != null} and is implied
    */
   boolean shouldDiscardNullOrWhitespaceInvariant(Invariant invariant) {
-    if (invariant instanceof OneOfScalar) {
-      OneOfScalar i = (OneOfScalar) invariant;
+    if (invariant instanceof OneOfScalar i) {
 
       if (isNullOrWhitespaceVar(i.var()) && i.getElts()[0] == 1) {
         // invariant encodes !string.IsNullOrEmpty()
 
         for (Invariant other : i.var().ppt.getInvariants()) {
-          if (!other.is_false() && other instanceof OneOfScalar) {
-            OneOfScalar o = (OneOfScalar) other;
+          if (!other.is_false() && other instanceof OneOfScalar o) {
 
             if (o.var().enclosing_var == i.var().enclosing_var
                 && isNullOrEmptyVar(o.var())
