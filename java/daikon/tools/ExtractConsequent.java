@@ -260,7 +260,6 @@ public class ExtractConsequent {
       if (!(inv instanceof OneOf oneOf)) {
         continue;
       }
-
       if (oneOf.num_elts() != 1) {
         continue;
       }

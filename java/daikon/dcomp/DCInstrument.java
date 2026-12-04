@@ -637,7 +637,6 @@ public class DCInstrument extends InstructionListUtils {
       if (!(obj instanceof MethodDef md)) {
         return false;
       }
-
       return equals(md.name, md.arg_types);
     }
 

@@ -736,7 +736,6 @@ public class DCInstrument24 {
       if (!(obj instanceof MethodDef md)) {
         return false;
       }
-
       return equals(md.name, md.arg_types);
     }
 

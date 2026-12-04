@@ -893,6 +893,8 @@ JAVAC_VINDEX_ARGS := -processor org.checkerframework.common.subtyping.SubtypingC
 # annotation on the overridder method is weaker than that on the overridden method.
 # The instanceof.pattern.unsafe warning is a false positive of Checker Framework 4.5.0 and
 # earlier for an instanceof pattern whose operand is @GuardSatisfied, as in many equals methods.
+# When the Checker Framework in lib/checker-framework/ is newer than 4.5.0, remove
+# lock:instanceof.pattern.unsafe from -AsuppressWarnings.
 JAVAC_LOCK_ARGS := -processor org.checkerframework.checker.lock.LockChecker -AsuppressWarnings=lock:method.guarantee.violated,lock:override.sideeffect,lock:instanceof.pattern.unsafe -implicit:class -Xlint:-processing -AskipDefs='${ALLSYSTEMS_SKIPDEFS}'
 JAVAC_JAVARI_ARGS := -processor org.checkerframework.checker.javari.JavariChecker -implicit:class -Xlint:-processing -AskipDefs='${ALLSYSTEMS_SKIPDEFS}'
 JAVAC_IGJ_ARGS := -processor org.checkerframework.checker.igj.IGJChecker -implicit:class -Xlint:-processing -AskipDefs='${ALLSYSTEMS_SKIPDEFS}'

@@ -297,7 +297,6 @@ public class Annotation {
     if (!(o instanceof Annotation anno)) {
       return false;
     }
-
     return (this.daikonRep().equals(anno.daikonRep())
         && this.methodSignature().equals(anno.methodSignature())
         && this.kind().equals(anno.kind()));

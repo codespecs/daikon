@@ -206,7 +206,6 @@ public class DynamicConstants implements Serializable {
       if (!(obj instanceof Constant c)) {
         return false;
       }
-
       return c.vi == vi;
     }
 

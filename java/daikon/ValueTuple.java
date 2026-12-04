@@ -411,7 +411,6 @@ public final class ValueTuple implements Cloneable {
     if (!(obj instanceof ValueTuple other)) {
       return false;
     }
-
     return (vals == other.vals) && (mods == other.mods);
   }
 

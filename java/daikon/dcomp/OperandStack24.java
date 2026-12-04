@@ -87,7 +87,6 @@ public class OperandStack24 implements Cloneable {
     if (!(o instanceof OperandStack24 other)) {
       return false;
     }
-
     if (this.stack.size() != other.stack.size()) {
       return false;
     }
