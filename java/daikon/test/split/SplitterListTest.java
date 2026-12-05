@@ -11,7 +11,6 @@ import daikon.split.SplitterList;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.junit.After;
 import org.junit.Before;
@@ -172,7 +171,7 @@ public class SplitterListTest {
     if (splitters == null) {
       throw new AssertionError("No splitters for " + pptName);
     }
-    return Arrays.stream(splitters).map(Splitter::condition).collect(Collectors.toList());
+    return Arrays.stream(splitters).map(Splitter::condition).toList();
   }
 
   @Test

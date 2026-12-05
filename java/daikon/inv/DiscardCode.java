@@ -163,39 +163,25 @@ public class DiscardCode implements Comparable<DiscardCode>, Serializable {
   @SideEffectFree
   @Override
   public String toString(@GuardSatisfied DiscardCode this) {
-    if (this.enumValue == -1) {
-      return "Not discarded";
-    } else if (this.enumValue == 0) {
-      return "Obvious";
-    } else if (this.enumValue == 1) {
-      return "Bad sample seen";
-    } else if (this.enumValue == 2) {
-      return "Unjustified confidence";
-    } else if (this.enumValue == 3) {
-      return "Few modified samples";
-    } else if (this.enumValue == 4) {
-      return "Not enough samples";
-    } else if (this.enumValue == 5) {
-      return "Non-canonical variable";
-    } else if (this.enumValue == 6) {
-      return "Implied post state";
-    } else if (this.enumValue == 7) {
-      return "Only constant variables in this expression";
-    } else if (this.enumValue == 8) {
-      return "Derived Param";
-    } else if (this.enumValue == 9) {
-      return "Unmodified var";
-    } else if (this.enumValue == 10) {
-      return "Control Check";
-    } else if (this.enumValue == 11) {
-      return "Exact";
-    } else if (this.enumValue == 12) {
-      return "Variable Filter";
-    } else if (this.enumValue == 13) {
-      return "Filtered";
-    } else { // this should never happen since the constructor is private
-      return "Unknown instance of DiscardCode used";
-    }
+    return switch (this.enumValue) {
+      case -1 -> "Not discarded";
+      case 0 -> "Obvious";
+      case 1 -> "Bad sample seen";
+      case 2 -> "Unjustified confidence";
+      case 3 -> "Few modified samples";
+      case 4 -> "Not enough samples";
+      case 5 -> "Non-canonical variable";
+      case 6 -> "Implied post state";
+      case 7 -> "Only constant variables in this expression";
+      case 8 -> "Derived Param";
+      case 9 -> "Unmodified var";
+      case 10 -> "Control Check";
+      case 11 -> "Exact";
+      case 12 -> "Variable Filter";
+      case 13 -> "Filtered";
+      // this should never happen since the constructor is private
+      default -> "Unknown instance of DiscardCode used";
+    };
   }
 
   /**
@@ -204,36 +190,22 @@ public class DiscardCode implements Comparable<DiscardCode>, Serializable {
    * @return one of the static DiscardCode instances
    */
   public Object readResolve() throws ObjectStreamException {
-    if (enumValue == 0) {
-      return obvious;
-    } else if (enumValue == 1) {
-      return bad_sample;
-    } else if (enumValue == 2) {
-      return bad_confidence;
-    } else if (enumValue == 3) throw new Error("few_modified_samples no longer exists");
-    else if (enumValue == 4) {
-      return not_enough_samples;
-    } else if (enumValue == 5) {
-      return non_canonical_var;
-    } else if (enumValue == 6) {
-      return implied_post_condition;
-    } else if (enumValue == 7) {
-      return only_constant_vars;
-    } else if (enumValue == 8) {
-      return derived_param;
-    } else if (enumValue == 9) {
-      return unmodified_var;
-    } else if (enumValue == 10) {
-      return control_check;
-    } else if (enumValue == 11) {
-      return exact;
-    } else if (enumValue == 12) {
-      return var_filtered;
-    } else if (enumValue == 13) {
-      return filtered;
-    } else { // this should never happen
-      // return null;
-      throw new Error("impossible");
-    }
+    return switch (enumValue) {
+      case 0 -> obvious;
+      case 1 -> bad_sample;
+      case 2 -> bad_confidence;
+      case 3 -> throw new Error("few_modified_samples no longer exists");
+      case 4 -> not_enough_samples;
+      case 5 -> non_canonical_var;
+      case 6 -> implied_post_condition;
+      case 7 -> only_constant_vars;
+      case 8 -> derived_param;
+      case 9 -> unmodified_var;
+      case 10 -> control_check;
+      case 11 -> exact;
+      case 12 -> var_filtered;
+      case 13 -> filtered;
+      default -> throw new Error("impossible");
+    };
   }
 }

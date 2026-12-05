@@ -138,8 +138,8 @@ public class SessionManager implements Closeable {
       // session.  Cancel commands that never started, so that `request()` does not wait for them
       // forever.
       for (Runnable unstarted : executor.shutdownNow()) {
-        if (unstarted instanceof Future) {
-          ((Future<?>) unstarted).cancel(false);
+        if (unstarted instanceof Future<?> future) {
+          future.cancel(false);
         }
       }
     } finally {

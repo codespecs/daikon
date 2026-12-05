@@ -125,16 +125,15 @@ public class Property implements Serializable {
 
     // See documentation for Serializable.
     private Object readResolve() throws ObjectStreamException {
-      if (name.equals("precondition ")) {
-        return enter;
-      } else if (name.equals("postcondition")) {
-        return exit;
-      } else if (name.equals("class invariant")) {
-        return classInvariant;
-      } else {
-        assert name.equals("obj invariant");
-        return objectInvariant;
-      }
+      return switch (name) {
+        case "precondition " -> enter;
+        case "postcondition" -> exit;
+        case "class invariant" -> classInvariant;
+        default -> {
+          assert name.equals("obj invariant");
+          yield objectInvariant;
+        }
+      };
     }
   }
 

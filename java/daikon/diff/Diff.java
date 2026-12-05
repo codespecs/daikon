@@ -209,86 +209,86 @@ public final class Diff {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String optionName = longOpts[g.getLongind()].getName();
-          if (INV_SORT_COMPARATOR1_SWITCH.equals(optionName)) {
-            if (invSortComparator1Classname != null) {
-              throw new Error(
-                  "multiple --"
-                      + INV_SORT_COMPARATOR1_SWITCH
-                      + " classnames supplied on command line");
+          switch (optionName) {
+            case INV_SORT_COMPARATOR1_SWITCH -> {
+              if (invSortComparator1Classname != null) {
+                throw new Error(
+                    "multiple --"
+                        + INV_SORT_COMPARATOR1_SWITCH
+                        + " classnames supplied on command line");
+              }
+              @SuppressWarnings("signature") // user input, should be checked
+              @ClassGetName String cgn = Daikon.getOptarg(g);
+              invSortComparator1Classname = cgn;
             }
-            @SuppressWarnings("signature") // user input, should be checked
-            @ClassGetName String cgn = Daikon.getOptarg(g);
-            invSortComparator1Classname = cgn;
-          } else if (INV_SORT_COMPARATOR2_SWITCH.equals(optionName)) {
-            if (invSortComparator2Classname != null) {
-              throw new Error(
-                  "multiple --"
-                      + INV_SORT_COMPARATOR2_SWITCH
-                      + " classnames supplied on command line");
+            case INV_SORT_COMPARATOR2_SWITCH -> {
+              if (invSortComparator2Classname != null) {
+                throw new Error(
+                    "multiple --"
+                        + INV_SORT_COMPARATOR2_SWITCH
+                        + " classnames supplied on command line");
+              }
+              @SuppressWarnings("signature") // user input, should be checked
+              @ClassGetName String cgn = Daikon.getOptarg(g);
+              invSortComparator2Classname = cgn;
             }
-            @SuppressWarnings("signature") // user input, should be checked
-            @ClassGetName String cgn = Daikon.getOptarg(g);
-            invSortComparator2Classname = cgn;
-          } else if (INV_PAIR_COMPARATOR_SWITCH.equals(optionName)) {
-            if (invPairComparatorClassname != null) {
-              throw new Error(
-                  "multiple --"
-                      + INV_PAIR_COMPARATOR_SWITCH
-                      + " classnames supplied on command line");
+            case INV_PAIR_COMPARATOR_SWITCH -> {
+              if (invPairComparatorClassname != null) {
+                throw new Error(
+                    "multiple --"
+                        + INV_PAIR_COMPARATOR_SWITCH
+                        + " classnames supplied on command line");
+              }
+              @SuppressWarnings("signature") // user input, should be checked
+              @ClassGetName String cgn = Daikon.getOptarg(g);
+              invPairComparatorClassname = cgn;
             }
-            @SuppressWarnings("signature") // user input, should be checked
-            @ClassGetName String cgn = Daikon.getOptarg(g);
-            invPairComparatorClassname = cgn;
-          } else if (IGNORE_UNJUSTIFIED_SWITCH.equals(optionName)) {
-            optionSelected = true;
-            includeUnjustified = false;
-            break;
-          } else if (IGNORE_NUMBERED_EXITS_SWITCH.equals(optionName)) {
-            ignoreNumberedExits = true;
-            break;
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + optionName);
+            case IGNORE_UNJUSTIFIED_SWITCH -> {
+              optionSelected = true;
+              includeUnjustified = false;
+            }
+            case IGNORE_NUMBERED_EXITS_SWITCH -> ignoreNumberedExits = true;
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + optionName);
           }
-          break;
-        case 'H':
-          PrintAllVisitor.HUMAN_OUTPUT = true;
-          break;
-        case 'y': // included for legacy code
+        }
+        case 'H' -> PrintAllVisitor.HUMAN_OUTPUT = true;
+        case 'y' -> {
+          // included for legacy code
           optionSelected = true;
           includeUnjustified = false;
-          break;
-        case 'd':
+        }
+        case 'd' -> {
           optionSelected = true;
           printDiff = true;
-          break;
-        case 'a':
+        }
+        case 'a' -> {
           optionSelected = true;
           printAll = true;
-          break;
-        case 's':
+        }
+        case 's' -> {
           optionSelected = true;
           stats = true;
-          break;
-        case 't':
+        }
+        case 't' -> {
           optionSelected = true;
           tabSeparatedStats = true;
-          break;
-        case 'm':
+        }
+        case 'm' -> {
           optionSelected = true;
           minus = true;
-          break;
-        case 'x':
+        }
+        case 'x' -> {
           optionSelected = true;
           xor = true;
-          break;
-        case 'n':
+        }
+        case 'n' -> {
           optionSelected = true;
           union = true;
-          break;
-        case 'o':
+        }
+        case 'o' -> {
           if (outputFile != null) {
             throw new Error("multiple output files supplied on command line");
           }
@@ -297,24 +297,13 @@ public final class Diff {
           if (!FilesPlume.canCreateAndWrite(outputFile)) {
             throw new Error("Cannot write to file " + outputFile);
           }
-          break;
-        case 'j':
-          continuousJustification = true;
-          break;
-        case 'p':
-          examineAllPpts = true;
-          break;
-        case 'e':
-          printEmptyPpts = true;
-          break;
-        case 'v':
-          verbose = true;
-          break;
-        case 'l':
-          logging = true;
-          break;
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        case 'j' -> continuousJustification = true;
+        case 'p' -> examineAllPpts = true;
+        case 'e' -> printEmptyPpts = true;
+        case 'v' -> verbose = true;
+        case 'l' -> logging = true;
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 

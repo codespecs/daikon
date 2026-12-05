@@ -411,8 +411,8 @@ public abstract class DaikonVariableInfo
     debug_vars.log("enter addParameters%n");
 
     Class<?>[] parameterTypes =
-        (method instanceof Constructor<?>)
-            ? ((Constructor<?>) method).getParameterTypes()
+        (method instanceof Constructor<?> constructor)
+            ? constructor.getParameterTypes()
             : ((Method) method).getParameterTypes();
     assert paramNames.size() == parameterTypes.length;
 

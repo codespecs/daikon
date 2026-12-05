@@ -232,13 +232,13 @@ public final class PrintInvariants {
   public static boolean wrap_xml = false;
 
   /** {@code --output} flag to redirect output to a specified file. */
-  private static String output_SWITCH = "output";
+  private static final String output_SWITCH = "output";
 
   /**
    * {@code --print_csharp_metadata} flag to print extra data for contracts when the format is
    * CSHARP_CONTRACT.
    */
-  private static String print_csharp_metadata_SWITCH = "print_csharp_metadata";
+  private static final String print_csharp_metadata_SWITCH = "print_csharp_metadata";
 
   /** Stores the output file stream if --output is specified. Null means System.out. */
   private static @Owning @Nullable OutputStream out_stream = null;
@@ -349,108 +349,109 @@ public final class PrintInvariants {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
-          if (Daikon.ppt_regexp_SWITCH.equals(option_name)) {
-            if (ppt_regexp != null) {
-              throw new Error(
-                  "multiple --"
-                      + Daikon.ppt_regexp_SWITCH
-                      + " regular expressions supplied on command line");
+          switch (option_name) {
+            case Daikon.ppt_regexp_SWITCH -> {
+              if (ppt_regexp != null) {
+                throw new Error(
+                    "multiple --"
+                        + Daikon.ppt_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = Daikon.getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + Daikon.ppt_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
+              }
+              regexp_string =
+                  RegexUtil.asRegex(
+                      regexp_string); // @SuppressWarnings("regex") // flow-sensitivity
+              ppt_regexp = Pattern.compile(regexp_string);
             }
-            String regexp_string = Daikon.getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + Daikon.ppt_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
+            case Daikon.ppt_omit_regexp_SWITCH -> {
+              if (ppt_omit_regexp != null) {
+                throw new Error(
+                    "multiple --"
+                        + Daikon.ppt_omit_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = Daikon.getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + Daikon.ppt_omit_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
+              }
+              ppt_omit_regexp = Pattern.compile(regexp_string);
             }
-            regexp_string =
-                RegexUtil.asRegex(regexp_string); // @SuppressWarnings("regex") // flow-sensitivity
-            ppt_regexp = Pattern.compile(regexp_string);
-          } else if (Daikon.ppt_omit_regexp_SWITCH.equals(option_name)) {
-            if (ppt_omit_regexp != null) {
-              throw new Error(
-                  "multiple --"
-                      + Daikon.ppt_omit_regexp_SWITCH
-                      + " regular expressions supplied on command line");
+            case Daikon.disc_reason_SWITCH -> {
+              try {
+                PrintInvariants.discReasonSetup(Daikon.getOptarg(g));
+              } catch (IllegalArgumentException e) {
+                assert e.getMessage() != null
+                    : "@AssumeAssertion(nullness):  application invariant:  if discReasonSetup"
+                        + " throws IllegalArgumentException, its message is non-null";
+                throw new Daikon.UserError(e.getMessage());
+              }
             }
-            String regexp_string = Daikon.getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + Daikon.ppt_omit_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
+            case Daikon.suppress_redundant_SWITCH ->
+                Daikon.suppress_redundant_invariants_with_simplify = true;
+            case Daikon.format_SWITCH -> {
+              String format_name = Daikon.getOptarg(g);
+              Daikon.output_format = OutputFormat.get(format_name);
+              if (Daikon.output_format == null) {
+                throw new Daikon.UserError("Unknown output format:  --format " + format_name);
+              }
             }
-            ppt_omit_regexp = Pattern.compile(regexp_string);
-          } else if (Daikon.disc_reason_SWITCH.equals(option_name)) {
-            try {
-              PrintInvariants.discReasonSetup(Daikon.getOptarg(g));
-            } catch (IllegalArgumentException e) {
-              assert e.getMessage() != null
-                  : "@AssumeAssertion(nullness):  application invariant:  if discReasonSetup"
-                      + " throws IllegalArgumentException, its message is non-null";
-              throw new Daikon.UserError(e.getMessage());
+            case PrintInvariants.print_csharp_metadata_SWITCH ->
+                PrintInvariants.print_csharp_metadata = true;
+            case Daikon.output_num_samples_SWITCH -> Daikon.output_num_samples = true;
+            case Daikon.config_SWITCH -> {
+              String config_file = Daikon.getOptarg(g);
+              try (InputStream stream = new FileInputStream(config_file)) {
+                Configuration.getInstance().apply(stream);
+              } catch (IOException e) {
+                throw new RuntimeException("Could not open config file " + config_file);
+              }
             }
-          } else if (Daikon.suppress_redundant_SWITCH.equals(option_name)) {
-            Daikon.suppress_redundant_invariants_with_simplify = true;
-          } else if (Daikon.format_SWITCH.equals(option_name)) {
-            String format_name = Daikon.getOptarg(g);
-            Daikon.output_format = OutputFormat.get(format_name);
-            if (Daikon.output_format == null) {
-              throw new Daikon.UserError("Unknown output format:  --format " + format_name);
+            case PrintInvariants.output_SWITCH -> {
+              String output_file = Daikon.getOptarg(g);
+              try {
+                out_stream = new FileOutputStream(output_file);
+              } catch (IOException e) {
+                out_stream = null;
+                throw new RuntimeException("Could not create output file " + output_file);
+              }
             }
-          } else if (PrintInvariants.print_csharp_metadata_SWITCH.equals(option_name)) {
-            PrintInvariants.print_csharp_metadata = true;
-          } else if (Daikon.output_num_samples_SWITCH.equals(option_name)) {
-            Daikon.output_num_samples = true;
-          } else if (Daikon.config_SWITCH.equals(option_name)) {
-            String config_file = Daikon.getOptarg(g);
-            try (InputStream stream = new FileInputStream(config_file)) {
-              Configuration.getInstance().apply(stream);
-            } catch (IOException e) {
-              throw new RuntimeException("Could not open config file " + config_file);
+            case Daikon.config_option_SWITCH -> {
+              String item = Daikon.getOptarg(g);
+              daikon.config.Configuration.getInstance().apply(item);
             }
-            break;
-          } else if (PrintInvariants.output_SWITCH.equals(option_name)) {
-            String output_file = Daikon.getOptarg(g);
-            try {
-              out_stream = new FileOutputStream(output_file);
-            } catch (IOException e) {
-              out_stream = null;
-              throw new RuntimeException("Could not create output file " + output_file);
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            case Daikon.track_SWITCH -> {
+              LogHelper.setLevel("daikon.Debug", FINE);
+              String error = Debug.add_track(Daikon.getOptarg(g));
+              if (error != null) {
+                throw new Daikon.UserError(
+                    "Error parsing track argument '" + Daikon.getOptarg(g) + "' - " + error);
+              }
             }
-            break;
-          } else if (Daikon.config_option_SWITCH.equals(option_name)) {
-            String item = Daikon.getOptarg(g);
-            daikon.config.Configuration.getInstance().apply(item);
-            break;
-          } else if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else if (Daikon.track_SWITCH.equals(option_name)) {
-            LogHelper.setLevel("daikon.Debug", FINE);
-            String error = Debug.add_track(Daikon.getOptarg(g));
-            if (error != null) {
-              throw new Daikon.UserError(
-                  "Error parsing track argument '" + Daikon.getOptarg(g) + "' - " + error);
-            }
-          } else if (Daikon.wrap_xml_SWITCH.equals(option_name)) {
-            wrap_xml = true;
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+            case Daikon.wrap_xml_SWITCH -> wrap_xml = true;
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 
@@ -1446,17 +1447,12 @@ public final class PrintInvariants {
    * @return the invariant type string of the invariant
    */
   public static String get_csharp_inv_type(Invariant invariant) {
-    if (invariant instanceof GuardingImplication gi) {
-      return get_csharp_inv_type(gi.right);
-    } else if (invariant instanceof Implication implication) {
-      return get_csharp_inv_type(implication.right);
-    } else if (invariant instanceof Joiner joiner) {
-      return get_csharp_inv_type(joiner.right);
-    } else {
-      String invType = invariant.getClass().toString();
-      invType = invType.split(" ")[1];
-      return invType;
-    }
+    return switch (invariant) {
+      case GuardingImplication gi -> get_csharp_inv_type(gi.right);
+      case Implication implication -> get_csharp_inv_type(implication.right);
+      case Joiner joiner -> get_csharp_inv_type(joiner.right);
+      default -> invariant.getClass().toString().split(" ")[1];
+    };
   }
 
   /**

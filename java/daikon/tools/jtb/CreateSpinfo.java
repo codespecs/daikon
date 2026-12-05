@@ -91,22 +91,17 @@ public class CreateSpinfo {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
-          if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+          switch (option_name) {
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        case 'o':
-          outputfilename = Daikon.getOptarg(g);
-          break;
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        case 'o' -> outputfilename = Daikon.getOptarg(g);
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 

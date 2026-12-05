@@ -113,17 +113,12 @@ public class CLASSNAME extends SUPERCLASS {
       return format_java_family(format);
     }
 
-    if (format == OutputFormat.DAIKON) {
-      return format_daikon();
-    }
-    if (format == OutputFormat.CSHARPCONTRACT) {
-      return format_csharp();
-    }
-    if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
-    }
-
-    return format_unimplemented(format);
+    return switch (format) {
+      case DAIKON -> format_daikon();
+      case CSHARPCONTRACT -> format_csharp();
+      case SIMPLIFY -> format_simplify();
+      default -> format_unimplemented(format);
+    };
   }
 
   public String format_daikon(@GuardSatisfied CLASSNAME this) {

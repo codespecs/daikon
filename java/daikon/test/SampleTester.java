@@ -115,34 +115,28 @@ public class SampleTester {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-
         // long option
-        case 0:
+        case 0 -> {
           String option_name = longopts[g.getLongind()].getName();
-          if (Daikon.config_option_SWITCH.equals(option_name)) {
-            String item = Daikon.getOptarg(g);
-            daikon.config.Configuration.getInstance().apply(item);
-            break;
-
-          } else if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else if (Daikon.track_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel("daikon.Debug", FINE);
-            String error = Debug.add_track(Daikon.getOptarg(g));
-            if (error != null) {
-              throw new Daikon.UserError(
-                  "Error parsing track argument '" + Daikon.getOptarg(g) + "' - " + error);
+          switch (option_name) {
+            case Daikon.config_option_SWITCH -> {
+              String item = Daikon.getOptarg(g);
+              daikon.config.Configuration.getInstance().apply(item);
             }
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            case Daikon.track_SWITCH -> {
+              daikon.LogHelper.setLevel("daikon.Debug", FINE);
+              String error = Debug.add_track(Daikon.getOptarg(g));
+              if (error != null) {
+                throw new Daikon.UserError(
+                    "Error parsing track argument '" + Daikon.getOptarg(g) + "' - " + error);
+              }
+            }
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
     if (g.getOptind() < args.length) {
@@ -411,21 +405,20 @@ public class SampleTester {
     if (s.isEmpty()) {
       throw new Error("Cannot read a value from an empty string");
     }
-    switch (s.charAt(0)) {
-      case '"':
+    return switch (s.charAt(0)) {
+      case '"' -> {
         for (int i = 1; i < s.length(); i++) {
           switch (s.charAt(i)) {
-            case '"':
-              return IPair.of(s.substring(0, i + 1), s.substring(i + 1).trim());
-            case '\\':
-              i++;
-              break;
-            default:
-              break;
+            case '"' -> {
+              yield IPair.of(s.substring(0, i + 1), s.substring(i + 1).trim());
+            }
+            case '\\' -> i++;
+            default -> {}
           }
         }
         throw new Error("Unterminated string: " + s);
-      case '[':
+      }
+      case '[' -> {
         StringJoiner sj = new StringJoiner(" ", "[", "]");
         s = s.substring(1);
         while (!s.startsWith("]")) {
@@ -433,12 +426,14 @@ public class SampleTester {
           sj.add(p.first);
           s = p.second;
         }
-        return IPair.of(sj.toString(), s.substring(1).trim());
-      default:
+        yield IPair.of(sj.toString(), s.substring(1).trim());
+      }
+      default -> {
         Matcher m = spaceOrCloseBracket.matcher(s);
         int pos = m.find() ? m.start() : s.length();
-        return IPair.of(s.substring(0, pos), s.substring(pos).trim());
-    }
+        yield IPair.of(s.substring(0, pos), s.substring(pos).trim());
+      }
+    };
   }
 
   /** A regular expression that matches a space or a close square bracket. */
@@ -515,18 +510,17 @@ public class SampleTester {
       }
 
       // process the specific assertion
-      if (name.equals("inv")) {
-        result = proc_inv_assert(args);
-        if (!result && !negate) {
-          daikon.LogHelper.setLevel(debug, FINE);
-          proc_inv_assert(args);
+      switch (name) {
+        case "inv" -> {
+          result = proc_inv_assert(args);
+          if (!result && !negate) {
+            daikon.LogHelper.setLevel(debug, FINE);
+            proc_inv_assert(args);
+          }
         }
-      } else if (name.equals("show_invs")) {
-        result = proc_show_invs_assert(args);
-      } else if (name.equals("constant")) {
-        result = proc_constant_assert(args);
-      } else {
-        parse_error("unknown assertion: " + name);
+        case "show_invs" -> result = proc_show_invs_assert(args);
+        case "constant" -> result = proc_constant_assert(args);
+        default -> parse_error("unknown assertion: " + name);
       }
 
       if (negate) {
