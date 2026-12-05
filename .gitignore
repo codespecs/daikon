@@ -139,8 +139,6 @@ java/daikon/derive/binary/SequenceStringSubscriptFactory.java
 java/daikon/derive/binary/SequenceStringSubsequence.java
 java/daikon/derive/binary/SequenceStringUnion.java
 java/daikon/derive/binary/SequenceStringUnionFactory.java
-java/daikon/derive/binary/SequencesJoin.java
-java/daikon/derive/binary/SequencesJoinFactory.java
 java/daikon/derive/binary/SequencesJoinFactoryFloat.java
 java/daikon/derive/binary/SequencesJoinFloat.java
 java/daikon/derive/binary/SequencesPredicate.java

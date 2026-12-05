@@ -183,7 +183,6 @@ daikon.derive.binary.SequenceStringSubsequence.enabled = 1
 #daikon.derive.binary.SequenceStringSubscript.enabled = 1
 #daikon.derive.binary.SequenceStringSubsequence.enabled = 1
 #daikon.derive.binary.SequencesJoin.enabled = 1
-#daikon.derive.binary.SequencesJoinFloat.enabled = 1
 #daikon.derive.binary.SequencesPredicate.enabled = 1
 #daikon.derive.binary.SequencesPredicateFloat.enabled = 1
 #daikon.derive.ternary.SequenceFloatArbitrarySubsequence.enabled = 1
