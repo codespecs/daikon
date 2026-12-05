@@ -73,8 +73,7 @@ public final class SequencesJoin extends BinaryDerivation {
       Object e1 = (val1 == null) ? null : Array.get(val1, i);
       Object e2 = (val2 == null) ? null : Array.get(val2, i);
       // The high 32 bits hold the code of e1, and the low 32 bits hold the code of e2.  Daikon
-      // reads a hashcode of 0 as null, and a join element is 0 only if both elements are null
-      // (or, rarely, if the hash code of an element is HASH_MASK).
+      // reads a hashcode of 0 as null, and a join element is 0 only if both elements are null.
       result[i] = ((long) elementCode(e1) << 32) | (elementCode(e2) & 0xFFFFFFFFL);
     }
 
@@ -115,14 +114,17 @@ public final class SequencesJoin extends BinaryDerivation {
   /**
    * Returns a 32-bit code for {@code element}, an element of a sequence. The code is 0 if {@code
    * element} is null, and otherwise it is the hash code of {@code element}, XORed with {@link
-   * #HASH_MASK}. Thus the code of a non-null element is 0 only if its hash code is {@link
-   * #HASH_MASK}.
+   * #HASH_MASK}, or 1 if that would be 0. Thus the code of a non-null element is never 0.
    *
    * @param element an element of a sequence, such as a Long, a Double, or a String, or null
-   * @return a 32-bit code for {@code element}
+   * @return a 32-bit code for {@code element}, which is 0 iff {@code element} is null
    */
   private static int elementCode(@Nullable Object element) {
-    return (element == null) ? 0 : (element.hashCode() ^ HASH_MASK);
+    if (element == null) {
+      return 0;
+    }
+    int code = element.hashCode() ^ HASH_MASK;
+    return (code == 0) ? 1 : code;
   }
 
   @Override
