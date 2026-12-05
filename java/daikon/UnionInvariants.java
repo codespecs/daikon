@@ -55,7 +55,7 @@ public final class UnionInvariants {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
           if (Daikon.suppress_redundant_SWITCH.equals(option_name)) {
@@ -63,8 +63,8 @@ public final class UnionInvariants {
           } else {
             throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        case 'o':
+        }
+        case 'o' -> {
           String inv_filename = Daikon.getOptarg(g);
 
           if (inv_file != null) {
@@ -81,10 +81,8 @@ public final class UnionInvariants {
           if (!FilesPlume.canCreateAndWrite(inv_file)) {
             throw new Daikon.UserError("Cannot write to serialization output file " + inv_file);
           }
-          break;
-        //
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 

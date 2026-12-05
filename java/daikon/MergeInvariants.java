@@ -108,33 +108,28 @@ public final class MergeInvariants {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-
-        // long option
-        case 0:
+        case 0 -> {
+          // long option
           String option_name = longopts[g.getLongind()].getName();
-          if (Daikon.config_option_SWITCH.equals(option_name)) {
-            String item = Daikon.getOptarg(g);
-            daikon.config.Configuration.getInstance().apply(item);
-            break;
-
-          } else if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else if (Daikon.track_SWITCH.equals(option_name)) {
-            LogHelper.setLevel("daikon.Debug", FINE);
-            String error = Debug.add_track(Daikon.getOptarg(g));
-            if (error != null) {
-              throw new Daikon.UserError(
-                  "Error parsing track argument '" + Daikon.getOptarg(g) + "' - " + error);
+          switch (option_name) {
+            case Daikon.config_option_SWITCH -> {
+              String item = Daikon.getOptarg(g);
+              daikon.config.Configuration.getInstance().apply(item);
             }
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            case Daikon.track_SWITCH -> {
+              LogHelper.setLevel("daikon.Debug", FINE);
+              String error = Debug.add_track(Daikon.getOptarg(g));
+              if (error != null) {
+                throw new Daikon.UserError(
+                    "Error parsing track argument '" + Daikon.getOptarg(g) + "' - " + error);
+              }
+            }
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-
-        case 'o':
+        }
+        case 'o' -> {
           String output_inv_filename = Daikon.getOptarg(g);
 
           if (output_inv_file != null) {
@@ -151,10 +146,8 @@ public final class MergeInvariants {
             throw new Daikon.UserError(
                 "Cannot write to serialization output file " + output_inv_file);
           }
-          break;
-
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 

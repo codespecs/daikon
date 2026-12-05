@@ -237,9 +237,9 @@ class ArrayFixer extends DepthFirstVisitor {
       if (parent instanceof ArgumentList) {
         return Use.ARGUMENT;
       }
-      if (parent instanceof PrimaryExpression
-          && child == ((PrimaryExpression) parent).f0
-          && ((PrimaryExpression) parent).f1.present()) {
+      if (parent instanceof PrimaryExpression primaryExpression
+          && child == primaryExpression.f0
+          && primaryExpression.f1.present()) {
         return Use.SELECTED;
       }
       if (!(parent instanceof NodeChoice
@@ -250,12 +250,12 @@ class ArrayFixer extends DepthFirstVisitor {
         boolean sameValue =
             hasSameTokens(parent, value)
                 // `value` is a branch, not the condition.
-                || (parent instanceof ConditionalExpression
-                    && child == ((ConditionalExpression) parent).f1)
+                || (parent instanceof ConditionalExpression conditionalExpression
+                    && child == conditionalExpression.f1)
                 // `value` is the operand, not the type.
                 || (parent instanceof CastExpression && lastTokenOf(parent) == lastTokenOf(value))
                 // The choice "(" Expression() ")".
-                || (parent instanceof PrimaryPrefix && ((PrimaryPrefix) parent).f0.which == 4);
+                || (parent instanceof PrimaryPrefix primaryPrefix && primaryPrefix.f0.which == 4);
         if (!sameValue) {
           return Use.OTHER;
         }

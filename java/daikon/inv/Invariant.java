@@ -908,13 +908,14 @@ public abstract class Invariant implements Serializable, Cloneable // but don't 
    */
   public String format_too_few_samples(
       @GuardSatisfied @NonPrototype Invariant this, OutputFormat format, @Nullable String attempt) {
-    if (format == OutputFormat.SIMPLIFY) {
-      return "(AND)";
-    } else if (format == OutputFormat.JAVA
-        || format == OutputFormat.ESCJAVA
-        || format == OutputFormat.JML
-        || format == OutputFormat.DBCJAVA) {
-      return "true";
+    switch (format) {
+      case SIMPLIFY -> {
+        return "(AND)";
+      }
+      case JAVA, ESCJAVA, JML, DBCJAVA -> {
+        return "true";
+      }
+      default -> {}
     }
     String classname = this.getClass().getName();
     if (attempt == null) {
@@ -1026,22 +1027,26 @@ public abstract class Invariant implements Serializable, Cloneable // but don't 
     }
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
-      // The following line uses '\n' rather than linesep.
-      if (c == '\n') buf.append("\\n");
-      else if (c == '\r') buf.append("\\r");
-      else if (c == '\t') buf.append("\\t");
-      else if (c == '\f') buf.append("\\f");
-      else if (c == '\\') buf.append("\\\\");
-      else if (c == '|') buf.append("\\|");
-      else if (c >= ' ' && c <= '~') buf.append(c);
-      else {
-        buf.append("\\");
-        // AFAIK, Simplify doesn't glork Unicode, so lop off all but
-        // the low 8 bits
-        String octal = Integer.toOctalString(c & 0xff);
-        // Also, Simplify only accepts octal escapes with exactly 3 digits
-        while (octal.length() < 3) octal = "0" + octal;
-        buf.append(octal);
+      switch (c) {
+        // The following line uses '\n' rather than linesep.
+        case '\n' -> buf.append("\\n");
+        case '\r' -> buf.append("\\r");
+        case '\t' -> buf.append("\\t");
+        case '\f' -> buf.append("\\f");
+        case '\\' -> buf.append("\\\\");
+        case '|' -> buf.append("\\|");
+        default -> {
+          if (c >= ' ' && c <= '~') buf.append(c);
+          else {
+            buf.append("\\");
+            // AFAIK, Simplify doesn't glork Unicode, so lop off all but
+            // the low 8 bits
+            String octal = Integer.toOctalString(c & 0xff);
+            // Also, Simplify only accepts octal escapes with exactly 3 digits
+            while (octal.length() < 3) octal = "0" + octal;
+            buf.append(octal);
+          }
+        }
       }
     }
     buf.append("|");
@@ -1061,11 +1066,11 @@ public abstract class Invariant implements Serializable, Cloneable // but don't 
       // Guarding implications should compare as if they were without the
       // guarding predicate
 
-      if (inv1 instanceof GuardingImplication) {
-        inv1 = ((GuardingImplication) inv1).right;
+      if (inv1 instanceof GuardingImplication guarding1) {
+        inv1 = guarding1.right;
       }
-      if (inv2 instanceof GuardingImplication) {
-        inv2 = ((GuardingImplication) inv2).right;
+      if (inv2 instanceof GuardingImplication guarding2) {
+        inv2 = guarding2.right;
       }
 
       // Put equality invariants first

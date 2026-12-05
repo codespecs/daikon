@@ -141,46 +141,42 @@ public class Annotate {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
 
-          if (no_reflection_SWITCH.equals(option_name)) {
-            useReflection = false;
-          } else if (max_invariants_pp_SWITCH.equals(option_name)) {
-            try {
-              maxInvariantsPP = Integer.parseInt(Daikon.getOptarg(g));
-            } catch (NumberFormatException e) {
-              System.err.println(
-                  "Annotate: found the --max_invariants_pp option "
-                      + "followed by an invalid numeric argument. Annotate "
-                      + "will run without the option.");
-              maxInvariantsPP = -1;
+          switch (option_name) {
+            case no_reflection_SWITCH -> useReflection = false;
+            case max_invariants_pp_SWITCH -> {
+              try {
+                maxInvariantsPP = Integer.parseInt(Daikon.getOptarg(g));
+              } catch (NumberFormatException e) {
+                System.err.println(
+                    "Annotate: found the --max_invariants_pp option "
+                        + "followed by an invalid numeric argument. Annotate "
+                        + "will run without the option.");
+                maxInvariantsPP = -1;
+              }
             }
-          } else if (wrapXML_SWITCH.equals(option_name)) {
-            PrintInvariants.wrap_xml = true;
-          } else if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else if (Daikon.format_SWITCH.equals(option_name)) {
-            String format_name = Daikon.getOptarg(g);
-            Daikon.output_format = OutputFormat.get(format_name);
-            if (Daikon.output_format == null) {
-              throw new Daikon.UserError("Bad argument:  --format " + format_name);
+            case wrapXML_SWITCH -> PrintInvariants.wrap_xml = true;
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            case Daikon.format_SWITCH -> {
+              String format_name = Daikon.getOptarg(g);
+              Daikon.output_format = OutputFormat.get(format_name);
+              if (Daikon.output_format == null) {
+                throw new Daikon.UserError("Bad argument:  --format " + format_name);
+              }
+              if (Daikon.output_format == OutputFormat.JML) {
+                setLightweight = false;
+              } else {
+                setLightweight = true;
+              }
             }
-            if (Daikon.output_format == OutputFormat.JML) {
-              setLightweight = false;
-            } else {
-              setLightweight = true;
-            }
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        case 'i':
-          insert_inexpressible = true;
-          break;
+        }
+        case 'i' -> insert_inexpressible = true;
         // case 'r':
         //   // Should do this without calling out to the system.  (There must be
         //   // an easy way to do this in Java.)
@@ -188,11 +184,8 @@ public class Annotate {
         //   p.waitFor();
         //   StringBuilderInputStream sbis
         //   break;
-        case 's':
-          slashslash = true;
-          break;
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        case 's' -> slashslash = true;
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 
@@ -221,18 +214,14 @@ public class Annotate {
       if (!(javafilename.endsWith(".java") || javafilename.endsWith(".java-random-tabs"))) {
         throw new Daikon.UserError("File does not end in .java: " + javafilename);
       }
-      File outputFile;
-      if (Daikon.output_format == OutputFormat.ESCJAVA) {
-        outputFile = new File(javafilename + "-escannotated");
-      } else if (Daikon.output_format == OutputFormat.JML) {
-        outputFile = new File(javafilename + "-jmlannotated");
-      } else if (Daikon.output_format == OutputFormat.JAVA) {
-        outputFile = new File(javafilename + "-javaannotated");
-      } else if (Daikon.output_format == OutputFormat.DBCJAVA) {
-        outputFile = new File(javafilename + "-dbcannotated");
-      } else {
-        throw new Error("unsupported output file format " + Daikon.output_format);
-      }
+      File outputFile =
+          switch (Daikon.output_format) {
+            case ESCJAVA -> new File(javafilename + "-escannotated");
+            case JML -> new File(javafilename + "-jmlannotated");
+            case JAVA -> new File(javafilename + "-javaannotated");
+            case DBCJAVA -> new File(javafilename + "-dbcannotated");
+            default -> throw new Error("unsupported output file format " + Daikon.output_format);
+          };
       // outputFile.getParentFile().mkdirs();
       try (Writer output = Files.newBufferedWriter(outputFile.toPath(), UTF_8)) {
 

@@ -246,21 +246,13 @@ public class IsEmail extends SingleStringMatches {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsEmail this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return var().name() + " is an email address";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.IsEmail.isEmail(" + var().name_using(format) + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON -> var().name() + " is an email address";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.IsEmail.isEmail(" + var().name_using(format) + ")";
+    };
   }
 }

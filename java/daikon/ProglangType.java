@@ -137,15 +137,12 @@ public final @Interned class ProglangType implements Serializable {
    */
   public static ProglangType rep_parse(String rep) {
     ProglangType candidate = parse(rep);
-    if ((candidate.base == "address") || (candidate.base == "pointer")) { // interned
-      return intern("hashcode", candidate.dimensions);
-    } else if (candidate.base == "float") { // interned
-      return intern("double", candidate.dimensions);
-    } else if (candidate.base == "string") { // interned
-      return intern("java.lang.String", candidate.dimensions);
-    } else {
-      return candidate;
-    }
+    return switch (candidate.base) {
+      case "address", "pointer" -> intern("hashcode", candidate.dimensions);
+      case "float" -> intern("double", candidate.dimensions);
+      case "string" -> intern("java.lang.String", candidate.dimensions);
+      default -> candidate;
+    };
   }
 
   /** Convert a file representation type to an internal representation type. */
@@ -375,16 +372,12 @@ public final @Interned class ProglangType implements Serializable {
       String value, LineNumberReader reader, String filename) {
     // System.out.println(format() + ".parse(\"" + value + "\")");
 
-    switch (dimensions) {
-      case 0:
-        return parse_value_scalar(value, reader, filename);
-      case 1:
-        return parse_value_array_1d(value, reader, filename);
-      case 2:
-        return parse_value_array_2d(value, reader, filename);
-      default:
-        throw new Error("Can't parse a value of type " + format());
-    }
+    return switch (dimensions) {
+      case 0 -> parse_value_scalar(value, reader, filename);
+      case 1 -> parse_value_array_1d(value, reader, filename);
+      case 2 -> parse_value_array_2d(value, reader, filename);
+      default -> throw new Error("Can't parse a value of type " + format());
+    };
   }
 
   public final @Nullable @Interned Object parse_value_scalar(
@@ -393,90 +386,83 @@ public final @Interned class ProglangType implements Serializable {
 
     assert dimensions == 0;
 
-    if (base == BASE_STRING) {
-      if (value.equals("null")) {
-        return null;
-      }
-      // assert value.startsWith("\"") && value.endsWith("\"");
-      if (value.startsWith("\"") && value.endsWith("\"")) {
-        value = value.substring(1, value.length() - 1);
-      } else {
-        // Unfortunately, there is not a convenient way to communicate what
-        // the variable name is, which would make the error message even
-        // more specific.
-        if (!value.startsWith("\"")) {
-          System.out.printf(
-              "Warning: unquoted string value at %s line %d: %s%n",
-              filename, reader.getLineNumber(), value);
-        } else {
-          assert !value.endsWith("\"");
-          System.out.printf(
-              "Warning: unterminated string value at %s line %d: %s%n",
-              filename, reader.getLineNumber(), value);
+    return switch (base) {
+      case BASE_STRING -> {
+        if (value.equals("null")) {
+          yield null;
         }
-        System.out.printf(
-            "Proceeding anyway.  Please report a bug in the tool that made the data trace file.");
+        // assert value.startsWith("\"") && value.endsWith("\"");
+        if (value.startsWith("\"") && value.endsWith("\"")) {
+          value = value.substring(1, value.length() - 1);
+        } else {
+          // Unfortunately, there is not a convenient way to communicate what
+          // the variable name is, which would make the error message even
+          // more specific.
+          if (!value.startsWith("\"")) {
+            System.out.printf(
+                "Warning: unquoted string value at %s line %d: %s%n",
+                filename, reader.getLineNumber(), value);
+          } else {
+            assert !value.endsWith("\"");
+            System.out.printf(
+                "Warning: unterminated string value at %s line %d: %s%n",
+                filename, reader.getLineNumber(), value);
+          }
+          System.out.printf(
+              "Proceeding anyway.  Please report a bug in the tool that made the data trace file.");
+        }
+        value = StringsPlume.unescapeJava(value);
+        yield value.intern();
       }
-      value = StringsPlume.unescapeJava(value);
-      return value.intern();
-    } else if (base == BASE_CHAR) {
-      // This will fail if the character is output as an integer
-      // (as I believe the C front end does).
-      char c;
-      if (value.length() == 1) {
-        c = value.charAt(0);
-      } else if ((value.length() == 2) && (value.charAt(0) == '\\')) {
-        c = StringsPlume.unescapeJava(value).charAt(0);
-      } else if ((value.length() == 4) && (value.charAt(0) == '\\')) {
-        Byte b = Byte.decode("0" + value.substring(1));
-        return Intern.internedLong(b.longValue());
-      } else {
-        throw new IllegalArgumentException("Bad character: " + value);
+      case BASE_CHAR -> {
+        // This will fail if the character is output as an integer
+        // (as I believe the C front end does).
+        char c;
+        if (value.length() == 1) {
+          c = value.charAt(0);
+        } else if ((value.length() == 2) && (value.charAt(0) == '\\')) {
+          c = StringsPlume.unescapeJava(value).charAt(0);
+        } else if ((value.length() == 4) && (value.charAt(0) == '\\')) {
+          Byte b = Byte.decode("0" + value.substring(1));
+          yield Intern.internedLong(b.longValue());
+        } else {
+          throw new IllegalArgumentException("Bad character: " + value);
+        }
+        yield Intern.internedLong((int) c);
       }
-      return Intern.internedLong((int) c);
-    }
-    // When parse_value is called from FileIO.read_ppt_decl, we have
-    // not set file_rep_type. Hence, rep_type is still file_rep_type
-    // and BASE_BOOLEAN is legal.
-    else if ((base == BASE_INT) || (base == BASE_BOOLEAN)) {
-      // File rep type might be int, boolean, or hashcode.
-      // If we had the declared type, we could do error-checking here.
-      // (Example:  no hashcode should be negative, nor any boolean > 1.)
-      if (value.equals("nonsensical")) {
-        return null;
+      // When parse_value is called from FileIO.read_ppt_decl, we have
+      // not set file_rep_type. Hence, rep_type is still file_rep_type
+      // and BASE_BOOLEAN is legal.
+      case BASE_INT, BASE_BOOLEAN ->
+          // File rep type might be int, boolean, or hashcode.
+          // If we had the declared type, we could do error-checking here.
+          // (Example:  no hashcode should be negative, nor any boolean > 1.)
+          switch (value) {
+            case "nonsensical" -> null;
+            case "false", "0" -> LongZero;
+            case "true", "1" -> LongOne;
+            case "null" -> LongZero;
+            default -> Intern.internedLong(myParseLong(value));
+          };
+      case BASE_DOUBLE -> {
+        // Must ignore case, because dfej outputs "NaN", while dfec
+        // outputs "nan".  dfec outputs "nan", because this string
+        // comes from the C++ library.
+        if (value.equalsIgnoreCase("NaN")) {
+          yield DoubleNaN;
+        }
+        if (value.equalsIgnoreCase("Infinity") || value.equals("inf")) {
+          yield DoublePositiveInfinity;
+        }
+        if (value.equalsIgnoreCase("-Infinity") || value.equals("-inf")) {
+          yield DoubleNegativeInfinity;
+        }
+        yield Intern.internedDouble(value);
       }
-      if (value.equals("false") || value.equals("0")) {
-        return LongZero;
-      }
-      if (value.equals("true") || value.equals("1")) {
-        return LongOne;
-      }
-      if (value.equals("null")) {
-        return LongZero;
-      }
-      return Intern.internedLong(myParseLong(value));
-    } else if (base == BASE_DOUBLE) {
-      // Must ignore case, because dfej outputs "NaN", while dfec
-      // outputs "nan".  dfec outputs "nan", because this string
-      // comes from the C++ library.
-      if (value.equalsIgnoreCase("NaN")) {
-        return DoubleNaN;
-      }
-      if (value.equalsIgnoreCase("Infinity") || value.equals("inf")) {
-        return DoublePositiveInfinity;
-      }
-      if (value.equalsIgnoreCase("-Infinity") || value.equals("-inf")) {
-        return DoubleNegativeInfinity;
-      }
-      return Intern.internedDouble(value);
-    } else if ((base == BASE_HASHCODE)
-        || (base == BASE_LONG)
-        || (base == BASE_LONG_LONG)
-        || (base == BASE_SHORT)) {
-      throw new Error("not a rep type: illegal base type " + base);
-    } else {
-      throw new Error("unrecognized base type " + base);
-    }
+      case BASE_HASHCODE, BASE_LONG, BASE_LONG_LONG, BASE_SHORT ->
+          throw new Error("not a rep type: illegal base type " + base);
+      default -> throw new Error("unrecognized base type " + base);
+    };
   }
 
   public final @Nullable @Interned Object parse_value_array_1d(
@@ -510,26 +496,27 @@ public final @Interned class ProglangType implements Serializable {
       parser.quoteChar('\"');
       try {
         while (parser.nextToken() != StreamTokenizer.TT_EOF) {
-          if (parser.ttype == '\"') {
-            v.add(parser.sval);
-          } else if (parser.ttype == StreamTokenizer.TT_WORD) {
-            assert parser.sval != null
-                : "@AssumeAssertion(nullness): dependent: representation invariant of"
-                    + " StreamTokenizer";
-            if (parser.sval.equals("nonsensical")) {
-              return null;
+          switch (parser.ttype) {
+            case '\"' -> v.add(parser.sval);
+            case StreamTokenizer.TT_WORD -> {
+              assert parser.sval != null
+                  : "@AssumeAssertion(nullness): dependent: representation invariant of"
+                      + " StreamTokenizer";
+              if (parser.sval.equals("nonsensical")) {
+                return null;
+              }
+              assert parser.sval.equals("null");
+              v.add(null);
             }
-            assert parser.sval.equals("null");
-            v.add(null);
-          } else if (parser.ttype == StreamTokenizer.TT_NUMBER) {
-            v.add(Integer.toString((int) parser.nval));
-          } else {
-            System.out.printf(
-                "Warning: at %s line %d%n"
-                    + "  bad ttype %c [int=%d] while parsing %s%n"
-                    + "  Proceeding with value 'null'%n",
-                filename, reader.getLineNumber(), (char) parser.ttype, parser.ttype, value_orig);
-            v.add(null);
+            case StreamTokenizer.TT_NUMBER -> v.add(Integer.toString((int) parser.nval));
+            default -> {
+              System.out.printf(
+                  "Warning: at %s line %d%n"
+                      + "  bad ttype %c [int=%d] while parsing %s%n"
+                      + "  Proceeding with value 'null'%n",
+                  filename, reader.getLineNumber(), (char) parser.ttype, parser.ttype, value_orig);
+              v.add(null);
+            }
           }
         }
       } catch (Exception e) {
@@ -551,13 +538,13 @@ public final @Interned class ProglangType implements Serializable {
     if (base == BASE_INT) {
       long[] result = new long[len];
       for (int i = 0; i < len; i++) {
-        if (value_strings[i].equals("nonsensical")) {
-          return null;
-        } else if (value_strings[i].equals("null")) result[i] = 0;
-        else if (value_strings[i].equals("false")) result[i] = 0;
-        else if (value_strings[i].equals("true")) result[i] = 1;
-        else {
-          result[i] = myParseLong(value_strings[i]);
+        switch (value_strings[i]) {
+          case "nonsensical" -> {
+            return null;
+          }
+          case "null", "false" -> result[i] = 0;
+          case "true" -> result[i] = 1;
+          default -> result[i] = myParseLong(value_strings[i]);
         }
       }
       return Intern.intern(result);

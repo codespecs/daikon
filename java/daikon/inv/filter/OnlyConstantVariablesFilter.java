@@ -32,8 +32,7 @@ public class OnlyConstantVariablesFilter extends InvariantFilter {
     if (invariant instanceof OneOf) {
       return false;
     }
-    if (invariant instanceof Implication) {
-      Implication impl = (Implication) invariant;
+    if (invariant instanceof Implication impl) {
       // jhp 11/04/03, comment out if below.  It seems to never make sense
       // to look at constant variables for the implication itself since
       // the implication is in a PptSlice0 (which will always fail the test

@@ -967,13 +967,12 @@ public class DCInstrument extends InstructionListUtils {
       StackTraceElement[] stack_trace;
 
       switch (junit_state) {
-        case NOT_SEEN:
+        case NOT_SEEN -> {
           if (classname.startsWith("org.junit")) {
             junit_state = JunitState.STARTING;
           }
-          break;
-
-        case STARTING:
+        }
+        case STARTING -> {
           // Now check to see if JUnit is looking for test class(es).
           stack_trace = Thread.currentThread().getStackTrace();
           // [0] is getStackTrace
@@ -988,9 +987,8 @@ public class DCInstrument extends InstructionListUtils {
               break;
             }
           }
-          break;
-
-        case TEST_DISCOVERY:
+        }
+        case TEST_DISCOVERY -> {
           // Now check to see if JUnit is done looking for test class(es).
           boolean local_junit_parse_seen = false;
           stack_trace = Thread.currentThread().getStackTrace();
@@ -1011,9 +1009,8 @@ public class DCInstrument extends InstructionListUtils {
           } else if (!junit_parse_seen && local_junit_parse_seen) {
             junit_parse_seen = true;
           }
-          break;
-
-        case INSTRUMENTING:
+        }
+        case INSTRUMENTING -> {
           if (debugJunitAnalysis) {
             stack_trace = Thread.currentThread().getStackTrace();
             // [0] is getStackTrace
@@ -1023,10 +1020,8 @@ public class DCInstrument extends InstructionListUtils {
             }
           }
           // nothing to do
-          break;
-
-        default:
-          throw new DynCompError("invalid junit_state");
+        }
+        default -> throw new DynCompError("invalid junit_state");
       }
 
       debugInstrument.log("junit_state: %s%n", junit_state);
@@ -3230,12 +3225,7 @@ public class DCInstrument extends InstructionListUtils {
       }
 
       switch (ih.getInstruction().getOpcode()) {
-        case ARETURN:
-        case DRETURN:
-        case FRETURN:
-        case IRETURN:
-        case LRETURN:
-        case RETURN:
+        case ARETURN, DRETURN, FRETURN, IRETURN, LRETURN, RETURN -> {
           // log ("Exit at line %d%n", line_number);
           // only do incremental lines if we don't have the line generator
           if (line_number == prev_line_number && foundLine == false) {
@@ -3245,10 +3235,8 @@ public class DCInstrument extends InstructionListUtils {
 
           exit_line_numbers.add(line_number);
           isIncluded.add(true);
-          break;
-
-        default:
-          break;
+        }
+        default -> {}
       }
     }
 
