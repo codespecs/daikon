@@ -65,26 +65,17 @@ public class ExtractConsequent {
   public static final Logger debug = Logger.getLogger("daikon.ExtractConsequent");
   private static final String lineSep = Global.lineSep;
 
-  private static class HashedConsequent {
-    Invariant inv;
-
-    // This field, `fakeFor`, is a simplified/preferred version of the invariant.
-    // We prefer "x < y", "x > y", and "x == y" to the conditions
-    // "x >= y", "x <= y", and "x != y" that (respectively) give the
-    // same split.  When we see a dispreferred form, we index it by
-    // the preferred form, and if there's already an entry (from the
-    // real preferred one) we throw the new one out. Otherwise, we
-    // insert both the dispreferred form and an entry for the
-    // preferred form, with a pointer pack to the dispreferred
-    // form. If we later see the preferred form, we replace the
-    // placeholder and remove the dispreferred form.
-    final @Nullable String fakeFor;
-
-    HashedConsequent(Invariant inv, @Nullable String fakeFor) {
-      this.inv = inv;
-      this.fakeFor = fakeFor;
-    }
-  }
+  // The component `fakeFor` is a simplified/preferred version of the invariant.
+  // We prefer "x < y", "x > y", and "x == y" to the conditions
+  // "x >= y", "x <= y", and "x != y" that (respectively) give the
+  // same split.  When we see a dispreferred form, we index it by
+  // the preferred form, and if there's already an entry (from the
+  // real preferred one) we throw the new one out. Otherwise, we
+  // insert both the dispreferred form and an entry for the
+  // preferred form, with a pointer pack to the dispreferred
+  // form. If we later see the preferred form, we replace the
+  // placeholder and remove the dispreferred form.
+  private record HashedConsequent(Invariant inv, @Nullable String fakeFor) {}
 
   /**
    * Maps a complete program point name to a map whose keys are cluster keys (see {@link
@@ -138,25 +129,22 @@ public class ExtractConsequent {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
-          if (Daikon.suppress_redundant_SWITCH.equals(option_name)) {
-            Daikon.suppress_redundant_invariants_with_simplify = true;
-          } else if (Daikon.config_option_SWITCH.equals(option_name)) {
-            String item = Daikon.getOptarg(g);
-            daikon.config.Configuration.getInstance().apply(item);
-            break;
-          } else if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+          switch (option_name) {
+            case Daikon.suppress_redundant_SWITCH ->
+                Daikon.suppress_redundant_invariants_with_simplify = true;
+            case Daikon.config_option_SWITCH -> {
+              String item = Daikon.getOptarg(g);
+              daikon.config.Configuration.getInstance().apply(item);
+            }
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
     // The index of the first non-option argument -- the name of the file
@@ -199,12 +187,12 @@ public class ExtractConsequent {
             conditions.entrySet()) {
           String condIndex = entry2.getKey();
           HashedConsequent cond = entry2.getValue();
-          if (cond.fakeFor != null) {
+          if (cond.fakeFor() != null) {
             continue;
           }
-          String daikonStr = cond.inv.format_using(OutputFormat.DAIKON);
-          String escStr = cond.inv.format_using(OutputFormat.ESCJAVA);
-          String simplifyStr = cond.inv.format_using(OutputFormat.SIMPLIFY);
+          String daikonStr = cond.inv().format_using(OutputFormat.DAIKON);
+          String escStr = cond.inv().format_using(OutputFormat.ESCJAVA);
+          String simplifyStr = cond.inv().format_using(OutputFormat.SIMPLIFY);
           allConds.add(combineDummy(condIndex, "<dummy> " + daikonStr, escStr, simplifyStr));
           //           allConds.add(condIndex);
           // The key of a condition that is not fake is the condition in Java format.
@@ -212,7 +200,7 @@ public class ExtractConsequent {
           condsDaikon.add(daikonStr);
           condsESC.add(escStr);
           condsSimplify.add(simplifyStr);
-          condsInv.add(cond.inv);
+          condsInv.add(cond.inv());
         }
         String conj = conjunction(condsJava, " && ");
         // Avoid inserting self-contradictory conditions such as "x == 1 &&
@@ -564,10 +552,11 @@ public class ExtractConsequent {
     Map<String, HashedConsequent> conditions = cluster_to_conditions.get(predicate);
     if (conditions.containsKey(index)) {
       HashedConsequent old = conditions.get(index);
-      if (old.fakeFor != null && consequent.fakeFor == null) {
+      String oldFakeFor = old.fakeFor();
+      if (oldFakeFor != null && consequent.fakeFor() == null) {
         // We already saw (say) "x != y", but we're "x == y", so replace it.
         conditions.remove(index);
-        conditions.remove(old.fakeFor);
+        conditions.remove(oldFakeFor);
         conditions.put(index, consequent);
         return true;
       }

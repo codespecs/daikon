@@ -185,26 +185,18 @@ public class PureMethodInfo extends DaikonVariableInfo {
       return obj;
     }
 
-    if (obj instanceof Integer i) {
-      return new Runtime.IntWrap(i);
-    } else if (obj instanceof Boolean b) {
-      return new Runtime.BooleanWrap(b);
-    } else if (obj instanceof Byte b) {
-      return new Runtime.ByteWrap(b);
-    } else if (obj instanceof Character c) {
-      return new Runtime.CharWrap(c);
-    } else if (obj instanceof Float f) {
-      return new Runtime.FloatWrap(f);
-    } else if (obj instanceof Double d) {
-      return new Runtime.DoubleWrap(d);
-    } else if (obj instanceof Long l) {
-      return new Runtime.LongWrap(l);
-    } else if (obj instanceof Short s) {
-      return new Runtime.ShortWrap(s);
-    } else {
+    return switch (obj) {
+      case Integer i -> new Runtime.IntWrap(i);
+      case Boolean b -> new Runtime.BooleanWrap(b);
+      case Byte b -> new Runtime.ByteWrap(b);
+      case Character c -> new Runtime.CharWrap(c);
+      case Float f -> new Runtime.FloatWrap(f);
+      case Double d -> new Runtime.DoubleWrap(d);
+      case Long l -> new Runtime.LongWrap(l);
+      case Short s -> new Runtime.ShortWrap(s);
       // Not a primitive object (wrapper), so just keep it the same
-      return obj;
-    }
+      default -> obj;
+    };
   }
 
   @Override

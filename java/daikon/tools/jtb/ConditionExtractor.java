@@ -295,17 +295,14 @@ class ConditionExtractor extends DepthFirstVisitor {
   public void visit(Statement n) {
     // if we just entered the function and this is a return statement,
     // then it's a one-liner. Save the statement
-    if (n.f0.choice instanceof ReturnStatement) {
-      ReturnStatement rs = ((ReturnStatement) n.f0.choice);
+    if (n.f0.choice instanceof ReturnStatement rs) {
       String returnExpression = Ast.format(rs.f1);
       if (enterMethod) {
         addReplaceStatement(returnExpression);
         enterMethod = false;
       }
-      if (resultTypes.peek() instanceof ResultType) {
-        ResultType resultType = (ResultType) resultTypes.getFirst();
-        if (resultType.f0.choice instanceof Type) {
-          Type type = (Type) resultType.f0.choice;
+      if (resultTypes.peek() instanceof ResultType resultType) {
+        if (resultType.f0.choice instanceof Type type) {
           if (Ast.isPrimitive(type)) {
             PrimitiveType primType = (PrimitiveType) type.f0.choice;
             if (((NodeToken) primType.f0.choice).toString().equals("boolean")) {

@@ -166,7 +166,7 @@ public class AnnotateVisitor extends DepthFirstVisitor {
   @Pure
   private boolean isOwned(String fieldname) {
     for (ClassFieldInfo cfi : cfis) {
-      if (cfi.ownedFieldNames.contains(fieldname)) {
+      if (cfi.ownedFieldNames().contains(fieldname)) {
         return true;
       }
     }
@@ -176,7 +176,7 @@ public class AnnotateVisitor extends DepthFirstVisitor {
   @Pure
   private boolean isNotContainsNull(String fieldname) {
     for (ClassFieldInfo cfi : cfis) {
-      if (cfi.notContainsNullFieldNames.contains(fieldname)) {
+      if (cfi.notContainsNullFieldNames().contains(fieldname)) {
         return true;
       }
     }
@@ -186,7 +186,7 @@ public class AnnotateVisitor extends DepthFirstVisitor {
   @Pure
   private boolean isElementType(String fieldname) {
     for (ClassFieldInfo cfi : cfis) {
-      if (cfi.elementTypeFieldNames.containsKey(fieldname)) {
+      if (cfi.elementTypeFieldNames().containsKey(fieldname)) {
         return true;
       }
     }
@@ -195,7 +195,7 @@ public class AnnotateVisitor extends DepthFirstVisitor {
 
   private String elementType(String fieldname) {
     for (ClassFieldInfo cfi : cfis) {
-      String result = cfi.elementTypeFieldNames.get(fieldname);
+      String result = cfi.elementTypeFieldNames().get(fieldname);
       if (result != null) {
         return result;
       }
@@ -203,25 +203,13 @@ public class AnnotateVisitor extends DepthFirstVisitor {
     throw new Error("Didn't find ClassFieldInfo for " + fieldname);
   }
 
-  static class ClassFieldInfo {
-    // List<FieldDeclaration> fieldDecls;
-    // List<String> allFieldNames;
-    List<String> ownedFieldNames;
-    List<String> finalFieldNames;
-    List<String> notContainsNullFieldNames;
-    Map<String, String> elementTypeFieldNames;
-
-    ClassFieldInfo(
-        List<String> ownedFieldNames,
-        List<String> finalFieldNames,
-        List<String> notContainsNullFieldNames,
-        Map<String, String> elementTypeFieldNames) {
-      this.ownedFieldNames = ownedFieldNames;
-      this.finalFieldNames = finalFieldNames;
-      this.notContainsNullFieldNames = notContainsNullFieldNames;
-      this.elementTypeFieldNames = elementTypeFieldNames;
-    }
-  }
+  record ClassFieldInfo(
+      // List<FieldDeclaration> fieldDecls,
+      // List<String> allFieldNames,
+      List<String> ownedFieldNames,
+      List<String> finalFieldNames,
+      List<String> notContainsNullFieldNames,
+      Map<String, String> elementTypeFieldNames) {}
 
   // Insert object invariants for this class.
   // Insert owner assertions for fields.
@@ -266,10 +254,10 @@ public class AnnotateVisitor extends DepthFirstVisitor {
     super.visit(n); // call "accept(this)" on each field
 
     if (lightweight && (Daikon.output_format != OutputFormat.DBCJAVA)) {
-      for (int i = cfi.ownedFieldNames.size() - 1; i >= 0; i--) {
+      for (int i = cfi.ownedFieldNames().size() - 1; i >= 0; i--) {
         addComment(
             n.f5.f1,
-            javaLineComment("@ invariant " + cfi.ownedFieldNames.get(i) + ".owner == this;"),
+            javaLineComment("@ invariant " + cfi.ownedFieldNames().get(i) + ".owner == this;"),
             true);
       }
     }
@@ -713,8 +701,7 @@ public class AnnotateVisitor extends DepthFirstVisitor {
       return;
     }
 
-    if (n.f0.choice instanceof NodeSequence) {
-      NodeSequence ns = (NodeSequence) n.f0.choice;
+    if (n.f0.choice instanceof NodeSequence ns) {
       PrimaryExpression pe = (PrimaryExpression) ns.elementAt(0);
       // System.out.println("pe:" + Ast.format(pe));
       // for (int i = 0; i<ns.size(); i++) {

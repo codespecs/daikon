@@ -206,32 +206,36 @@ class SplitterJavaSource implements jtb.JavaParserConstants {
     for (int i = 0; i < vars.length; i++) {
       String type = vars[i].getType();
       String get_expr;
-      if (type.equals("int_index")) {
-        type = "int";
-        get_expr = "getIndexValue(vt)";
-      } else if (type.equals("boolean")) {
-        get_expr = "getIntValue(vt) > 0";
-      } else if (type.equals("int")) {
-        type = "long";
-        get_expr = "getIntValue(vt)";
-      } else if (type.equals("int[]")) {
-        type = "long[]";
-        get_expr = "getIntArrayValue(vt)";
-      } else if (type.equals("double")) {
-        get_expr = "getDoubleValue(vt)";
-      } else if (type.equals("double[]")) {
-        get_expr = "getDoubleArrayValue(vt)";
-      } else if (type.equals("String") || type.equals("java.lang.String")) {
-        type = "String";
-        get_expr = "getStringValue(vt)";
-      } else if (type.equals("String[]") || type.equals("java.lang.String[]")) {
-        get_expr = "getStringArrayValue(vt)";
-      } else if (type.equals("index[]")) {
-        type = "int[]";
-        get_expr = "getIntArrayValue(vt)";
-      } else {
-        Global.debugSplit.fine("Can't deal with this type " + type + " declared in Splitter File");
-        throw new Error("Can't deal with this type " + type + " declared in Splitter File");
+      switch (type) {
+        case "int_index" -> {
+          type = "int";
+          get_expr = "getIndexValue(vt)";
+        }
+        case "boolean" -> get_expr = "getIntValue(vt) > 0";
+        case "int" -> {
+          type = "long";
+          get_expr = "getIntValue(vt)";
+        }
+        case "int[]" -> {
+          type = "long[]";
+          get_expr = "getIntArrayValue(vt)";
+        }
+        case "double" -> get_expr = "getDoubleValue(vt)";
+        case "double[]" -> get_expr = "getDoubleArrayValue(vt)";
+        case "String", "java.lang.String" -> {
+          type = "String";
+          get_expr = "getStringValue(vt)";
+        }
+        case "String[]", "java.lang.String[]" -> get_expr = "getStringArrayValue(vt)";
+        case "index[]" -> {
+          type = "int[]";
+          get_expr = "getIntArrayValue(vt)";
+        }
+        default -> {
+          Global.debugSplit.fine(
+              "Can't deal with this type " + type + " declared in Splitter File");
+          throw new Error("Can't deal with this type " + type + " declared in Splitter File");
+        }
       }
       if (type.equals("int[]")) {
         add(
@@ -747,22 +751,22 @@ class SplitterJavaSource implements jtb.JavaParserConstants {
       inArrayIndex.push(Boolean.FALSE);
       NodeToken[] tokens = TokenExtractor.extractTokens(condition);
       for (int i = 0; i < tokens.length; i++) {
-        if (tokens[i].kind == LBRACKET) {
-          inArrayIndex.push(Boolean.TRUE);
-        } else if (tokens[i].kind == RBRACKET) {
-          inArrayIndex.pop();
-        } else if (tokens[i].kind == LPAREN) {
-          inArrayIndex.push(Boolean.FALSE);
-        } else if (tokens[i].kind == RPAREN) {
-          inArrayIndex.pop();
-        } else if (inArrayIndex.getFirst().booleanValue() && tokens[i].tokenImage.equals(name)) {
-          if (type.equals("int") || type.equals("int_index")) {
-            // Note the type can only equal "int_index" if the variable
-            // was already visited by this if statement since it appears
-            // more than once in the condition.
-            type = "int_index";
-          } else {
-            type = "index[]";
+        switch (tokens[i].kind) {
+          case LBRACKET -> inArrayIndex.push(Boolean.TRUE);
+          case RBRACKET -> inArrayIndex.pop();
+          case LPAREN -> inArrayIndex.push(Boolean.FALSE);
+          case RPAREN -> inArrayIndex.pop();
+          default -> {
+            if (inArrayIndex.getFirst().booleanValue() && tokens[i].tokenImage.equals(name)) {
+              if (type.equals("int") || type.equals("int_index")) {
+                // Note the type can only equal "int_index" if the variable
+                // was already visited by this if statement since it appears
+                // more than once in the condition.
+                type = "int_index";
+              } else {
+                type = "index[]";
+              }
+            }
           }
         }
       }

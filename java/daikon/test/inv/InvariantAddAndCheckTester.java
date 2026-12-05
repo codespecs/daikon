@@ -856,22 +856,26 @@ public class InvariantAddAndCheckTester {
      *     RuntimeException
      */
     private static PptSlice createSlice(VarInfo[] vars, PptTopLevel ppt) {
-      if (vars.length == 1) {
-        assertNotNull(vars[0]);
-        return new PptSlice1(ppt, vars);
-      } else if (vars.length == 2) {
-        assertNotNull(vars[0]);
-        assertNotNull(vars[1]);
-        return new PptSlice2(ppt, vars);
-      } else if (vars.length == 3) {
-        assertNotNull(vars[0]);
-        assertNotNull(vars[1]);
-        assertNotNull(vars[2]);
-        return new PptSlice3(ppt, vars);
-      } else {
-        throw new RuntimeException(
-            "Improper vars passed to createSlice (length = " + vars.length + ")");
-      }
+      return switch (vars.length) {
+        case 1 -> {
+          assertNotNull(vars[0]);
+          yield new PptSlice1(ppt, vars);
+        }
+        case 2 -> {
+          assertNotNull(vars[0]);
+          assertNotNull(vars[1]);
+          yield new PptSlice2(ppt, vars);
+        }
+        case 3 -> {
+          assertNotNull(vars[0]);
+          assertNotNull(vars[1]);
+          assertNotNull(vars[2]);
+          yield new PptSlice3(ppt, vars);
+        }
+        default ->
+            throw new RuntimeException(
+                "Improper vars passed to createSlice (length = " + vars.length + ")");
+      };
     }
 
     /**

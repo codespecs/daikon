@@ -85,22 +85,22 @@ public class InstrumentHandler extends CommandHandler {
     // Create instrumented-classes dir.
     File outputDir = new File(instrumented_directory);
 
-    System.out.println("Reading invariant file: " + arguments.invFile);
+    System.out.println("Reading invariant file: " + arguments.invFile());
     PptMap ppts;
     try {
       ppts =
-          FileIO.read_serialized_pptmap(new File(arguments.invFile), true /* use saved config */);
+          FileIO.read_serialized_pptmap(new File(arguments.invFile()), true /* use saved config */);
     } catch (IOException e) {
-      throw new Daikon.UserError(e, "Problem while reading invariant file " + arguments.invFile);
+      throw new Daikon.UserError(e, "Problem while reading invariant file " + arguments.invFile());
     }
 
     // Compile original sources (because daikon.tools.jtb.Ast accesses
     // them via reflection).
-    // compile(arguments.javaFileNames, "");
+    // compile(arguments.javaFileNames(), "");
 
     // Create filenames including temp directory and package directories.
     List<ParseResults> parseResults =
-        ParseResults.parse(arguments.javaFileNames, true /* discard comments */);
+        ParseResults.parse(arguments.javaFileNames(), true /* discard comments */);
 
     for (ParseResults oneFile : parseResults) {
 
@@ -168,15 +168,7 @@ public class InstrumentHandler extends CommandHandler {
     }
   }
 
-  private static class Arguments {
-    String invFile;
-    List<String> javaFileNames;
-
-    Arguments(String invFile, List<String> javaFileNames) {
-      this.invFile = invFile;
-      this.javaFileNames = javaFileNames;
-    }
-  }
+  private record Arguments(String invFile, List<String> javaFileNames) {}
 
   /** Text appended to the description of a bad command-line argument. */
   private static final String usageHint = "run with \"instrument -h\" for usage";
@@ -206,30 +198,23 @@ public class InstrumentHandler extends CommandHandler {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
 
-          if (create_checker_classes_SWITCH.equals(option_name)) {
-            createCheckerClasses = true;
-          } else if (output_only_high_conf_invariants_SWITCH.equals(option_name)) {
-            InstrumentVisitor.outputOnlyHighConfInvariants = true;
-          } else if (make_all_fields_public_SWITCH.equals(option_name)) {
-            InstrumentVisitor.makeAllFieldsPublic = true;
-          } else if (directory_SWITCH.equals(option_name)) {
-            instrumented_directory = Daikon.getOptarg(g);
-          } else if (checkers_directory_SWITCH.equals(option_name)) {
-            checkersOutputDirName = Daikon.getOptarg(g);
-          } else if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+          switch (option_name) {
+            case create_checker_classes_SWITCH -> createCheckerClasses = true;
+            case output_only_high_conf_invariants_SWITCH ->
+                InstrumentVisitor.outputOnlyHighConfInvariants = true;
+            case make_all_fields_public_SWITCH -> InstrumentVisitor.makeAllFieldsPublic = true;
+            case directory_SWITCH -> instrumented_directory = Daikon.getOptarg(g);
+            case checkers_directory_SWITCH -> checkersOutputDirName = Daikon.getOptarg(g);
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
     // The index of the first non-option argument -- the name of the

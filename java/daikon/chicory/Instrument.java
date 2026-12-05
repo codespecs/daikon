@@ -462,18 +462,16 @@ public class Instrument extends InstructionListUtils implements ClassFileTransfo
   private @Nullable InstructionList xform_clinit(
       ClassGen cg, ClassInfo classInfo, Instruction inst) {
 
-    switch (inst.getOpcode()) {
-      case Const.ARETURN:
-      case Const.DRETURN:
-      case Const.FRETURN:
-      case Const.IRETURN:
-      case Const.LRETURN:
-      case Const.RETURN:
-        return call_initNotify(cg, classInfo);
-
-      default:
-        return null;
-    }
+    return switch (inst.getOpcode()) {
+      case Const.ARETURN,
+          Const.DRETURN,
+          Const.FRETURN,
+          Const.IRETURN,
+          Const.LRETURN,
+          Const.RETURN ->
+          call_initNotify(cg, classInfo);
+      default -> null;
+    };
   }
 
   /**
@@ -766,16 +764,15 @@ public class Instrument extends InstructionListUtils implements ClassFileTransfo
       Iterator<Integer> exitLocationIter) {
 
     switch (inst.getOpcode()) {
-      case Const.ARETURN:
-      case Const.DRETURN:
-      case Const.FRETURN:
-      case Const.IRETURN:
-      case Const.LRETURN:
-      case Const.RETURN:
-        break;
-
-      default:
+      case Const.ARETURN,
+          Const.DRETURN,
+          Const.FRETURN,
+          Const.IRETURN,
+          Const.LRETURN,
+          Const.RETURN -> {}
+      default -> {
         return null;
+      }
     }
 
     // There is a single boolean element on shouldIncludeIter for every return in the method. Its
@@ -1109,35 +1106,18 @@ public class Instrument extends InstructionListUtils implements ClassFileTransfo
    */
   private InstructionList createPrimitiveWrapper(Type prim_type, int var_index) {
 
-    String wrapperClassName;
-    switch (prim_type.getType()) {
-      case Const.T_BOOLEAN:
-        wrapperClassName = "BooleanWrap";
-        break;
-      case Const.T_BYTE:
-        wrapperClassName = "ByteWrap";
-        break;
-      case Const.T_CHAR:
-        wrapperClassName = "CharWrap";
-        break;
-      case Const.T_DOUBLE:
-        wrapperClassName = "DoubleWrap";
-        break;
-      case Const.T_FLOAT:
-        wrapperClassName = "FloatWrap";
-        break;
-      case Const.T_INT:
-        wrapperClassName = "IntWrap";
-        break;
-      case Const.T_LONG:
-        wrapperClassName = "LongWrap";
-        break;
-      case Const.T_SHORT:
-        wrapperClassName = "ShortWrap";
-        break;
-      default:
-        throw new Error("unexpected type " + prim_type);
-    }
+    String wrapperClassName =
+        switch (prim_type.getType()) {
+          case Const.T_BOOLEAN -> "BooleanWrap";
+          case Const.T_BYTE -> "ByteWrap";
+          case Const.T_CHAR -> "CharWrap";
+          case Const.T_DOUBLE -> "DoubleWrap";
+          case Const.T_FLOAT -> "FloatWrap";
+          case Const.T_INT -> "IntWrap";
+          case Const.T_LONG -> "LongWrap";
+          case Const.T_SHORT -> "ShortWrap";
+          default -> throw new Error("unexpected type " + prim_type);
+        };
 
     InstructionList newCode = new InstructionList();
     String classname = runtime_classname + "$" + wrapperClassName;
@@ -1287,12 +1267,12 @@ public class Instrument extends InstructionListUtils implements ClassFileTransfo
       }
 
       switch (ih.getInstruction().getOpcode()) {
-        case Const.ARETURN:
-        case Const.DRETURN:
-        case Const.FRETURN:
-        case Const.IRETURN:
-        case Const.LRETURN:
-        case Const.RETURN:
+        case Const.ARETURN,
+            Const.DRETURN,
+            Const.FRETURN,
+            Const.IRETURN,
+            Const.LRETURN,
+            Const.RETURN -> {
           debugInstrument.log("Exit at line %d%n", line_number);
 
           // Only do incremental lines if we haven't seen a line number since the last return.
@@ -1319,11 +1299,8 @@ public class Instrument extends InstructionListUtils implements ClassFileTransfo
           } else {
             isIncluded.add(false);
           }
-
-          break;
-
-        default:
-          break;
+        }
+        default -> {}
       }
     }
 

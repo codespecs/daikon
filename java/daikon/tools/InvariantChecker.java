@@ -142,45 +142,41 @@ public class InvariantChecker {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
-          if (conf_SWITCH.equals(option_name)) {
-            doConf = true;
-          } else if (filter_SWITCH.equals(option_name)) {
-            doFilter = true;
-          } else if (verbose_SWITCH.equals(option_name)) {
-            quiet = false;
-          } else if (dir_SWITCH.equals(option_name)) {
-            dir_file = new File(Daikon.getOptarg(g));
-            if (!dir_file.exists() || !dir_file.isDirectory()) {
-              throw new Daikon.UserError("Error reading the directory " + dir_file);
+          switch (option_name) {
+            case conf_SWITCH -> doConf = true;
+            case filter_SWITCH -> doFilter = true;
+            case verbose_SWITCH -> quiet = false;
+            case dir_SWITCH -> {
+              dir_file = new File(Daikon.getOptarg(g));
+              if (!dir_file.exists() || !dir_file.isDirectory()) {
+                throw new Daikon.UserError("Error reading the directory " + dir_file);
+              }
             }
-
-          } else if (output_SWITCH.equals(option_name)) {
-            File output_file = new File(Daikon.getOptarg(g));
-            output_stream = new PrintStream(new FileOutputStream(output_file));
-          } else if (Daikon.config_option_SWITCH.equals(option_name)) {
-            String item = Daikon.getOptarg(g);
-            daikon.config.Configuration.getInstance().apply(item);
-            break;
-          } else if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else if (Daikon.track_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel("daikon.Debug", FINE);
-            String error = Debug.add_track(Daikon.getOptarg(g));
-            if (error != null) {
-              throw new Daikon.UserError(
-                  "Error parsing track argument '" + Daikon.getOptarg(g) + "' - " + error);
+            case output_SWITCH -> {
+              File output_file = new File(Daikon.getOptarg(g));
+              output_stream = new PrintStream(new FileOutputStream(output_file));
             }
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+            case Daikon.config_option_SWITCH -> {
+              String item = Daikon.getOptarg(g);
+              daikon.config.Configuration.getInstance().apply(item);
+            }
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            case Daikon.track_SWITCH -> {
+              daikon.LogHelper.setLevel("daikon.Debug", FINE);
+              String error = Debug.add_track(Daikon.getOptarg(g));
+              if (error != null) {
+                throw new Daikon.UserError(
+                    "Error parsing track argument '" + Daikon.getOptarg(g) + "' - " + error);
+              }
+            }
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 
@@ -359,18 +355,13 @@ public class InvariantChecker {
     }
   }
 
-  /** Class to track matching ppt and its values. */
-  static final class EnterCall {
-
-    public PptTopLevel ppt;
-    public ValueTuple vt;
-
-    public EnterCall(PptTopLevel ppt, ValueTuple vt) {
-
-      this.ppt = ppt;
-      this.vt = vt;
-    }
-  }
+  /**
+   * Class to track matching ppt and its values.
+   *
+   * @param ppt the program point of the ENTER sample
+   * @param vt the values of the ENTER sample
+   */
+  record EnterCall(PptTopLevel ppt, ValueTuple vt) {}
 
   public static class InvariantCheckProcessor extends FileIO.Processor {
 
@@ -417,8 +408,8 @@ public class InvariantChecker {
         EnterCall ec = call_map.get(nonce);
         if (ec != null) {
           call_map.remove(nonce);
-          debug.fine("Processing enter sample from " + ec.ppt.name);
-          add(ec.ppt, ec.vt, all_ppts);
+          debug.fine("Processing enter sample from " + ec.ppt().name);
+          add(ec.ppt(), ec.vt(), all_ppts);
         } else { // didn't find the enter
           if (!quiet) {
             System.out.printf("couldn't find enter for nonce %d at ppt %s%n", nonce, ppt.name());

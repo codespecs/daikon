@@ -130,16 +130,10 @@ class ReplaceStatement {
   }
 
   /**
-   * MethodParameter is a simple immutable ADT for representing the name and type of a method
-   * parameter.
+   * The name and type of a method parameter.
+   *
+   * @param name the name of the parameter
+   * @param type the type of the parameter
    */
-  public static class MethodParameter {
-    public String type;
-    public String name;
-
-    public MethodParameter(String name, String type) {
-      this.name = name;
-      this.type = type;
-    }
-  }
+  public record MethodParameter(String name, String type) {}
 }

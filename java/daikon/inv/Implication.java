@@ -149,32 +149,40 @@ public class Implication extends Joiner {
   public String format_using(@GuardSatisfied Implication this, OutputFormat format) {
     String pred_fmt = left.format_using(format);
     String consq_fmt = right.format_using(format);
-    if (format == OutputFormat.DAIKON || format == OutputFormat.JML) {
-      String arrow = (iff ? "  <==>  " : "  ==>  "); // "interned"
-      return "(" + pred_fmt + ")" + arrow + "(" + consq_fmt + ")";
-    } else if (format == OutputFormat.ESCJAVA) {
-      String arrow = (iff ? "  ==  " : "  ==>  "); // "interned"
-      return "(" + pred_fmt + ")" + arrow + "(" + consq_fmt + ")";
-    } else if (format == OutputFormat.JAVA) {
-      String mid = (iff ? " == " : " || !"); // "interned"
-      return "(" + consq_fmt + ")" + mid + "(" + pred_fmt + ")";
-    } else if (format == OutputFormat.SIMPLIFY) {
-      String cmp = (iff ? "IFF" : "IMPLIES");
-      return "(" + cmp + " " + pred_fmt + " " + consq_fmt + ")";
-    } else if (format == OutputFormat.DBCJAVA) {
-      if (iff) {
-        return "((" + pred_fmt + ") == (" + consq_fmt + "))";
-      } else {
-        return "(" + pred_fmt + " $implies " + consq_fmt + ")";
+    switch (format) {
+      case DAIKON, JML -> {
+        String arrow = (iff ? "  <==>  " : "  ==>  "); // "interned"
+        return "(" + pred_fmt + ")" + arrow + "(" + consq_fmt + ")";
       }
-    } else if (format == OutputFormat.CSHARPCONTRACT) {
-      if (iff) {
-        return "(" + pred_fmt + ") == (" + consq_fmt + ")";
-      } else {
-        return "(" + pred_fmt + ").Implies(" + consq_fmt + ")";
+      case ESCJAVA -> {
+        String arrow = (iff ? "  ==  " : "  ==>  "); // "interned"
+        return "(" + pred_fmt + ")" + arrow + "(" + consq_fmt + ")";
       }
-    } else {
-      return format_unimplemented(format);
+      case JAVA -> {
+        String mid = (iff ? " == " : " || !"); // "interned"
+        return "(" + consq_fmt + ")" + mid + "(" + pred_fmt + ")";
+      }
+      case SIMPLIFY -> {
+        String cmp = (iff ? "IFF" : "IMPLIES");
+        return "(" + cmp + " " + pred_fmt + " " + consq_fmt + ")";
+      }
+      case DBCJAVA -> {
+        if (iff) {
+          return "((" + pred_fmt + ") == (" + consq_fmt + "))";
+        } else {
+          return "(" + pred_fmt + " $implies " + consq_fmt + ")";
+        }
+      }
+      case CSHARPCONTRACT -> {
+        if (iff) {
+          return "(" + pred_fmt + ") == (" + consq_fmt + ")";
+        } else {
+          return "(" + pred_fmt + ").Implies(" + consq_fmt + ")";
+        }
+      }
+      default -> {
+        return format_unimplemented(format);
+      }
     }
   }
 

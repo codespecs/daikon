@@ -147,20 +147,16 @@ public class CLASSNAME extends SUPERCLASS {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied CLASSNAME this, OutputFormat format) {
-    if (format == OutputFormat.DAIKON) {
-      return format_daikon();
-    }
-    if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
-    }
-    if (format == OutputFormat.CSHARPCONTRACT) {
-      return format_csharp_contract();
-    }
     if (format.isJavaFamily()) {
       return format_unimplemented(format);
     }
 
-    return format_unimplemented(format);
+    return switch (format) {
+      case DAIKON -> format_daikon();
+      case SIMPLIFY -> format_simplify();
+      case CSHARPCONTRACT -> format_csharp_contract();
+      default -> format_unimplemented(format);
+    };
   }
 
   public String format_daikon(@GuardSatisfied CLASSNAME this) {
@@ -383,10 +379,9 @@ public class CLASSNAME extends SUPERCLASS {
       return IPair.<DiscardCode,String>of(discardCode, discardString);
     }
 
-    if (subvar.derived instanceof SEQUENCESPREDICATE) {
+    if (subvar.derived instanceof SEQUENCESPREDICATE derived) {
       // It's not useful that predicate(x[], b[]) is a subsequence or subset
       // of x[]
-      SEQUENCESPREDICATE derived = (SEQUENCESPREDICATE) subvar.derived;
       if (derived.var1().equals(supervar)) {
         discardCode = DiscardCode.obvious;
         discardString = subvar.name()+" is derived from "+supervar.name();
@@ -433,8 +428,7 @@ public class CLASSNAME extends SUPERCLASS {
         int sub_right_shift = 69;
         int super_left_shift = 1492;
         int super_right_shift = 1776;
-        if (subvar.derived instanceof SEQUENCESCALARSUBSEQUENCE) {
-          SEQUENCESCALARSUBSEQUENCE sub = (SEQUENCESCALARSUBSEQUENCE)subvar.derived;
+        if (subvar.derived instanceof SEQUENCESCALARSUBSEQUENCE sub) {
           if (sub.from_start) {
             sub_right_var = sub.sclvar();
             sub_right_shift = sub.index_shift;
@@ -442,8 +436,7 @@ public class CLASSNAME extends SUPERCLASS {
             sub_left_var = sub.sclvar();
             sub_left_shift = sub.index_shift;
           }
-        } else if (subvar.derived instanceof ARBITRARYSUBSEQUENCE) {
-          ARBITRARYSUBSEQUENCE sub = (ARBITRARYSUBSEQUENCE)subvar.derived;
+        } else if (subvar.derived instanceof ARBITRARYSUBSEQUENCE sub) {
           sub_left_var = sub.startvar();
           sub_left_shift = (sub.left_closed ? 0 : 1);
           sub_right_var = sub.endvar();
@@ -451,8 +444,7 @@ public class CLASSNAME extends SUPERCLASS {
         } else {
           throw new Error();
         }
-        if (supervar.derived instanceof SEQUENCESCALARSUBSEQUENCE) {
-          SEQUENCESCALARSUBSEQUENCE super_ = (SEQUENCESCALARSUBSEQUENCE)supervar.derived;
+        if (supervar.derived instanceof SEQUENCESCALARSUBSEQUENCE super_) {
           if (super_.from_start) {
             super_right_var = super_.sclvar();
             super_right_shift = super_.index_shift;
@@ -460,8 +452,7 @@ public class CLASSNAME extends SUPERCLASS {
             super_left_var = super_.sclvar();
             super_left_shift = super_.index_shift;
           }
-        } else if (supervar.derived instanceof ARBITRARYSUBSEQUENCE) {
-          ARBITRARYSUBSEQUENCE super_ = (ARBITRARYSUBSEQUENCE)supervar.derived;
+        } else if (supervar.derived instanceof ARBITRARYSUBSEQUENCE super_) {
           super_left_var = super_.startvar();
           super_left_shift = (super_.left_closed ? 0 : 1);
           super_right_var = super_.endvar();
@@ -493,13 +484,11 @@ public class CLASSNAME extends SUPERCLASS {
           return IPair.of(discardCode, discardString + " [obvious]")
 ;
         }
-      } else if ((subvar.derived instanceof SEQUENCESTRINGSUBSEQUENCE)
-                 && (supervar.derived instanceof SEQUENCESTRINGSUBSEQUENCE)) {
+      } else if ((subvar.derived instanceof SEQUENCESTRINGSUBSEQUENCE sss1)
+                 && (supervar.derived instanceof SEQUENCESTRINGSUBSEQUENCE sss2)) {
         // Copied from (an old version) just above
         // XXX I think this code is dead; why isn't it just produced
         // from the above by macro expansion? -smcc
-        SEQUENCESTRINGSUBSEQUENCE sss1 = (SEQUENCESTRINGSUBSEQUENCE) subvar.derived;
-        SEQUENCESTRINGSUBSEQUENCE sss2 = (SEQUENCESTRINGSUBSEQUENCE) supervar.derived;
         VarInfo index1 = sss1.sclvar();
         int shift1 = sss1.index_shift;
         boolean start1 = sss1.from_start;
@@ -719,8 +708,7 @@ public class CLASSNAME extends SUPERCLASS {
         int sub_right_shift = 69;
         int super_left_shift = 1492;
         int super_right_shift = 1776;
-        if (subvar.derived instanceof SEQUENCESCALARSUBSEQUENCE) {
-          SEQUENCESCALARSUBSEQUENCE sub = (SEQUENCESCALARSUBSEQUENCE)subvar.derived;
+        if (subvar.derived instanceof SEQUENCESCALARSUBSEQUENCE sub) {
           if (sub.from_start) {
             sub_right_var = sub.sclvar();
             sub_right_shift = sub.index_shift;
@@ -728,8 +716,7 @@ public class CLASSNAME extends SUPERCLASS {
             sub_left_var = sub.sclvar();
             sub_left_shift = sub.index_shift;
           }
-        } else if (subvar.derived instanceof ARBITRARYSUBSEQUENCE) {
-          ARBITRARYSUBSEQUENCE sub = (ARBITRARYSUBSEQUENCE)subvar.derived;
+        } else if (subvar.derived instanceof ARBITRARYSUBSEQUENCE sub) {
           sub_left_var = sub.startvar();
           sub_left_shift = (sub.left_closed ? 0 : 1);
           sub_right_var = sub.endvar();
@@ -737,8 +724,7 @@ public class CLASSNAME extends SUPERCLASS {
         } else {
           throw new Error();
         }
-        if (supervar.derived instanceof SEQUENCESCALARSUBSEQUENCE) {
-          SEQUENCESCALARSUBSEQUENCE super_ = (SEQUENCESCALARSUBSEQUENCE)supervar.derived;
+        if (supervar.derived instanceof SEQUENCESCALARSUBSEQUENCE super_) {
           if (super_.from_start) {
             super_right_var = super_.sclvar();
             super_right_shift = super_.index_shift;
@@ -746,8 +732,7 @@ public class CLASSNAME extends SUPERCLASS {
             super_left_var = super_.sclvar();
             super_left_shift = super_.index_shift;
           }
-        } else if (supervar.derived instanceof ARBITRARYSUBSEQUENCE) {
-          ARBITRARYSUBSEQUENCE super_ = (ARBITRARYSUBSEQUENCE)supervar.derived;
+        } else if (supervar.derived instanceof ARBITRARYSUBSEQUENCE super_) {
           super_left_var = super_.startvar();
           super_left_shift = (super_.left_closed ? 0 : 1);
           super_right_var = super_.endvar();
@@ -785,11 +770,9 @@ public class CLASSNAME extends SUPERCLASS {
           inv.log("ObvSubSeq- True a[0..i] subseq a[0..j] and i < j");
           return true;
         }
-      } else if ((subvar.derived instanceof SEQUENCESTRINGSUBSEQUENCE)
-                 && (supervar.derived instanceof SEQUENCESTRINGSUBSEQUENCE)) {
+      } else if ((subvar.derived instanceof SEQUENCESTRINGSUBSEQUENCE sss1)
+                 && (supervar.derived instanceof SEQUENCESTRINGSUBSEQUENCE sss2)) {
         // Copied from just above
-        SEQUENCESTRINGSUBSEQUENCE sss1 = (SEQUENCESTRINGSUBSEQUENCE) subvar.derived;
-        SEQUENCESTRINGSUBSEQUENCE sss2 = (SEQUENCESTRINGSUBSEQUENCE) supervar.derived;
         VarInfo index1 = sss1.sclvar();
         int shift1 = sss1.index_shift;
         boolean start1 = sss1.from_start;
