@@ -112,20 +112,20 @@ public final class MergeComparability {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 'h':
+        case 'h' -> {
           System.out.println(usage);
           throw new Daikon.NormalTermination();
-        case 'o':
+        }
+        case 'o' -> {
           if (outputFilename != null) {
             throw new Daikon.UserError("Multiple output files supplied on command line");
           }
           outputFilename = Daikon.getOptarg(g);
-          break;
-        case '?':
-          // getopt() already printed an error
-          throw new Daikon.UserError(usage);
-        default:
-          throw new Daikon.UserError("getopt() returned " + c);
+        }
+        case '?' ->
+            // getopt() already printed an error
+            throw new Daikon.UserError(usage);
+        default -> throw new Daikon.UserError("getopt() returned " + c);
       }
     }
 

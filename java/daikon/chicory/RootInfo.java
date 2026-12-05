@@ -87,8 +87,8 @@ public final class RootInfo extends DaikonVariableInfo {
     root.addParameters(mi.class_info, mi.member, Arrays.<String>asList(mi.arg_names), depth);
 
     // Print return type information for methods only and not constructors
-    if (mi.member instanceof Method) {
-      Class<?> returnType = ((Method) mi.member).getReturnType();
+    if (mi.member instanceof Method method) {
+      Class<?> returnType = method.getReturnType();
       if (!returnType.equals(Void.TYPE)) {
         // add a new ReturnInfo object to the traversal tree
         DaikonVariableInfo retInfo = new ReturnInfo(returnType);

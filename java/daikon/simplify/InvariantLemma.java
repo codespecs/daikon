@@ -35,8 +35,8 @@ public class InvariantLemma extends Lemma {
   @Override
   public Class<? extends Invariant> invClass() {
     Class<? extends Invariant> c;
-    if (invariant instanceof GuardingImplication) {
-      c = ((Implication) invariant).consequent().getClass();
+    if (invariant instanceof GuardingImplication guardingImplication) {
+      c = guardingImplication.consequent().getClass();
     } else {
       c = invariant.getClass();
     }

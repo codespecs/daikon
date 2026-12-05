@@ -749,40 +749,20 @@ public final class Debug {
     if (val == null) {
       return "none";
     }
-    if (val instanceof String) {
-      return "\"" + val + "\"";
-    }
-    if (val instanceof VarInfo[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof String[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof boolean[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof byte[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof char[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof double[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof float[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof int[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof long[] array) {
-      return Arrays.toString(array);
-    }
-    if (val instanceof short[] array) {
-      return Arrays.toString(array);
-    }
-    return val.toString();
+    return switch (val) {
+      case String string -> "\"" + string + "\"";
+      case VarInfo[] array -> Arrays.toString(array);
+      case String[] array -> Arrays.toString(array);
+      case boolean[] array -> Arrays.toString(array);
+      case byte[] array -> Arrays.toString(array);
+      case char[] array -> Arrays.toString(array);
+      case double[] array -> Arrays.toString(array);
+      case float[] array -> Arrays.toString(array);
+      case int[] array -> Arrays.toString(array);
+      case long[] array -> Arrays.toString(array);
+      case short[] array -> Arrays.toString(array);
+      default -> val.toString();
+    };
   }
 
   /**

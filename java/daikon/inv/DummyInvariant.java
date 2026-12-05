@@ -133,54 +133,59 @@ public class DummyInvariant extends Invariant {
     }
     vars = newVars;
     assert vars.length >= 1 && vars.length <= 3;
-    if (vars.length == 1) {
-      PptSlice1 slice = parent.findSlice(vars[0]);
-      if (slice == null) {
-        slice = new PptSlice1(parent, vars);
-        parent.addSlice(slice);
+    switch (vars.length) {
+      case 1 -> {
+        PptSlice1 slice = parent.findSlice(vars[0]);
+        if (slice == null) {
+          slice = new PptSlice1(parent, vars);
+          parent.addSlice(slice);
+        }
+        inv.ppt = slice;
       }
-      inv.ppt = slice;
-    } else if (vars.length == 2) {
-      if (vars[0] == vars[1]) {
-        return inv;
-      } else if (vars[0].varinfo_index > vars[1].varinfo_index) {
-        VarInfo tmp = vars[0];
-        vars[0] = vars[1];
-        vars[1] = tmp;
+      case 2 -> {
+        if (vars[0] == vars[1]) {
+          return inv;
+        } else if (vars[0].varinfo_index > vars[1].varinfo_index) {
+          VarInfo tmp = vars[0];
+          vars[0] = vars[1];
+          vars[1] = tmp;
+        }
+        PptSlice2 slice = parent.findSlice(vars[0], vars[1]);
+        if (slice == null) {
+          slice = new PptSlice2(parent, vars);
+          parent.addSlice(slice);
+        }
+        inv.ppt = slice;
       }
-      PptSlice2 slice = parent.findSlice(vars[0], vars[1]);
-      if (slice == null) {
-        slice = new PptSlice2(parent, vars);
-        parent.addSlice(slice);
+      case 3 -> {
+        if (vars[0] == vars[1] || vars[1] == vars[2] || vars[0] == vars[2]) {
+          return inv;
+        }
+        // bubble sort
+        VarInfo tmp;
+        if (vars[0].varinfo_index > vars[1].varinfo_index) {
+          tmp = vars[0];
+          vars[0] = vars[1];
+          vars[1] = tmp;
+        }
+        if (vars[1].varinfo_index > vars[2].varinfo_index) {
+          tmp = vars[1];
+          vars[1] = vars[2];
+          vars[2] = tmp;
+        }
+        if (vars[0].varinfo_index > vars[1].varinfo_index) {
+          tmp = vars[0];
+          vars[0] = vars[1];
+          vars[1] = tmp;
+        }
+        PptSlice3 slice = parent.findSlice(vars[0], vars[1], vars[2]);
+        if (slice == null) {
+          slice = new PptSlice3(parent, vars);
+          parent.addSlice(slice);
+        }
+        inv.ppt = slice;
       }
-      inv.ppt = slice;
-    } else if (vars.length == 3) {
-      if (vars[0] == vars[1] || vars[1] == vars[2] || vars[0] == vars[2]) {
-        return inv;
-      }
-      // bubble sort
-      VarInfo tmp;
-      if (vars[0].varinfo_index > vars[1].varinfo_index) {
-        tmp = vars[0];
-        vars[0] = vars[1];
-        vars[1] = tmp;
-      }
-      if (vars[1].varinfo_index > vars[2].varinfo_index) {
-        tmp = vars[1];
-        vars[1] = vars[2];
-        vars[2] = tmp;
-      }
-      if (vars[0].varinfo_index > vars[1].varinfo_index) {
-        tmp = vars[0];
-        vars[0] = vars[1];
-        vars[1] = tmp;
-      }
-      PptSlice3 slice = parent.findSlice(vars[0], vars[1], vars[2]);
-      if (slice == null) {
-        slice = new PptSlice3(parent, vars);
-        parent.addSlice(slice);
-      }
-      inv.ppt = slice;
+      default -> {}
     }
     // We found a slice, so set the DummyInvariant to valid.
     inv.valid = true;
@@ -199,29 +204,16 @@ public class DummyInvariant extends Invariant {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied DummyInvariant this, OutputFormat format) {
-    if (format == OutputFormat.DAIKON) {
-      return format_daikon();
-    }
-    if (format == OutputFormat.JAVA) {
-      return format_java();
-    }
-    if (format == OutputFormat.ESCJAVA) {
-      return format_esc();
-    }
-    if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
-    }
-    if (format == OutputFormat.JML) {
-      return format_jml();
-    }
-    if (format == OutputFormat.DBCJAVA) {
-      return format_dbc();
-    }
-    if (format == OutputFormat.CSHARPCONTRACT) {
-      return format_csharp();
-    }
-
-    return format_unimplemented(format);
+    return switch (format) {
+      case DAIKON -> format_daikon();
+      case JAVA -> format_java();
+      case ESCJAVA -> format_esc();
+      case SIMPLIFY -> format_simplify();
+      case JML -> format_jml();
+      case DBCJAVA -> format_dbc();
+      case CSHARPCONTRACT -> format_csharp();
+      default -> format_unimplemented(format);
+    };
   }
 
   public String format_daikon(@GuardSatisfied DummyInvariant this) {

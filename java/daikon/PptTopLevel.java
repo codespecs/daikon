@@ -541,15 +541,12 @@ public class PptTopLevel extends Ppt {
     if (type == null) {
       return name_type;
     }
-    switch (type) {
-      case POINT:
-        return type;
-      case EXIT:
-      case SUBEXIT:
-        return (name_type == PptType.EXIT || name_type == PptType.SUBEXIT) ? name_type : null;
-      default:
-        return (type == name_type) ? type : null;
-    }
+    return switch (type) {
+      case POINT -> type;
+      case EXIT, SUBEXIT ->
+          (name_type == PptType.EXIT || name_type == PptType.SUBEXIT) ? name_type : null;
+      default -> (type == name_type) ? type : null;
+    };
   }
 
   // Used by DaikonSimple, InvMap, and tests.  Violates invariants.
@@ -1587,14 +1584,12 @@ public class PptTopLevel extends Ppt {
       UpperBound ub = null;
       UpperBoundFloat ubf = null;
       for (Invariant inv : slice.invs) {
-        if (inv instanceof LowerBound lowerBound) {
-          lb = lowerBound;
-        } else if (inv instanceof LowerBoundFloat lowerBoundFloat) {
-          lbf = lowerBoundFloat;
-        } else if (inv instanceof UpperBound upperBound) {
-          ub = upperBound;
-        } else if (inv instanceof UpperBoundFloat upperBoundFloat) {
-          ubf = upperBoundFloat;
+        switch (inv) {
+          case LowerBound lowerBound -> lb = lowerBound;
+          case LowerBoundFloat lowerBoundFloat -> lbf = lowerBoundFloat;
+          case UpperBound upperBound -> ub = upperBound;
+          case UpperBoundFloat upperBoundFloat -> ubf = upperBoundFloat;
+          default -> {}
         }
       }
       if ((lb != null) && (ub != null)) {
@@ -1824,16 +1819,12 @@ public class PptTopLevel extends Ppt {
 
   /** Find a pptSlice without an assumed ordering. */
   public @Nullable PptSlice findSlice_unordered(VarInfo[] vis) {
-    switch (vis.length) {
-      case 1:
-        return findSlice(vis[0]);
-      case 2:
-        return findSlice_unordered(vis[0], vis[1]);
-      case 3:
-        return findSlice_unordered(vis[0], vis[1], vis[2]);
-      default:
-        throw new RuntimeException("Bad length " + vis.length);
-    }
+    return switch (vis.length) {
+      case 1 -> findSlice(vis[0]);
+      case 2 -> findSlice_unordered(vis[0], vis[1]);
+      case 3 -> findSlice_unordered(vis[0], vis[1], vis[2]);
+      default -> throw new RuntimeException("Bad length " + vis.length);
+    };
   }
 
   /** Find a pptSlice with an assumed ordering. */
@@ -2761,16 +2752,12 @@ public class PptTopLevel extends Ppt {
    *     repeatedly). Can be unsorted.
    */
   public PptSlice get_or_instantiate_slice(VarInfo[] vis) {
-    switch (vis.length) {
-      case 1:
-        return get_or_instantiate_slice(vis[0]);
-      case 2:
-        return get_or_instantiate_slice(vis[0], vis[1]);
-      case 3:
-        return get_or_instantiate_slice(vis[0], vis[1], vis[2]);
-      default:
-        throw new IllegalArgumentException("bad length = " + vis.length);
-    }
+    return switch (vis.length) {
+      case 1 -> get_or_instantiate_slice(vis[0]);
+      case 2 -> get_or_instantiate_slice(vis[0], vis[1]);
+      case 3 -> get_or_instantiate_slice(vis[0], vis[1], vis[2]);
+      default -> throw new IllegalArgumentException("bad length = " + vis.length);
+    };
   }
 
   /**
@@ -4245,8 +4232,8 @@ public class PptTopLevel extends Ppt {
     boolean changed = false;
     for (int i = 0; i < var_infos.length; i++) {
       newComparability[i] = var_infos[i].comparability;
-      if (newComparability[i] instanceof VarComparabilityImplicit) {
-        newComparability[i] = ((VarComparabilityImplicit) newComparability[i]).remap(groups);
+      if (newComparability[i] instanceof VarComparabilityImplicit varComparabilityImplicit) {
+        newComparability[i] = varComparabilityImplicit.remap(groups);
       }
       if (newComparability[i] != var_infos[i].comparability) {
         changed = true;

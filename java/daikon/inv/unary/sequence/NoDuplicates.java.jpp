@@ -106,23 +106,16 @@ public class CLASSNAME extends SUPERCLASS {
       debug.fine(repr());
     }
 
-    if (format == OutputFormat.DAIKON) {
-      return var().name() + " contains no duplicates";
-    }
-
-    if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
-    }
-
     if (format.isJavaFamily()) {
       return format_java_family(format);
     }
 
-    if (format == OutputFormat.CSHARPCONTRACT) {
-      return format_csharp_contract();
-    }
-
-    return format_unimplemented(format);
+    return switch (format) {
+      case DAIKON -> var().name() + " contains no duplicates";
+      case SIMPLIFY -> format_simplify();
+      case CSHARPCONTRACT -> format_csharp_contract();
+      default -> format_unimplemented(format);
+    };
   }
 
   public String format_simplify(@GuardSatisfied CLASSNAME this) {

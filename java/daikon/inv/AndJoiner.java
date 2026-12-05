@@ -58,13 +58,13 @@ public class AndJoiner extends Joiner {
 
   public List<Invariant> conjuncts(@GuardSatisfied AndJoiner this) {
     List<Invariant> result = new ArrayList<>(2);
-    if (left instanceof AndJoiner) {
-      result.addAll(((AndJoiner) left).conjuncts());
+    if (left instanceof AndJoiner leftAnd) {
+      result.addAll(leftAnd.conjuncts());
     } else {
       result.add(left);
     }
-    if (right instanceof AndJoiner) {
-      result.addAll(((AndJoiner) right).conjuncts());
+    if (right instanceof AndJoiner rightAnd) {
+      result.addAll(rightAnd.conjuncts());
     } else {
       result.add(right);
     }

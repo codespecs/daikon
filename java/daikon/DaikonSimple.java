@@ -359,19 +359,11 @@ public class DaikonSimple {
    * The Call class helps the SimpleProcessor keep track of matching enter and exit program points
    * and also object program points. Each Call object represents one entry in the dtrace file, i.e.
    * enter, exit, object entry.
+   *
+   * @param ppt the program point of the entry
+   * @param vt the values of the entry
    */
-  static final class Call {
-
-    public PptTopLevel ppt;
-
-    public ValueTuple vt;
-
-    public Call(PptTopLevel ppt, ValueTuple vt) {
-
-      this.ppt = ppt;
-      this.vt = vt;
-    }
-  }
+  record Call(PptTopLevel ppt, ValueTuple vt) {}
 
   /** The SimpleProcessor class processes each sample in the dtrace file. */
   public static class SimpleProcessor extends FileIO.Processor {
@@ -553,7 +545,7 @@ public class DaikonSimple {
         add(ppt, vt, nonce);
 
         for (Call ec : value) {
-          add(ec.ppt, ec.vt, nonce);
+          add(ec.ppt(), ec.vt(), nonce);
         }
         wait = false;
       }

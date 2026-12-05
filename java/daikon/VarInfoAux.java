@@ -186,50 +186,56 @@ public final class VarInfoAux implements Cloneable, Serializable {
 
       debug.fine("Token info: " + tokInfo + " " + token);
 
-      if (token == "[") { // interned
-        if (!seenEqual) {
-          throw new IOException("Aux option did not contain an '='");
-        }
-        if (insideVector) {
-          throw new IOException("Vectors cannot be nested in an aux option");
-        }
-        if (value.length() > 0) {
-          throw new IOException("Cannot mix scalar and vector values");
-        }
+      switch (token) {
+        case "[" -> {
+          if (!seenEqual) {
+            throw new IOException("Aux option did not contain an '='");
+          }
+          if (insideVector) {
+            throw new IOException("Vectors cannot be nested in an aux option");
+          }
+          if (value.length() > 0) {
+            throw new IOException("Cannot mix scalar and vector values");
+          }
 
-        insideVector = true;
-        value = "";
-      } else if (token == "]") { // interned
-        if (!insideVector) {
-          throw new IOException("']' without preceding '['");
+          insideVector = true;
+          value = "";
         }
-        insideVector = false;
-      } else if (token == ",") { // interned
-        if (!seenEqual) {
-          throw new IOException("Aux option did not contain an '='");
+        case "]" -> {
+          if (!insideVector) {
+            throw new IOException("']' without preceding '['");
+          }
+          insideVector = false;
         }
-        if (insideVector) {
-          throw new IOException("',' cannot be used inside a vector");
+        case "," -> {
+          if (!seenEqual) {
+            throw new IOException("Aux option did not contain an '='");
+          }
+          if (insideVector) {
+            throw new IOException("',' cannot be used inside a vector");
+          }
+          map.put(key.intern(), value.intern());
+          key = "";
+          value = "";
+          seenEqual = false;
         }
-        map.put(key.intern(), value.intern());
-        key = "";
-        value = "";
-        seenEqual = false;
-      } else if (token == "=") { // interned
-        if (seenEqual) {
-          throw new IOException("Aux option contained more than one '='");
+        case "=" -> {
+          if (seenEqual) {
+            throw new IOException("Aux option contained more than one '='");
+          }
+          if (insideVector) {
+            throw new IOException("'=' cannot be used inside a vector");
+          }
+          seenEqual = true;
         }
-        if (insideVector) {
-          throw new IOException("'=' cannot be used inside a vector");
-        }
-        seenEqual = true;
-      } else {
-        if (!seenEqual) {
-          key = (key + " " + token).trim();
-        } else if (insideVector) {
-          value = value + " \"" + token.trim() + "\"";
-        } else {
-          value = (value + " " + token).trim();
+        default -> {
+          if (!seenEqual) {
+            key = (key + " " + token).trim();
+          } else if (insideVector) {
+            value = value + " \"" + token.trim() + "\"";
+          } else {
+            value = (value + " " + token).trim();
+          }
         }
       }
     }

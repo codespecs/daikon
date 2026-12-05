@@ -432,10 +432,11 @@ public class Ast {
       //       | "." <IDENTIFIER>
       //       | Arguments()
       switch (psnc.which) {
-        case 5:
+        case 5 -> {
           NodeSequence sn = (NodeSequence) psnc.choice;
           assert sn.size() == 2;
           return ((NodeToken) sn.elementAt(1)).tokenImage;
+        }
       }
     }
 
@@ -454,12 +455,14 @@ public class Ast {
     PrimaryPrefix pp = pe.f0;
     NodeChoice ppnc = pp.f0;
     switch (ppnc.which) {
-      case 2:
+      case 2 -> {
         NodeSequence sn = (NodeSequence) ppnc.choice;
         assert sn.size() == 3;
         return ((NodeToken) sn.elementAt(2)).tokenImage;
-      case 7:
+      }
+      case 7 -> {
         return fieldName((Name) ppnc.choice);
+      }
     }
 
     return null;
@@ -985,8 +988,7 @@ public class Ast {
     for (Enumeration e = options.elements(); e.hasMoreElements(); ) { // non-generic due to JTB
       NodeChoice c = (NodeChoice) e.nextElement();
 
-      if (c.choice instanceof NodeToken) {
-        NodeToken t = (NodeToken) c.choice;
+      if (c.choice instanceof NodeToken t) {
         String token = t.tokenImage;
         if (token.equals("public") || token.equals("protected") || token.equals("private")) {
           t.tokenImage = access;
@@ -1336,8 +1338,7 @@ public class Ast {
     for (int i = 0; i < list.size(); i++) {
       NodeChoice nodeChoice = (NodeChoice) list.elementAt(i);
 
-      if (nodeChoice.choice instanceof NodeToken) {
-        NodeToken keyword = (NodeToken) nodeChoice.choice;
+      if (nodeChoice.choice instanceof NodeToken keyword) {
         if (keyword.toString().equals(modifierString)) {
           return true;
         }
@@ -1364,11 +1365,11 @@ public class Ast {
     // n.getParent won't be an ClassOrInterfaceDeclaration for anonymous
     // class bodies such as in  new List() { ... }  -- anonymous classes can
     // never be interfaces, however, so that's simple enough to handle. :)
-    if (!(n.getParent() instanceof ClassOrInterfaceDeclaration)) {
+    if (!(n.getParent() instanceof ClassOrInterfaceDeclaration classDecl)) {
       return false;
     }
 
-    return isInterface((ClassOrInterfaceDeclaration) n.getParent());
+    return isInterface(classDecl);
   }
 
   public static boolean isInterface(ClassOrInterfaceDeclaration n) {

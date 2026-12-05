@@ -1104,314 +1104,309 @@ public final class Daikon {
 
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
 
-          // Control output
-          if (no_text_output_SWITCH.equals(option_name)) {
-            no_text_output = true;
-          } else if (format_SWITCH.equals(option_name)) {
-            String format_name = getOptarg(g);
-            Daikon.output_format = OutputFormat.get(format_name);
-            if (Daikon.output_format == null) {
-              throw new Daikon.UserError("Unknown output format:  --format " + format_name);
+          switch (option_name) {
+            // Control output
+            case no_text_output_SWITCH -> no_text_output = true;
+            case format_SWITCH -> {
+              String format_name = getOptarg(g);
+              Daikon.output_format = OutputFormat.get(format_name);
+              if (Daikon.output_format == null) {
+                throw new Daikon.UserError("Unknown output format:  --format " + format_name);
+              }
             }
-          } else if (show_progress_SWITCH.equals(option_name)) {
-            show_progress = true;
-            LogHelper.setLevel("daikon.Progress", FINE);
-          } else if (show_detail_progress_SWITCH.equals(option_name)) {
-            show_progress = true;
-            LogHelper.setLevel("daikon.Progress", FINER);
-          } else if (no_show_progress_SWITCH.equals(option_name)) {
-            show_progress = false;
-          } else if (noversion_SWITCH.equals(option_name)) {
-            noversion_output = true;
-          } else if (output_num_samples_SWITCH.equals(option_name)) {
-            output_num_samples = true;
-          } else if (files_from_SWITCH.equals(option_name)) {
-            String files_from_filename = getOptarg(g);
-            try (EntryReader entryReader = new EntryReader(files_from_filename)) {
-              for (String filename : entryReader) {
-                // Ignore blank lines in file.
-                if (filename.equals("")) {
-                  continue;
+            case show_progress_SWITCH -> {
+              show_progress = true;
+              LogHelper.setLevel("daikon.Progress", FINE);
+            }
+            case show_detail_progress_SWITCH -> {
+              show_progress = true;
+              LogHelper.setLevel("daikon.Progress", FINER);
+            }
+            case no_show_progress_SWITCH -> show_progress = false;
+            case noversion_SWITCH -> noversion_output = true;
+            case output_num_samples_SWITCH -> output_num_samples = true;
+            case files_from_SWITCH -> {
+              String files_from_filename = getOptarg(g);
+              try (EntryReader entryReader = new EntryReader(files_from_filename)) {
+                for (String filename : entryReader) {
+                  // Ignore blank lines in file.
+                  if (filename.equals("")) {
+                    continue;
+                  }
+                  // This code is duplicated below outside the options loop.
+                  // These aren't "endsWith()" because there might be a suffix
+                  // on the end (eg, a date, or ".gz").
+                  File file = new File(filename);
+                  if (!file.exists()) {
+                    throw new Daikon.UserError("File " + filename + " not found.");
+                  }
+                  if (filename.indexOf(".decls") != -1) {
+                    decl_files.add(file);
+                  } else if (filename.indexOf(".dtrace") != -1) {
+                    dtrace_files.add(filename);
+                  } else if (filename.indexOf(".spinfo") != -1) {
+                    spinfo_files.add(file);
+                  } else if (filename.indexOf(".map") != -1) {
+                    map_files.add(file);
+                  } else {
+                    throw new Daikon.UserError("Unrecognized file extension: " + filename);
+                  }
                 }
-                // This code is duplicated below outside the options loop.
-                // These aren't "endsWith()" because there might be a suffix
-                // on the end (eg, a date, or ".gz").
-                File file = new File(filename);
-                if (!file.exists()) {
-                  throw new Daikon.UserError("File " + filename + " not found.");
+              } catch (IOException e) {
+                throw new RuntimeException(
+                    String.format("Error reading --files_from file: %s", files_from_filename));
+              }
+            }
+            case omit_from_output_SWITCH -> {
+              String f = getOptarg(g);
+              for (int i = 0; i < f.length(); i++) {
+                if ("0rs".indexOf(f.charAt(i)) == -1) {
+                  throw new Daikon.UserError(
+                      "omit_from_output flag letter '" + f.charAt(i) + "' is unknown");
                 }
-                if (filename.indexOf(".decls") != -1) {
-                  decl_files.add(file);
-                } else if (filename.indexOf(".dtrace") != -1) {
-                  dtrace_files.add(filename);
-                } else if (filename.indexOf(".spinfo") != -1) {
-                  spinfo_files.add(file);
-                } else if (filename.indexOf(".map") != -1) {
-                  map_files.add(file);
-                } else {
-                  throw new Daikon.UserError("Unrecognized file extension: " + filename);
+                omit_types[f.charAt(i)] = true;
+              }
+              omit_from_output = true;
+            }
+            // Control invariant detection
+            case conf_limit_SWITCH -> {
+              double limit = Double.parseDouble(getOptarg(g));
+              if ((limit < 0.0) || (limit > 1.0)) {
+                throw new Daikon.UserError(conf_limit_SWITCH + " must be between [0..1]");
+              }
+              Configuration.getInstance()
+                  .apply("daikon.inv.Invariant.confidence_limit", String.valueOf(limit));
+            }
+            case list_type_SWITCH -> {
+              try {
+                String list_type_string = getOptarg(g);
+                ProglangType.list_implementors.add(list_type_string);
+              } catch (Exception e) {
+                throw new Daikon.UserError("Problem parsing " + list_type_SWITCH + " option: " + e);
+              }
+            }
+            case user_defined_invariant_SWITCH -> {
+              try {
+                String user_defined_invariant_string = getOptarg(g);
+                Matcher m = classGetNamePattern.matcher(user_defined_invariant_string);
+                if (!m.matches()) {
+                  throw new Daikon.UserError(
+                      "Bad argument "
+                          + user_defined_invariant_string
+                          + " for "
+                          + ppt_regexp_SWITCH
+                          + ": not in the format required by Class.getName(String)");
+                }
+                @SuppressWarnings(
+                    "signature") // Regex match guarantees the format of Class.getName()
+                @ClassGetName String cname = user_defined_invariant_string;
+                userDefinedInvariants.add(cname);
+              } catch (Exception e) {
+                throw new Daikon.UserError(
+                    "Problem parsing " + user_defined_invariant_SWITCH + " option: " + e);
+              }
+            }
+            case disable_all_invariants_SWITCH -> {
+              // There are two possibilities:
+              //  * a given invariant class is not yet loaded, in which case
+              //    we set the default value for its dkconfig_enabled field.
+              //  * a given invariant class is already loaded, in which case
+              //    we reflectively set its dkconfig_enabled to false.
+
+              // Set the default for not-yet-loaded invariants.
+              Invariant.invariantEnabledDefault = false;
+
+              // Get all loaded classes.  This solution is from
+              // https://stackoverflow.com/a/10261850/173852 .  Alternate approach:
+              // https://stackoverflow.com/questions/2548384/java-get-a-list-of-all-classes-loaded-in-the-jvm
+              Field f;
+              try {
+                f = ClassLoader.class.getDeclaredField("classes");
+              } catch (NoSuchFieldException e) {
+                throw new Daikon.BugInDaikon("Didn't find field ClassLoader.classes");
+              }
+              f.setAccessible(true);
+              Object classesAsObject;
+              {
+                ClassLoader cl = Thread.currentThread().getContextClassLoader();
+                if (cl == null) {
+                  throw new Daikon.BugInDaikon(
+                      "Need to handle when getContextClassLoader returns null");
+                }
+                try {
+                  classesAsObject = f.get(cl);
+                } catch (IllegalAccessException e) {
+                  throw new Daikon.BugInDaikon("Field ClassLoader.classes was not made accessible");
                 }
               }
-            } catch (IOException e) {
-              throw new RuntimeException(
-                  String.format("Error reading --files_from file: %s", files_from_filename));
-            }
-            break;
-          } else if (omit_from_output_SWITCH.equals(option_name)) {
-            String f = getOptarg(g);
-            for (int i = 0; i < f.length(); i++) {
-              if ("0rs".indexOf(f.charAt(i)) == -1) {
-                throw new Daikon.UserError(
-                    "omit_from_output flag letter '" + f.charAt(i) + "' is unknown");
+              @SuppressWarnings({
+                "unchecked", // type of ClassLoader.classes field is known
+                "nullness" // ClassLoader.classes is non-null
+              })
+              @NonNull List<Class<?>> classes = (List<Class<?>>) classesAsObject;
+              for (int i = 0; i < classes.size(); i++) {
+                Class<?> loadedClass = classes.get(i);
+                if (Invariant.class.isAssignableFrom(loadedClass)) {
+                  @SuppressWarnings("unchecked") // loadedClass is a subclass of Invariant
+                  Class<? extends Invariant> invType = (Class<? extends Invariant>) loadedClass;
+                  try {
+                    Field field = invType.getField("dkconfig_enabled");
+                    if (field.getType() != Boolean.TYPE) {
+                      throw new Daikon.BugInDaikon(
+                          "Field "
+                              + invType
+                              + ".dkconfig_enabled has type "
+                              + field.getType()
+                              + " instead of boolean");
+                    } else {
+                      setStaticField(field, false);
+                      // System.out.println(
+                      //     "Set field "
+                      //         + invType
+                      //         + ".dkconfig_enabled to false");
+                    }
+                  } catch (NoSuchFieldException e) {
+                    // System.out.println(
+                    //     "Class " + invType + " does not have a dkconfig_enabled field");
+                  } catch (IllegalAccessException e) {
+                    throw new Daikon.BugInDaikon(
+                        "IllegalAccessException for field " + invType + ".dkconfig_enabled");
+                  }
+                }
               }
-              omit_types[f.charAt(i)] = true;
             }
-            omit_from_output = true;
-          }
-          // Control invariant detection
-          else if (conf_limit_SWITCH.equals(option_name)) {
-            double limit = Double.parseDouble(getOptarg(g));
-            if ((limit < 0.0) || (limit > 1.0)) {
-              throw new Daikon.UserError(conf_limit_SWITCH + " must be between [0..1]");
-            }
-            Configuration.getInstance()
-                .apply("daikon.inv.Invariant.confidence_limit", String.valueOf(limit));
-          } else if (list_type_SWITCH.equals(option_name)) {
-            try {
-              String list_type_string = getOptarg(g);
-              ProglangType.list_implementors.add(list_type_string);
-            } catch (Exception e) {
-              throw new Daikon.UserError("Problem parsing " + list_type_SWITCH + " option: " + e);
-            }
-            break;
-          } else if (user_defined_invariant_SWITCH.equals(option_name)) {
-            try {
-              String user_defined_invariant_string = getOptarg(g);
-              Matcher m = classGetNamePattern.matcher(user_defined_invariant_string);
-              if (!m.matches()) {
+            case no_dataflow_hierarchy_SWITCH -> use_dataflow_hierarchy = false;
+            case suppress_redundant_SWITCH -> suppress_redundant_invariants_with_simplify = true;
+            // Process only part of the trace file
+            case ppt_regexp_SWITCH -> {
+              if (ppt_regexp != null) {
                 throw new Daikon.UserError(
-                    "Bad argument "
-                        + user_defined_invariant_string
+                    "multiple --"
+                        + ppt_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
                         + " for "
                         + ppt_regexp_SWITCH
-                        + ": not in the format required by Class.getName(String)");
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
               }
-              @SuppressWarnings("signature") // Regex match guarantees the format of Class.getName()
-              @ClassGetName String cname = user_defined_invariant_string;
-              userDefinedInvariants.add(cname);
-            } catch (Exception e) {
-              throw new Daikon.UserError(
-                  "Problem parsing " + user_defined_invariant_SWITCH + " option: " + e);
+              ppt_regexp = Pattern.compile(regexp_string);
             }
-            break;
-          } else if (disable_all_invariants_SWITCH.equals(option_name)) {
-            // There are two possibilities:
-            //  * a given invariant class is not yet loaded, in which case
-            //    we set the default value for its dkconfig_enabled field.
-            //  * a given invariant class is already loaded, in which case
-            //    we reflectively set its dkconfig_enabled to false.
-
-            // Set the default for not-yet-loaded invariants.
-            Invariant.invariantEnabledDefault = false;
-
-            // Get all loaded classes.  This solution is from
-            // https://stackoverflow.com/a/10261850/173852 .  Alternate approach:
-            // https://stackoverflow.com/questions/2548384/java-get-a-list-of-all-classes-loaded-in-the-jvm
-            Field f;
-            try {
-              f = ClassLoader.class.getDeclaredField("classes");
-            } catch (NoSuchFieldException e) {
-              throw new Daikon.BugInDaikon("Didn't find field ClassLoader.classes");
-            }
-            f.setAccessible(true);
-            Object classesAsObject;
-            {
-              ClassLoader cl = Thread.currentThread().getContextClassLoader();
-              if (cl == null) {
-                throw new Daikon.BugInDaikon(
-                    "Need to handle when getContextClassLoader returns null");
+            case ppt_omit_regexp_SWITCH -> {
+              if (ppt_omit_regexp != null) {
+                throw new Daikon.UserError(
+                    "multiple --"
+                        + ppt_omit_regexp_SWITCH
+                        + " regular expressions supplied on command line");
               }
-              try {
-                classesAsObject = f.get(cl);
-              } catch (IllegalAccessException e) {
-                throw new Daikon.BugInDaikon("Field ClassLoader.classes was not made accessible");
+              String regexp_string = getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + ppt_omit_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
               }
+              ppt_omit_regexp = Pattern.compile(regexp_string);
             }
-            @SuppressWarnings({
-              "unchecked", // type of ClassLoader.classes field is known
-              "nullness" // ClassLoader.classes is non-null
-            })
-            @NonNull List<Class<?>> classes = (List<Class<?>>) classesAsObject;
-            for (int i = 0; i < classes.size(); i++) {
-              Class<?> loadedClass = classes.get(i);
-              if (Invariant.class.isAssignableFrom(loadedClass)) {
-                @SuppressWarnings("unchecked") // loadedClass is a subclass of Invariant
-                Class<? extends Invariant> invType = (Class<? extends Invariant>) loadedClass;
-                try {
-                  Field field = invType.getField("dkconfig_enabled");
-                  if (field.getType() != Boolean.TYPE) {
-                    throw new Daikon.BugInDaikon(
-                        "Field "
-                            + invType
-                            + ".dkconfig_enabled has type "
-                            + field.getType()
-                            + " instead of boolean");
-                  } else {
-                    setStaticField(field, false);
-                    // System.out.println(
-                    //     "Set field "
-                    //         + invType
-                    //         + ".dkconfig_enabled to false");
-                  }
-                } catch (NoSuchFieldException e) {
-                  // System.out.println(
-                  //     "Class " + invType + " does not have a dkconfig_enabled field");
-                } catch (IllegalAccessException e) {
-                  throw new Daikon.BugInDaikon(
-                      "IllegalAccessException for field " + invType + ".dkconfig_enabled");
-                }
+            case var_regexp_SWITCH -> {
+              if (var_regexp != null) {
+                throw new Daikon.UserError(
+                    "multiple --"
+                        + var_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + var_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
+              }
+              var_regexp = Pattern.compile(regexp_string);
+            }
+            case var_omit_regexp_SWITCH -> {
+              if (var_omit_regexp != null) {
+                throw new Daikon.UserError(
+                    "multiple --"
+                        + var_omit_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + var_omit_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
+              }
+              var_omit_regexp = Pattern.compile(regexp_string);
+            }
+            case server_SWITCH -> {
+              String input_dir = getOptarg(g);
+              server_dir = new File(input_dir);
+              if (!server_dir.isDirectory() || !server_dir.canRead() || !server_dir.canWrite()) {
+                throw new RuntimeException(
+                    "Could not open config file in server directory " + server_dir);
               }
             }
-          } else if (no_dataflow_hierarchy_SWITCH.equals(option_name)) {
-            use_dataflow_hierarchy = false;
-          } else if (suppress_redundant_SWITCH.equals(option_name)) {
-            suppress_redundant_invariants_with_simplify = true;
-          }
-
-          // Process only part of the trace file
-          else if (ppt_regexp_SWITCH.equals(option_name)) {
-            if (ppt_regexp != null) {
-              throw new Daikon.UserError(
-                  "multiple --"
-                      + ppt_regexp_SWITCH
-                      + " regular expressions supplied on command line");
-            }
-            String regexp_string = getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + ppt_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
-            }
-            ppt_regexp = Pattern.compile(regexp_string);
-            break;
-          } else if (ppt_omit_regexp_SWITCH.equals(option_name)) {
-            if (ppt_omit_regexp != null) {
-              throw new Daikon.UserError(
-                  "multiple --"
-                      + ppt_omit_regexp_SWITCH
-                      + " regular expressions supplied on command line");
-            }
-            String regexp_string = getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + ppt_omit_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
-            }
-            ppt_omit_regexp = Pattern.compile(regexp_string);
-            break;
-          } else if (var_regexp_SWITCH.equals(option_name)) {
-            if (var_regexp != null) {
-              throw new Daikon.UserError(
-                  "multiple --"
-                      + var_regexp_SWITCH
-                      + " regular expressions supplied on command line");
-            }
-            String regexp_string = getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + var_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
-            }
-            var_regexp = Pattern.compile(regexp_string);
-            break;
-          } else if (var_omit_regexp_SWITCH.equals(option_name)) {
-            if (var_omit_regexp != null) {
-              throw new Daikon.UserError(
-                  "multiple --"
-                      + var_omit_regexp_SWITCH
-                      + " regular expressions supplied on command line");
-            }
-            String regexp_string = getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + var_omit_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
-            }
-            var_omit_regexp = Pattern.compile(regexp_string);
-            break;
-          } else if (server_SWITCH.equals(option_name)) {
-            String input_dir = getOptarg(g);
-            server_dir = new File(input_dir);
-            if (!server_dir.isDirectory() || !server_dir.canRead() || !server_dir.canWrite()) {
-              throw new RuntimeException(
-                  "Could not open config file in server directory " + server_dir);
-            }
-            break;
-
             // Configuration options
-
-          } else if (config_SWITCH.equals(option_name)) {
-            String config_file = getOptarg(g);
-            try (InputStream stream = new FileInputStream(config_file)) {
-              Configuration.getInstance().apply(stream);
-            } catch (IOException e) {
-              throw new Daikon.UserError(
-                  // Is this the only possible reason for an IOException?
-                  "Could not open config file " + config_file);
+            case config_SWITCH -> {
+              String config_file = getOptarg(g);
+              try (InputStream stream = new FileInputStream(config_file)) {
+                Configuration.getInstance().apply(stream);
+              } catch (IOException e) {
+                throw new Daikon.UserError(
+                    // Is this the only possible reason for an IOException?
+                    "Could not open config file " + config_file);
+              }
             }
-            break;
-          } else if (config_option_SWITCH.equals(option_name)) {
-            String item = getOptarg(g);
-            try {
-              Configuration.getInstance().apply(item);
-            } catch (daikon.config.Configuration.ConfigException e) {
-              throw new Daikon.UserError(e);
+            case config_option_SWITCH -> {
+              String item = getOptarg(g);
+              try {
+                Configuration.getInstance().apply(item);
+              } catch (daikon.config.Configuration.ConfigException e) {
+                throw new Daikon.UserError(e);
+              }
             }
-            break;
-          } else if (debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-          } else if (debug_SWITCH.equals(option_name)) {
-            LogHelper.setLevel(getOptarg(g), FINE);
-          } else if (track_SWITCH.equals(option_name)) {
-            LogHelper.setLevel("daikon.Debug", FINE);
-            String error = Debug.add_track(getOptarg(g));
-            if (error != null) {
-              throw new Daikon.UserError(
-                  "Error parsing track argument '" + getOptarg(g) + "' - " + error);
+            case debugAll_SWITCH -> Global.debugAll = true;
+            case debug_SWITCH -> LogHelper.setLevel(getOptarg(g), FINE);
+            case track_SWITCH -> {
+              LogHelper.setLevel("daikon.Debug", FINE);
+              String error = Debug.add_track(getOptarg(g));
+              if (error != null) {
+                throw new Daikon.UserError(
+                    "Error parsing track argument '" + getOptarg(g) + "' - " + error);
+              }
             }
-          } else if (disc_reason_SWITCH.equals(option_name)) {
-            try {
-              PrintInvariants.discReasonSetup(getOptarg(g));
-            } catch (IllegalArgumentException e) {
-              throw new Daikon.UserError(e);
+            case disc_reason_SWITCH -> {
+              try {
+                PrintInvariants.discReasonSetup(getOptarg(g));
+              } catch (IllegalArgumentException e) {
+                throw new Daikon.UserError(e);
+              }
             }
-          } else if (mem_stat_SWITCH.equals(option_name)) {
-            use_mem_monitor = true;
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+            case mem_stat_SWITCH -> use_mem_monitor = true;
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        case 'o':
+        }
+        case 'o' -> {
           String inv_filename = getOptarg(g);
 
           if (inv_file != null) {
@@ -1427,10 +1422,8 @@ public final class Daikon {
           if (!FilesPlume.canCreateAndWrite(inv_file)) {
             throw new Daikon.UserError("Cannot write to serialization output file " + inv_file);
           }
-          break;
-        //
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 

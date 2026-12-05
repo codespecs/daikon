@@ -172,8 +172,8 @@ The correct way to build the system is to run 'make'.
 #endif
   @Pure
   public static BAD_VALUE_QUALIFIER _TYPE GET_ELEMENT(Object o, long i) {
-    if (o instanceof Collection<?>) {
-      Object elt = collectionElement((Collection<?>)o, i);
+    if (o instanceof Collection<?> collection) {
+      Object elt = collectionElement(collection, i);
 #if defined(OBJECT)
       return elt;
 #elif defined(STRING)

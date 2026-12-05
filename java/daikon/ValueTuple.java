@@ -472,8 +472,7 @@ public final class ValueTuple implements Cloneable {
       Object val = vals[i];
       int mod = mods[i];
       switch (mod) {
-        case UNMODIFIED:
-        case MODIFIED:
+        case UNMODIFIED, MODIFIED -> {
           if (val instanceof String) {
             sb.append("\"" + val + "\"");
           } else if (val instanceof long[] array) {
@@ -492,15 +491,10 @@ public final class ValueTuple implements Cloneable {
           if (mod == UNMODIFIED) {
             sb.append("(U)");
           }
-          break;
-        case MISSING_NONSENSICAL:
-          sb.append("(missing)");
-          break;
-        case MISSING_FLOW:
-          sb.append("(missing-flow)");
-          break;
-        default:
-          throw new Error("bad modbit " + mod);
+        }
+        case MISSING_NONSENSICAL -> sb.append("(missing)");
+        case MISSING_FLOW -> sb.append("(missing-flow)");
+        default -> throw new Error("bad modbit " + mod);
       }
     }
     sb.append("]");
