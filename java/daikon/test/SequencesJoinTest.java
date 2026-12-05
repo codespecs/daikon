@@ -4,6 +4,7 @@ import static org.junit.Assert.assertTrue;
 
 import daikon.Daikon;
 import daikon.PrintInvariants;
+import daikon.config.Configuration;
 import daikon.derive.binary.SequencesJoin;
 import daikon.inv.unary.sequence.NoDuplicates;
 import java.io.ByteArrayOutputStream;
@@ -78,23 +79,32 @@ public class SequencesJoinTest {
           "");
 
   /**
+   * The value of {@link PrintInvariants#dkconfig_print_all} before this test, which {@link
+   * #runDaikon} sets to true.
+   */
+  private boolean savedPrintAll;
+
+  /**
    * Enables the SequencesJoin derivation and the NoDuplicates invariant, and resets the static
    * fields that Daikon sets.
    */
   @Before
   public void setUp() {
     PrintInvariants.cleanup();
+    savedPrintAll = PrintInvariants.dkconfig_print_all;
     SequencesJoin.dkconfig_enabled = true;
     NoDuplicates.dkconfig_enabled = true;
   }
 
   /**
-   * Disables the SequencesJoin derivation and the NoDuplicates invariant, and resets the static
-   * fields that Daikon sets.
+   * Disables the SequencesJoin derivation and the NoDuplicates invariant, restores {@link
+   * PrintInvariants#dkconfig_print_all}, and resets the static fields that Daikon sets.
    */
   @After
   public void tearDown() {
     PrintInvariants.cleanup();
+    Configuration.getInstance()
+        .apply("daikon.PrintInvariants.print_all", String.valueOf(savedPrintAll));
     SequencesJoin.dkconfig_enabled = false;
     NoDuplicates.dkconfig_enabled = false;
   }
