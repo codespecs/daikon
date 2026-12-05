@@ -6,6 +6,7 @@ import java.lang.reflect.Array;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import org.plumelib.util.Intern;
@@ -71,14 +72,10 @@ public final class SequencesJoin extends BinaryDerivation {
       // Array.get boxes a primitive element, as in a long[], into a wrapper such as a Long.
       Object e1 = (val1 == null) ? null : Array.get(val1, i);
       Object e2 = (val2 == null) ? null : Array.get(val2, i);
-      if (e1 == null) {
-        e1 = Long.valueOf(0);
-      }
-      if (e2 == null) {
-        e2 = Long.valueOf(0);
-      }
-      // The high 32 bits hold the hash code of e1, and the low 32 bits hold the hash code of e2.
-      result[i] = ((long) e1.hashCode() << 32) | (e2.hashCode() & 0xFFFFFFFFL);
+      // The high 32 bits hold the code of e1, and the low 32 bits hold the code of e2.  Daikon
+      // reads a hashcode of 0 as null, and a join element is 0 only if both elements are null
+      // (or, rarely, if the hash code of an element is HASH_MASK).
+      result[i] = ((long) elementCode(e1) << 32) | (elementCode(e2) & 0xFFFFFFFFL);
     }
 
     int mod = ValueTuple.UNMODIFIED;
@@ -106,6 +103,26 @@ public final class SequencesJoin extends BinaryDerivation {
      */
 
     return new ValueAndModified(Intern.intern(result), mod);
+  }
+
+  /**
+   * An arbitrary constant that {@link #elementCode} combines with the hash code of each non-null
+   * element. Common values such as 0, 0.0, and "" have hash code 0, which is the code of null; the
+   * constant makes their codes differ from the code of null.
+   */
+  private static final int HASH_MASK = 0x9E3779B9;
+
+  /**
+   * Returns a 32-bit code for {@code element}, an element of a sequence. The code is 0 if {@code
+   * element} is null, and otherwise it is the hash code of {@code element}, XORed with {@link
+   * #HASH_MASK}. Thus the code of a non-null element is 0 only if its hash code is {@link
+   * #HASH_MASK}.
+   *
+   * @param element an element of a sequence, such as a Long, a Double, or a String, or null
+   * @return a 32-bit code for {@code element}
+   */
+  private static int elementCode(@Nullable Object element) {
+    return (element == null) ? 0 : (element.hashCode() ^ HASH_MASK);
   }
 
   @Override

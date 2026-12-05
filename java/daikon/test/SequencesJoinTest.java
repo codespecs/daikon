@@ -84,6 +84,12 @@ public class SequencesJoinTest {
    */
   private boolean savedPrintAll;
 
+  /** The value of {@link SequencesJoin#dkconfig_enabled} before this test. */
+  private boolean savedSequencesJoinEnabled;
+
+  /** The value of {@link NoDuplicates#dkconfig_enabled} before this test. */
+  private boolean savedNoDuplicatesEnabled;
+
   /**
    * Enables the SequencesJoin derivation and the NoDuplicates invariant, and resets the static
    * fields that Daikon sets.
@@ -92,21 +98,23 @@ public class SequencesJoinTest {
   public void setUp() {
     PrintInvariants.cleanup();
     savedPrintAll = PrintInvariants.dkconfig_print_all;
+    savedSequencesJoinEnabled = SequencesJoin.dkconfig_enabled;
+    savedNoDuplicatesEnabled = NoDuplicates.dkconfig_enabled;
     SequencesJoin.dkconfig_enabled = true;
     NoDuplicates.dkconfig_enabled = true;
   }
 
   /**
-   * Disables the SequencesJoin derivation and the NoDuplicates invariant, restores {@link
-   * PrintInvariants#dkconfig_print_all}, and resets the static fields that Daikon sets.
+   * Restores the configuration options that {@link #setUp} and {@link #runDaikon} set, and resets
+   * the static fields that Daikon sets.
    */
   @After
   public void tearDown() {
     PrintInvariants.cleanup();
     Configuration.getInstance()
         .apply("daikon.PrintInvariants.print_all", String.valueOf(savedPrintAll));
-    SequencesJoin.dkconfig_enabled = false;
-    NoDuplicates.dkconfig_enabled = false;
+    SequencesJoin.dkconfig_enabled = savedSequencesJoinEnabled;
+    NoDuplicates.dkconfig_enabled = savedNoDuplicatesEnabled;
   }
 
   /** The values of the {@code count} field of the elements of {@code items}. */
@@ -115,9 +123,31 @@ public class SequencesJoinTest {
   /**
    * The values of the {@code size} field of the elements of {@code items}. The (count, size) pairs
    * are distinct, though neither {@link #COUNTS} nor this array is. The pairs (0, 256) and (1, 0)
-   * have the same hash code if a hash function computes {@code (count << 8) + size}.
+   * have the same hash code if a hash function computes {@code (count << 8) + size}. Each of the
+   * values in the pair (0, 0) has hash code 0, and Daikon reads a join element of 0 as null.
    */
   private static final int[] SIZES = {256, 0, 0, 256};
+
+  /**
+   * Returns the value of the {@code name} field of an element of {@code items}, as it appears in a
+   * data trace file. The names that correspond to the two elements of {@link #COUNTS} that are 0
+   * are null and the empty string, which both have hash code 0; every other name is a distinct
+   * non-empty string.
+   *
+   * @param j the index into {@link #COUNTS} of the element
+   * @param n a number that makes the name distinct from the other non-empty names
+   * @return the value of the {@code name} field, as it appears in a data trace file
+   */
+  private static String name(int j, int n) {
+    switch (j) {
+      case 0:
+        return "null";
+      case 2:
+        return "\"\"";
+      default:
+        return "\"n" + n + "\"";
+    }
+  }
 
   /**
    * Returns the samples of a data trace file for {@link #DECLS}. In each sample, {@code items} has
@@ -138,7 +168,7 @@ public class SequencesJoinTest {
         String separator = (i == 0) ? "" : " ";
         int j = (i + sample) % COUNTS.length;
         hashcodes.append(separator).append(100 * sample + i);
-        names.append(separator).append("\"n").append(sample + i).append("\"");
+        names.append(separator).append(name(j, sample + i));
         counts.append(separator).append(COUNTS[j]);
         sizes.append(separator).append(SIZES[j]);
         weights.append(separator).append(sample + i + 0.5);
@@ -222,7 +252,9 @@ public class SequencesJoinTest {
 
   /**
    * Daikon joins sequences of strings, integers, and doubles, and it detects that the join of two
-   * sequences has no duplicates even when each of the two sequences has duplicates.
+   * sequences has no duplicates even when each of the two sequences has duplicates. A join element
+   * is not null unless both of its elements are null, and a null element differs from an element
+   * whose hash code is 0, such as the empty string.
    */
   @Test
   public void testJoins() throws Exception {
@@ -231,5 +263,6 @@ public class SequencesJoinTest {
     assertTrue(output, lines.contains("join(items[].name,items[].count) contains no duplicates"));
     assertTrue(output, lines.contains("join(items[].count,items[].weight) contains no duplicates"));
     assertTrue(output, lines.contains("join(items[].count,items[].size) contains no duplicates"));
+    assertTrue(output, lines.contains("join(items[].count,items[].size) elements != null"));
   }
 }

@@ -415,6 +415,8 @@ OLD_AUTO_GENERATED_FILES := \
 	daikon/inv/Functions.java \
 	daikon/inv/FunctionsFloat.java \
 	daikon/inv/ternary/threeScalar/FunctionBinaryCoreFloat.java \
+	daikon/derive/binary/SequencesJoinFloat.java \
+	daikon/derive/binary/SequencesJoinFactoryFloat.java \
 	utilMDE/MathMDE.java \
 	lib/utilMDE.jar
 
