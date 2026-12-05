@@ -362,17 +362,13 @@ public class LOWERBOUND extends SINGLESCALAR {
       return format_java_family(format);
     }
 
-    if (format == OutputFormat.DAIKON) {
-      return format_daikon();
-    } else if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
-    } else if (format == OutputFormat.ESCJAVA) {
-      return format_esc();
-    } else if (format == OutputFormat.CSHARPCONTRACT) {
-      return format_csharp_contract();
-    }
-
-    return format_unimplemented(format);
+    return switch (format) {
+      case DAIKON -> format_daikon();
+      case SIMPLIFY -> format_simplify();
+      case ESCJAVA -> format_esc();
+      case CSHARPCONTRACT -> format_csharp_contract();
+      default -> format_unimplemented(format);
+    };
   }
   // ELTLOWEr || ELTUPPEr
   public String format_daikon(@GuardSatisfied LOWERBOUND this) {
@@ -631,8 +627,8 @@ public class LOWERBOUND extends SINGLESCALAR {
   @Override
   public @Nullable DiscardInfo isObviousStatically(VarInfo[] vis) {
     VarInfo var = vis[0];
-    if ((var.derived instanceof SequenceLength)
-         && (((SequenceLength) var.derived).shift != 0)) {
+    if ((var.derived instanceof SequenceLength sl)
+         && (sl.shift != 0)) {
       return new DiscardInfo(this, DiscardCode.obvious, "Bounds are preferable over sequence lengths with no shift");
     }
 
@@ -727,12 +723,12 @@ public class LOWERBOUND extends SINGLESCALAR {
 #endif
 
 #if defined(LOWER) || defined(LOWERFLOAT)
-    if (v.isDerived() && (v.derived instanceof SequenceLength)) {
+    if (v.isDerived() && (v.derived instanceof SequenceLength sl)) {
       // Invariants with over sequence lengths with vshift != 0 are
       // now no longer even instantiated.  However, the commented-out
       // assertion below would break reading old .inv files, so we'll
       // still do the check at run time for the moment.
-      int vshift = ((SequenceLength) v.derived).shift;
+      int vshift = sl.shift;
       // assert vshift == 0;
       if (vshift == 0 && MIN1 == 0) {
         // "size(a[]) >= 0" is obvious.

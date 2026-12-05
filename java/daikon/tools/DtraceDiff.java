@@ -162,104 +162,102 @@ public class DtraceDiff {
     int c;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-
         // long option
-        case 0:
+        case 0 -> {
           String option_name = longopts[g.getLongind()].getName();
-          if (Daikon.ppt_regexp_SWITCH.equals(option_name)) {
-            if (Daikon.ppt_regexp != null) {
-              throw new Error(
-                  "multiple --"
-                      + Daikon.ppt_regexp_SWITCH
-                      + " regular expressions supplied on command line");
+          switch (option_name) {
+            case Daikon.ppt_regexp_SWITCH -> {
+              if (Daikon.ppt_regexp != null) {
+                throw new Error(
+                    "multiple --"
+                        + Daikon.ppt_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = Daikon.getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + Daikon.ppt_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
+              }
+              Daikon.ppt_regexp = Pattern.compile(regexp_string);
             }
-            String regexp_string = Daikon.getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + Daikon.ppt_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
+            case Daikon.ppt_omit_regexp_SWITCH -> {
+              if (Daikon.ppt_omit_regexp != null) {
+                throw new Error(
+                    "multiple --"
+                        + Daikon.ppt_omit_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = Daikon.getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + Daikon.ppt_omit_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
+              }
+              Daikon.ppt_omit_regexp = Pattern.compile(regexp_string);
             }
-            Daikon.ppt_regexp = Pattern.compile(regexp_string);
-            break;
-          } else if (Daikon.ppt_omit_regexp_SWITCH.equals(option_name)) {
-            if (Daikon.ppt_omit_regexp != null) {
-              throw new Error(
-                  "multiple --"
-                      + Daikon.ppt_omit_regexp_SWITCH
-                      + " regular expressions supplied on command line");
+            case Daikon.var_regexp_SWITCH -> {
+              if (Daikon.var_regexp != null) {
+                throw new Error(
+                    "multiple --"
+                        + Daikon.var_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = Daikon.getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + Daikon.var_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
+              }
+              Daikon.var_regexp = Pattern.compile(regexp_string);
             }
-            String regexp_string = Daikon.getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + Daikon.ppt_omit_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
+            case Daikon.var_omit_regexp_SWITCH -> {
+              if (Daikon.var_omit_regexp != null) {
+                throw new Error(
+                    "multiple --"
+                        + Daikon.var_omit_regexp_SWITCH
+                        + " regular expressions supplied on command line");
+              }
+              String regexp_string = Daikon.getOptarg(g);
+              if (!RegexUtil.isRegex(regexp_string)) {
+                throw new Daikon.UserError(
+                    "Bad regexp "
+                        + regexp_string
+                        + " for "
+                        + Daikon.var_omit_regexp_SWITCH
+                        + ": "
+                        + RegexUtil.regexError(regexp_string));
+              }
+              Daikon.var_omit_regexp = Pattern.compile(regexp_string);
             }
-            Daikon.ppt_omit_regexp = Pattern.compile(regexp_string);
-            break;
-          } else if (Daikon.var_regexp_SWITCH.equals(option_name)) {
-            if (Daikon.var_regexp != null) {
-              throw new Error(
-                  "multiple --"
-                      + Daikon.var_regexp_SWITCH
-                      + " regular expressions supplied on command line");
+            case Daikon.config_SWITCH -> {
+              String config_file = Daikon.getOptarg(g);
+              try (InputStream stream = new FileInputStream(config_file)) {
+                Configuration.getInstance().apply(stream);
+              } catch (IOException e) {
+                throw new RuntimeException("Could not open config file " + config_file);
+              }
             }
-            String regexp_string = Daikon.getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + Daikon.var_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
+            case Daikon.config_option_SWITCH -> {
+              String item = Daikon.getOptarg(g);
+              Configuration.getInstance().apply(item);
             }
-            Daikon.var_regexp = Pattern.compile(regexp_string);
-            break;
-          } else if (Daikon.var_omit_regexp_SWITCH.equals(option_name)) {
-            if (Daikon.var_omit_regexp != null) {
-              throw new Error(
-                  "multiple --"
-                      + Daikon.var_omit_regexp_SWITCH
-                      + " regular expressions supplied on command line");
-            }
-            String regexp_string = Daikon.getOptarg(g);
-            if (!RegexUtil.isRegex(regexp_string)) {
-              throw new Daikon.UserError(
-                  "Bad regexp "
-                      + regexp_string
-                      + " for "
-                      + Daikon.var_omit_regexp_SWITCH
-                      + ": "
-                      + RegexUtil.regexError(regexp_string));
-            }
-            Daikon.var_omit_regexp = Pattern.compile(regexp_string);
-            break;
-          } else if (Daikon.config_SWITCH.equals(option_name)) {
-            String config_file = Daikon.getOptarg(g);
-            try (InputStream stream = new FileInputStream(config_file)) {
-              Configuration.getInstance().apply(stream);
-            } catch (IOException e) {
-              throw new RuntimeException("Could not open config file " + config_file);
-            }
-            break;
-          } else if (Daikon.config_option_SWITCH.equals(option_name)) {
-            String item = Daikon.getOptarg(g);
-            Configuration.getInstance().apply(item);
-            break;
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 

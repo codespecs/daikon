@@ -1297,40 +1297,39 @@ public class Instrument24 implements ClassFileTransformer {
     String wrapperClassName;
     TypeKind typeKind;
     switch (prim_type.displayName()) {
-      case "boolean":
+      case "boolean" -> {
         typeKind = TypeKind.BOOLEAN;
         wrapperClassName = "BooleanWrap";
-        break;
-      case "byte":
+      }
+      case "byte" -> {
         typeKind = TypeKind.BYTE;
         wrapperClassName = "ByteWrap";
-        break;
-      case "char":
+      }
+      case "char" -> {
         typeKind = TypeKind.CHAR;
         wrapperClassName = "CharWrap";
-        break;
-      case "double":
+      }
+      case "double" -> {
         typeKind = TypeKind.DOUBLE;
         wrapperClassName = "DoubleWrap";
-        break;
-      case "float":
+      }
+      case "float" -> {
         typeKind = TypeKind.FLOAT;
         wrapperClassName = "FloatWrap";
-        break;
-      case "int":
+      }
+      case "int" -> {
         typeKind = TypeKind.INT;
         wrapperClassName = "IntWrap";
-        break;
-      case "long":
+      }
+      case "long" -> {
         typeKind = TypeKind.LONG;
         wrapperClassName = "LongWrap";
-        break;
-      case "short":
+      }
+      case "short" -> {
         typeKind = TypeKind.SHORT;
         wrapperClassName = "ShortWrap";
-        break;
-      default:
-        throw new Error("unexpected type " + prim_type);
+      }
+      default -> throw new Error("unexpected type " + prim_type);
     }
 
     String classname = runtime_classname + "$" + wrapperClassName;
@@ -1593,38 +1592,19 @@ public class Instrument24 implements ClassFileTransformer {
 
     // Convert primitive types.
     switch (descriptor.charAt(0)) {
-      case 'B':
-        result.append("byte");
-        break;
-      case 'C':
-        result.append("char");
-        break;
-      case 'D':
-        result.append("double");
-        break;
-      case 'F':
-        result.append("float");
-        break;
-      case 'I':
-        result.append("int");
-        break;
-      case 'J':
-        result.append("long");
-        break;
-      case 'S':
-        result.append("short");
-        break;
-      case 'Z':
-        result.append("boolean");
-        break;
-      case 'V':
-        result.append("void");
-        break;
-      case 'L': // Class type, starts with 'L' and ends with ';'
-        result.append(convertClassTypeDescriptorToFqBinaryName(descriptor));
-        break;
-      default:
-        throw new IllegalArgumentException("Invalid descriptor: " + descriptor);
+      case 'B' -> result.append("byte");
+      case 'C' -> result.append("char");
+      case 'D' -> result.append("double");
+      case 'F' -> result.append("float");
+      case 'I' -> result.append("int");
+      case 'J' -> result.append("long");
+      case 'S' -> result.append("short");
+      case 'Z' -> result.append("boolean");
+      case 'V' -> result.append("void");
+      case 'L' ->
+          // Class type, starts with 'L' and ends with ';'
+          result.append(convertClassTypeDescriptorToFqBinaryName(descriptor));
+      default -> throw new IllegalArgumentException("Invalid descriptor: " + descriptor);
     }
 
     for (int i = 0; i < arrayDimensions; i++) {

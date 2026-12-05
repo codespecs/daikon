@@ -216,8 +216,7 @@ public final class DCInstrumentTest24 {
         if (element instanceof InvokeInstruction invoke
             && invoke.name().stringValue().equals(methodName)) {
           List<ClassDesc> params = invoke.typeSymbol().parameterList();
-          if (!params.isEmpty()
-              && params.get(params.size() - 1).displayName().equals("DCompMarker")) {
+          if (!params.isEmpty() && params.getLast().displayName().equals("DCompMarker")) {
             return true;
           }
         }
@@ -1450,7 +1449,7 @@ public final class DCInstrumentTest24 {
         continue;
       }
       List<ClassDesc> params = method.methodTypeSymbol().parameterList();
-      if (!params.isEmpty() && params.get(params.size() - 1).displayName().equals("DCompMarker")) {
+      if (!params.isEmpty() && params.getLast().displayName().equals("DCompMarker")) {
         return method;
       }
     }
@@ -2587,7 +2586,7 @@ public final class DCInstrumentTest24 {
       List<ClassDesc> params = method.methodTypeSymbol().parameterList();
       if (params.size() < 2
           || !params.get(0).equals(firstParam)
-          || !params.get(params.size() - 1).displayName().equals("DCompMarker")) {
+          || !params.getLast().displayName().equals("DCompMarker")) {
         // Either a different constructor, or the uninstrumented copy of this one.
         continue;
       }

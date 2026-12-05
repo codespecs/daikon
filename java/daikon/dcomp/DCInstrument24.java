@@ -961,13 +961,12 @@ public class DCInstrument24 {
       StackTraceElement[] stack_trace;
 
       switch (junit_state) {
-        case NOT_SEEN:
+        case NOT_SEEN -> {
           if (classname.startsWith("org.junit")) {
             junit_state = JunitState.STARTING;
           }
-          break;
-
-        case STARTING:
+        }
+        case STARTING -> {
           // Now check to see if JUnit is looking for test class(es).
           stack_trace = Thread.currentThread().getStackTrace();
           // [0] is getStackTrace
@@ -982,9 +981,8 @@ public class DCInstrument24 {
               break;
             }
           }
-          break;
-
-        case TEST_DISCOVERY:
+        }
+        case TEST_DISCOVERY -> {
           // Now check to see if JUnit is done looking for test class(es).
           boolean local_junit_parse_seen = false;
           stack_trace = Thread.currentThread().getStackTrace();
@@ -1005,9 +1003,8 @@ public class DCInstrument24 {
           } else if (!junit_parse_seen && local_junit_parse_seen) {
             junit_parse_seen = true;
           }
-          break;
-
-        case INSTRUMENTING:
+        }
+        case INSTRUMENTING -> {
           if (debugJunitAnalysis) {
             stack_trace = Thread.currentThread().getStackTrace();
             // [0] is getStackTrace
@@ -1017,10 +1014,8 @@ public class DCInstrument24 {
             }
           }
           // nothing to do
-          break;
-
-        default:
-          throw new DynCompError("invalid junit_state");
+        }
+        default -> throw new DynCompError("invalid junit_state");
       }
 
       debugInstrument.log("junit_state: %s%n", junit_state);
@@ -3912,50 +3907,55 @@ public class DCInstrument24 {
       return il;
     }
 
-    if (op.equals(GETSTATIC)) {
-      MethodRefEntry mre =
-          poolBuilder.methodRefEntry(
-              ownerCD,
-              Premain.tag_method_name(Premain.GET_TAG, owner, fieldName),
-              MethodTypeDesc.of(CD_void, noArgsSig));
-      il.add(InvokeInstruction.of(INVOKESTATIC, mre));
-    } else if (op.equals(PUTSTATIC)) {
-      MethodRefEntry mre =
-          poolBuilder.methodRefEntry(
-              ownerCD,
-              Premain.tag_method_name(Premain.SET_TAG, owner, fieldName),
-              MethodTypeDesc.of(CD_void, noArgsSig));
-      il.add(InvokeInstruction.of(INVOKESTATIC, mre));
-    } else if (op.equals(GETFIELD)) {
-      il.add(StackInstruction.of(DUP)); // dup 'this'
-      MethodRefEntry mre =
-          poolBuilder.methodRefEntry(
-              ownerCD,
-              Premain.tag_method_name(Premain.GET_TAG, owner, fieldName),
-              MethodTypeDesc.of(CD_void, noArgsSig));
-      il.add(InvokeInstruction.of(INVOKEVIRTUAL, mre));
-    } else { // must be PUTFIELD
-      if (field_size == 2) {
-        LocalVariable lv = get_tmp2_local(mgen, minfo, field_type);
-        il.add(StoreInstruction.of(TypeKind.from(field_type), lv.slot()));
-        il.add(StackInstruction.of(DUP)); // dup 'this'
+    switch (op) {
+      case GETSTATIC -> {
+        MethodRefEntry mre =
+            poolBuilder.methodRefEntry(
+                ownerCD,
+                Premain.tag_method_name(Premain.GET_TAG, owner, fieldName),
+                MethodTypeDesc.of(CD_void, noArgsSig));
+        il.add(InvokeInstruction.of(INVOKESTATIC, mre));
+      }
+      case PUTSTATIC -> {
         MethodRefEntry mre =
             poolBuilder.methodRefEntry(
                 ownerCD,
                 Premain.tag_method_name(Premain.SET_TAG, owner, fieldName),
                 MethodTypeDesc.of(CD_void, noArgsSig));
-        il.add(InvokeInstruction.of(INVOKEVIRTUAL, mre));
-        il.add(LoadInstruction.of(TypeKind.from(field_type), lv.slot()));
-      } else {
-        il.add(StackInstruction.of(SWAP)); // swap 'this' and 'value'
+        il.add(InvokeInstruction.of(INVOKESTATIC, mre));
+      }
+      case GETFIELD -> {
         il.add(StackInstruction.of(DUP)); // dup 'this'
         MethodRefEntry mre =
             poolBuilder.methodRefEntry(
                 ownerCD,
-                Premain.tag_method_name(Premain.SET_TAG, owner, fieldName),
+                Premain.tag_method_name(Premain.GET_TAG, owner, fieldName),
                 MethodTypeDesc.of(CD_void, noArgsSig));
         il.add(InvokeInstruction.of(INVOKEVIRTUAL, mre));
-        il.add(StackInstruction.of(SWAP)); // swap 'value' and 'this' back
+      }
+      default -> { // must be PUTFIELD
+        if (field_size == 2) {
+          LocalVariable lv = get_tmp2_local(mgen, minfo, field_type);
+          il.add(StoreInstruction.of(TypeKind.from(field_type), lv.slot()));
+          il.add(StackInstruction.of(DUP)); // dup 'this'
+          MethodRefEntry mre =
+              poolBuilder.methodRefEntry(
+                  ownerCD,
+                  Premain.tag_method_name(Premain.SET_TAG, owner, fieldName),
+                  MethodTypeDesc.of(CD_void, noArgsSig));
+          il.add(InvokeInstruction.of(INVOKEVIRTUAL, mre));
+          il.add(LoadInstruction.of(TypeKind.from(field_type), lv.slot()));
+        } else {
+          il.add(StackInstruction.of(SWAP)); // swap 'this' and 'value'
+          il.add(StackInstruction.of(DUP)); // dup 'this'
+          MethodRefEntry mre =
+              poolBuilder.methodRefEntry(
+                  ownerCD,
+                  Premain.tag_method_name(Premain.SET_TAG, owner, fieldName),
+                  MethodTypeDesc.of(CD_void, noArgsSig));
+          il.add(InvokeInstruction.of(INVOKEVIRTUAL, mre));
+          il.add(StackInstruction.of(SWAP)); // swap 'value' and 'this' back
+        }
       }
     }
 

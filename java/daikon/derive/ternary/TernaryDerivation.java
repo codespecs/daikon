@@ -54,16 +54,12 @@ public abstract class TernaryDerivation extends Derivation {
   @Pure
   @Override
   public VarInfo getBase(int i) {
-    switch (i) {
-      case 0:
-        return base1;
-      case 1:
-        return base2;
-      case 2:
-        return base3;
-      default:
-        throw new Error("bad base: " + i);
-    }
+    return switch (i) {
+      case 0 -> base1;
+      case 1 -> base2;
+      case 2 -> base3;
+      default -> throw new Error("bad base: " + i);
+    };
   }
 
   @Override

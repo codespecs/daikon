@@ -1524,21 +1524,13 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
       return null;
     }
 
-    if (derived instanceof SequenceScalarSubscript) {
-      SequenceScalarSubscript sss = (SequenceScalarSubscript) derived;
-      return sss.seqvar();
-    } else if (derived instanceof SequenceInitial) {
-      SequenceInitial se = (SequenceInitial) derived;
-      return se.seqvar();
-    } else if (derived instanceof SequenceMax) {
-      SequenceMax sm = (SequenceMax) derived;
-      return sm.base;
-    } else if (derived instanceof SequenceMin) {
-      SequenceMin sm = (SequenceMin) derived;
-      return sm.base;
-    } else {
-      return null;
-    }
+    return switch (derived) {
+      case SequenceScalarSubscript sss -> sss.seqvar();
+      case SequenceInitial se -> se.seqvar();
+      case SequenceMax sm -> sm.base;
+      case SequenceMin sm -> sm.base;
+      default -> null;
+    };
   }
 
   @Pure
@@ -1561,11 +1553,9 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
       return null;
     }
 
-    if (derived instanceof SequenceScalarSubsequence) {
-      SequenceScalarSubsequence sss = (SequenceScalarSubsequence) derived;
+    if (derived instanceof SequenceScalarSubsequence sss) {
       return sss.seqvar();
-    } else if (derived instanceof SequenceScalarArbitrarySubsequence) {
-      SequenceScalarArbitrarySubsequence ssas = (SequenceScalarArbitrarySubsequence) derived;
+    } else if (derived instanceof SequenceScalarArbitrarySubsequence ssas) {
       return ssas.seqvar();
     } else {
       return null;
@@ -1582,7 +1572,7 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
     VarInfo[] vis = ppt.var_infos;
     for (int i = varinfo_index + 1; i < vis.length; i++) {
       VarInfo vi = vis[i];
-      if ((vi.derived instanceof SequenceLength) && (((SequenceLength) vi.derived).base == this)) {
+      if ((vi.derived instanceof SequenceLength sl) && (sl.base == this)) {
         sequenceSize = vi;
         return sequenceSize;
       }
@@ -1624,8 +1614,7 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
   @Pure
   public boolean isValidEscExpression() {
     // "myList.length" is invalid
-    if (derived instanceof SequenceLength) {
-      SequenceLength sl = (SequenceLength) derived;
+    if (derived instanceof SequenceLength sl) {
       if (!sl.base.type.isArray()) {
         // VarInfo base = sl.base;
         // System.out.printf("%s is not an array%n", base);
@@ -2497,28 +2486,15 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
 
   /** Returns the name of this variable in the specified format. */
   public String name_using(OutputFormat format) {
-    if (format == OutputFormat.DAIKON) {
-      return name();
-    }
-    if (format == OutputFormat.SIMPLIFY) {
-      return simplify_name();
-    }
-    if (format == OutputFormat.ESCJAVA) {
-      return esc_name();
-    }
-    if (format == OutputFormat.JAVA) {
-      return java_name();
-    }
-    if (format == OutputFormat.JML) {
-      return jml_name();
-    }
-    if (format == OutputFormat.DBCJAVA) {
-      return dbc_name();
-    }
-    if (format == OutputFormat.CSHARPCONTRACT) {
-      return csharp_name();
-    }
-    throw new UnsupportedOperationException("Unknown format requested: " + format);
+    return switch (format) {
+      case DAIKON -> name();
+      case SIMPLIFY -> simplify_name();
+      case ESCJAVA -> esc_name();
+      case JAVA -> java_name();
+      case JML -> jml_name();
+      case DBCJAVA -> dbc_name();
+      case CSHARPCONTRACT -> csharp_name();
+    };
   }
 
   /** Returns the name of this variable as a valid C# Code Contract. */
@@ -2548,7 +2524,7 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
     }
 
     switch (var_kind) {
-      case FIELD:
+      case FIELD -> {
         assert relative_name != null : this;
 
         if (enclosing_var != null) {
@@ -2559,8 +2535,8 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
         }
 
         return str_name;
-
-      case FUNCTION:
+      }
+      case FUNCTION -> {
         if (var_flags.contains(VarFlags.TO_STRING)) {
           return enclosing_var.csharp_name(index);
         }
@@ -2586,22 +2562,21 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
         } else {
           return str_name;
         }
-
-      case ARRAY:
+      }
+      case ARRAY -> {
         if (index == null) {
           return enclosing_var.csharp_name(null);
         }
         return enclosing_var.csharp_name(null) + "[" + index + "]";
-
-      case VARIABLE:
+      }
+      case VARIABLE -> {
         assert enclosing_var == null;
         return str_name;
-
-      case RETURN:
+      }
+      case RETURN -> {
         return "Contract.Result<" + fix_csharp_type_name(type.toString()) + ">()";
-
-      default:
-        throw new Error("can't drop through switch statement.");
+      }
+      default -> throw new Error("can't drop through switch statement.");
     }
   }
 
@@ -2647,38 +2622,40 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
     }
 
     // Build the name by processing back through all of the enclosing variables
-    switch (var_kind) {
-      case FIELD:
+    return switch (var_kind) {
+      case FIELD -> {
         assert relative_name != null : this;
         if (enclosing_var != null) {
-          return enclosing_var.esc_name(index) + "." + relative_name;
+          yield enclosing_var.esc_name(index) + "." + relative_name;
         }
-        return str_name;
-      case FUNCTION:
+        yield str_name;
+      }
+      case FUNCTION -> {
         // function_args      assert function_args == null : "function args not implemented";
         if (var_flags.contains(VarFlags.CLASSNAME)) {
-          return ("\\typeof(" + enclosing_var.esc_name(index) + ")");
+          yield ("\\typeof(" + enclosing_var.esc_name(index) + ")");
         }
         if (var_flags.contains(VarFlags.TO_STRING)) {
-          return enclosing_var.esc_name(index) + ".toString";
+          yield enclosing_var.esc_name(index) + ".toString";
         }
         if (enclosing_var != null) {
-          return enclosing_var.esc_name(index) + "." + relative_name + "()";
+          yield enclosing_var.esc_name(index) + "." + relative_name + "()";
         }
-        return str_name;
-      case ARRAY:
+        yield str_name;
+      }
+      case ARRAY -> {
         if (index == null) {
-          return enclosing_var.esc_name(null) + "[]";
+          yield enclosing_var.esc_name(null) + "[]";
         }
-        return enclosing_var.esc_name(null) + "[" + index + "]";
-      case VARIABLE:
+        yield enclosing_var.esc_name(null) + "[" + index + "]";
+      }
+      case VARIABLE -> {
         assert enclosing_var == null;
-        return str_name;
-      case RETURN:
-        return "\\result";
-      default:
-        throw new Error("can't drop through switch statement");
-    }
+        yield str_name;
+      }
+      case RETURN -> "\\result";
+      default -> throw new Error("can't drop through switch statement");
+    };
   }
 
   /** Returns the name of this variable in JML format. */
@@ -2720,42 +2697,44 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
     }
 
     // Build the name by processing back through all of the enclosing variables
-    switch (var_kind) {
-      case FIELD:
+    return switch (var_kind) {
+      case FIELD -> {
         assert relative_name != null : this;
         if (enclosing_var != null) {
-          return enclosing_var.jml_name(index) + "." + relative_name;
+          yield enclosing_var.jml_name(index) + "." + relative_name;
         }
-        return str_name;
-      case FUNCTION:
+        yield str_name;
+      }
+      case FUNCTION -> {
         // function_args      assert function_args == null : "function args not implemented";
         if (var_flags.contains(VarFlags.CLASSNAME)) {
           if (arr_dims > 0) {
-            return String.format("daikon.Quant.typeArray(%s)", enclosing_var.jml_name(index));
+            yield String.format("daikon.Quant.typeArray(%s)", enclosing_var.jml_name(index));
           } else {
-            return enclosing_var.jml_name(index) + DaikonVariableInfo.class_suffix;
+            yield enclosing_var.jml_name(index) + DaikonVariableInfo.class_suffix;
           }
         }
         if (var_flags.contains(VarFlags.TO_STRING)) {
-          return enclosing_var.jml_name(index) + ".toString()";
+          yield enclosing_var.jml_name(index) + ".toString()";
         }
         if (enclosing_var != null) {
-          return enclosing_var.jml_name(index) + "." + relative_name + "()";
+          yield enclosing_var.jml_name(index) + "." + relative_name + "()";
         }
-        return str_name;
-      case ARRAY:
+        yield str_name;
+      }
+      case ARRAY -> {
         if (index == null) {
-          return enclosing_var.jml_name(null);
+          yield enclosing_var.jml_name(null);
         }
-        return enclosing_var.jml_name(null) + "[" + index + "]";
-      case VARIABLE:
+        yield enclosing_var.jml_name(null) + "[" + index + "]";
+      }
+      case VARIABLE -> {
         assert enclosing_var == null;
-        return str_name;
-      case RETURN:
-        return "\\result";
-      default:
-        throw new Error("can't drop through switch statement");
-    }
+        yield str_name;
+      }
+      case RETURN -> "\\result";
+      default -> throw new Error("can't drop through switch statement");
+    };
   }
 
   /**
@@ -2803,33 +2782,36 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
     }
 
     // Build the name by processing back through all of the enclosing variables
-    switch (var_kind) {
-      case FIELD:
+    return switch (var_kind) {
+      case FIELD -> {
         assert relative_name != null : this;
-        return String.format("(select |%s| %s)", relative_name, enclosing_var.simplify_name(index));
-      case FUNCTION:
+        yield String.format("(select |%s| %s)", relative_name, enclosing_var.simplify_name(index));
+      }
+      case FUNCTION -> {
         // function_args      assert function_args == null : "function args not implemented";
         if (var_flags.contains(VarFlags.CLASSNAME)) {
-          return ("(typeof " + enclosing_var.simplify_name(index) + ")");
+          yield ("(typeof " + enclosing_var.simplify_name(index) + ")");
         }
         if (var_flags.contains(VarFlags.TO_STRING)) {
-          return String.format("(select |toString| %s)", enclosing_var.simplify_name(index));
+          yield String.format("(select |toString| %s)", enclosing_var.simplify_name(index));
         }
         if (enclosing_var != null) {
-          return enclosing_var.simplify_name(index) + "." + relative_name + "()";
+          yield enclosing_var.simplify_name(index) + "." + relative_name + "()";
         }
-        return str_name;
-      case ARRAY:
+        yield str_name;
+      }
+      case ARRAY -> {
         if (index == null) {
-          return String.format("(select elems %s)", enclosing_var.simplify_name());
+          yield String.format("(select elems %s)", enclosing_var.simplify_name());
         }
         // if (index.equals("|0|")) {
         //   System.err.printf("index = %s%n", index);
         //   Throwable t = new Throwable();
         //   t.printStackTrace();
         // }
-        return String.format("(select (select elems %s) %s)", enclosing_var.simplify_name(), index);
-      case VARIABLE:
+        yield String.format("(select (select elems %s) %s)", enclosing_var.simplify_name(), index);
+      }
+      case VARIABLE -> {
         if (dkconfig_constant_fields_simplify && str_name.contains(".")) {
           String sel;
           String[] fields;
@@ -2843,19 +2825,18 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
           for (int ii = 2; ii < fields.length; ii++) {
             sel = String.format("(select |%s| %s)", fields[ii], sel);
           }
-          return sel;
+          yield sel;
         }
 
         assert enclosing_var == null;
         if (postState != null) {
-          return "|__orig__" + postState.name() + "|";
+          yield "|__orig__" + postState.name() + "|";
         }
-        return "|" + str_name + "|";
-      case RETURN:
-        return "|return|";
-      default:
-        throw new Error("can't drop through switch statement");
-    }
+        yield "|" + str_name + "|";
+      }
+      case RETURN -> "|return|";
+      default -> throw new Error("can't drop through switch statement");
+    };
   }
 
   /** Returns the name of this variable in its prestate (orig). */
@@ -3672,9 +3653,8 @@ public final @Interned class VarInfo implements Cloneable, Serializable {
   public void var_check() {
 
     if (false) {
-      if (derived instanceof SequenceSubsequence) {
+      if (derived instanceof SequenceSubsequence ss) {
         if (name().contains("-1")) {
-          SequenceSubsequence ss = (SequenceSubsequence) derived;
           // System.out.printf("checking %s [%s] with derived %s[%s]%n",
           //                   this, System.identityHashCode(this), derived,
           //                   System.identityHashCode(derived));

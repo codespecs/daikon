@@ -82,42 +82,37 @@ public class ContextSplitterFactory {
     }
   }
 
-  /** Simple record type to store a map file entry. */
-  public static final class MapfileEntry {
-    public final long id;
-    public final String fromclass;
-    public final String frommeth;
-    public final String fromfile;
-    public final long fromline;
-    public final long fromcol;
-    public final String toexpr;
-    public final String toargs;
-    public final String toclass;
-    public final String tometh;
-
-    public MapfileEntry(
-        long id,
-        String fromclass,
-        String frommeth,
-        String fromfile,
-        long fromline,
-        long fromcol,
-        String toexpr,
-        String toargs,
-        String toclass,
-        String tometh) {
-      this.id = id;
-      this.fromclass = fromclass;
-      this.frommeth = frommeth;
-      this.fromfile = fromfile;
-      this.fromline = fromline;
-      this.fromcol = fromcol;
-      this.toexpr = toexpr;
-      this.toargs = toargs;
-      this.toclass = toclass;
-      this.tometh = tometh;
-    }
-  }
+  /**
+   * A map file entry, which describes one call site. The examples below come from this map file
+   * line, in which the first space is a tab:
+   *
+   * <pre>{@code
+   * 0x85c2e8c PC.RPStack get [PC/RPStack.java:156:29] -> "getCons" [(I)LPC/Cons;] PC.RP meth
+   * }</pre>
+   *
+   * @param id the id of the call site, such as 0x85c2e8c
+   * @param fromclass the class that contains the call site, such as "PC.RPStack"
+   * @param frommeth the method that contains the call site, such as "get"
+   * @param fromfile the file that contains the call site, such as "PC/RPStack.java"
+   * @param fromline the line number of the call site, such as 156
+   * @param fromcol the column number of the call site, such as 29
+   * @param toexpr the call expression, without its quotation marks, such as "getCons"
+   * @param toargs the JVM method descriptor of the callee in square brackets, giving its argument
+   *     types and its return type, such as "[(I)LPC/Cons;]"
+   * @param toclass the class of the callee, such as "PC.RP"
+   * @param tometh the callee, such as "meth"
+   */
+  public record MapfileEntry(
+      long id,
+      String fromclass,
+      String frommeth,
+      String fromfile,
+      long fromline,
+      long fromcol,
+      String toexpr,
+      String toargs,
+      String toclass,
+      String tometh) {}
 
   /** Read and parse a map file. */
   public static MapfileEntry[] parse_mapfile(File mapfile) throws IOException {
@@ -181,7 +176,7 @@ public class ContextSplitterFactory {
           String to = line.substring(arrow + 4); // 4: " -> "
           assert to.startsWith("\"") : to;
           int endquote = to.indexOf("\" ", 1);
-          toexpr = line.substring(1, endquote);
+          toexpr = to.substring(1, endquote);
           StringTokenizer tok = new StringTokenizer(to.substring(endquote + 1));
           toargs = tok.nextToken();
           toclass = tok.nextToken();
@@ -218,38 +213,31 @@ public class ContextSplitterFactory {
     // For each entry
     for (int i = 0; i < entries.length; i++) {
       MapfileEntry entry = entries[i];
-      String callee_ppt_name = entry.toclass + "." + entry.tometh;
+      String callee_ppt_name = entry.toclass() + "." + entry.tometh();
 
       // Compute the caller based on granularity
-      String caller_condition;
-      switch (grain) {
-        case GRAIN_LINE:
-          caller_condition =
-              "<Called from "
-                  + entry.fromclass
-                  + "."
-                  + entry.frommeth
-                  + ":"
-                  + entry.fromline
-                  + ":"
-                  + entry.fromcol
-                  + ">";
-          break;
-        case GRAIN_METHOD:
-          caller_condition = "<Called from " + entry.fromclass + "." + entry.frommeth + ">";
-          break;
-        case GRAIN_CLASS:
-          caller_condition = "<Called from " + entry.fromclass + ">";
-          break;
-        default:
-          throw new UnsupportedOperationException("Unknown grain " + grain);
-      }
+      String caller_condition =
+          switch (grain) {
+            case GRAIN_LINE ->
+                "<Called from "
+                    + entry.fromclass()
+                    + "."
+                    + entry.frommeth()
+                    + ":"
+                    + entry.fromline()
+                    + ":"
+                    + entry.fromcol()
+                    + ">";
+            case GRAIN_METHOD -> "<Called from " + entry.fromclass() + "." + entry.frommeth() + ">";
+            case GRAIN_CLASS -> "<Called from " + entry.fromclass() + ">";
+            default -> throw new UnsupportedOperationException("Unknown grain " + grain);
+          };
 
       // Place the ID into the mapping
       Map<String, Set<Long>> caller2ids =
           callee2caller2ids.computeIfAbsent(callee_ppt_name, __ -> new LinkedHashMap<>());
       Set<Long> ids = caller2ids.computeIfAbsent(caller_condition, __ -> new TreeSet<Long>());
-      ids.add(entry.id);
+      ids.add(entry.id());
     } // for all entries
 
     ArrayList<PptNameAndSplitters> result = new ArrayList<>();

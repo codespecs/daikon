@@ -392,25 +392,15 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
    */
   public String name_using(OutputFormat format, VarInfo vi) {
 
-    if (format == OutputFormat.DAIKON) {
-      return name();
-    }
-    if (format == OutputFormat.SIMPLIFY) {
-      return simplify_name();
-    }
-    if (format == OutputFormat.ESCJAVA) {
-      return esc_name();
-    }
-    if (format == OutputFormat.JAVA) {
-      return java_name(vi);
-    }
-    if (format == OutputFormat.JML) {
-      return jml_name(vi);
-    }
-    if (format == OutputFormat.DBCJAVA) {
-      return dbc_name(vi);
-    }
-    throw new UnsupportedOperationException("Unknown format requested: " + format);
+    return switch (format) {
+      case DAIKON -> name();
+      case SIMPLIFY -> simplify_name();
+      case ESCJAVA -> esc_name();
+      case JAVA -> java_name(vi);
+      case JML -> jml_name(vi);
+      case DBCJAVA -> dbc_name(vi);
+      default -> throw new UnsupportedOperationException("Unknown format requested: " + format);
+    };
   }
 
   /**
@@ -858,17 +848,16 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
   public @Interned VarInfoName[] getSliceBounds(@Interned VarInfoName this) {
     VarInfoName vin = this;
     boolean inPrestate = false;
-    if (vin instanceof Prestate) {
+    if (vin instanceof Prestate prestate) {
       inPrestate = true;
-      vin = ((Prestate) vin).term;
+      vin = prestate.term;
     }
-    while (vin instanceof Field) {
-      vin = ((Field) vin).term;
+    while (vin instanceof Field field) {
+      vin = field.term;
     }
-    if (!(vin instanceof Slice)) {
+    if (!(vin instanceof Slice slice)) {
       return null;
     }
-    Slice slice = (Slice) vin;
     @Interned VarInfoName[] ret = new @Interned VarInfoName[2];
     if (slice.i != null) {
       ret[0] = slice.i;
@@ -2057,10 +2046,9 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
   static VarInfoName indexToPrestate(VarInfoName index) {
     // 1 orig(a[]) . orig(index) -> orig(a[index])
     // 2 orig(a[]) . index       -> orig(a[post(index)])
-    if (index instanceof Prestate) {
-      index = ((Prestate) index).term; // #1
-    } else if (index instanceof Add) {
-      Add add = (Add) index;
+    if (index instanceof Prestate prestate) {
+      index = prestate.term; // #1
+    } else if (index instanceof Add add) {
       if (add.term instanceof Prestate prestate) {
         index = prestate.term.applyAdd(add.amount); // #1
       } else {
@@ -3402,15 +3390,15 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
       // If needy was in prestate, adjust bounds appropriately
       if (root.inPrestateContext(needy)) {
         if (!lower.isLiteralConstant()) {
-          if (lower instanceof Poststate) {
-            lower = ((Poststate) lower).term;
+          if (lower instanceof Poststate poststate) {
+            lower = poststate.term;
           } else {
             lower = lower.applyPrestate();
           }
         }
         if (!upper.isLiteralConstant()) {
-          if (upper instanceof Poststate) {
-            upper = ((Poststate) upper).term;
+          if (upper instanceof Poststate poststate) {
+            upper = poststate.term;
           } else {
             upper = upper.applyPrestate();
           }
@@ -3782,20 +3770,17 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
     public static String[] simplifyNameAndBounds(VarInfoName name) {
       String[] results = new String[3];
       boolean preState = false;
-      if (name instanceof Prestate) {
-        Prestate wrapped = (Prestate) name;
+      if (name instanceof Prestate wrapped) {
         name = wrapped.term;
         preState = true;
       }
-      if (name instanceof Elements) {
-        Elements sequence = (Elements) name;
+      if (name instanceof Elements sequence) {
         VarInfoName array = sequence.term;
         results[0] = array.simplify_name(preState);
         results[1] = sequence.getLowerBound().simplify_name(preState);
         results[2] = sequence.getUpperBound().simplify_name(preState);
         return results;
-      } else if (name instanceof Slice) {
-        Slice slice = (Slice) name;
+      } else if (name instanceof Slice slice) {
         VarInfoName array = slice.sequence.term;
         results[0] = array.simplify_name(preState);
         results[1] = slice.getLowerBound().simplify_name(preState);
@@ -4203,16 +4188,13 @@ public abstract @Interned class VarInfoName implements Serializable, Comparable<
   // often what is wanted is the name of the reference (we have a[], we want
   // a. This function provides the appropriate name for these circumstances.
   public VarInfoName JMLElementCorrector() {
-    if (this instanceof Elements elements) {
-      return elements.term;
-    } else if (this instanceof Slice slice) {
-      return slice.sequence.term;
-    } else if (this instanceof Prestate prestate) {
-      return prestate.term.JMLElementCorrector().applyPrestate();
-    } else if (this instanceof Poststate poststate) {
-      return poststate.term.JMLElementCorrector().applyPoststate();
-    }
-    return this;
+    return switch (this) {
+      case Elements elements -> elements.term;
+      case Slice slice -> slice.sequence.term;
+      case Prestate prestate -> prestate.term.JMLElementCorrector().applyPrestate();
+      case Poststate poststate -> poststate.term.JMLElementCorrector().applyPoststate();
+      default -> this;
+    };
   }
 
   // ============================================================
