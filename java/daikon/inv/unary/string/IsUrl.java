@@ -23,8 +23,8 @@ import typequals.prototype.qual.Prototype;
  * {@code https://example.com/index.html}. Prints as {@code x is a URL}.
  *
  * <p>A string is a URL if {@link URI#URI(String)} parses it, its scheme is {@code http}, {@code
- * https}, or {@code ftp} (in any case), and it has a host. Therefore, the string has the syntax of
- * RFC 2396, which {@code URI} implements. For example:
+ * https}, or {@code ftp} (in any capitalization), and it has a host. Therefore, the string has the
+ * syntax of RFC 2396, which {@code URI} implements. For example:
  *
  * <ul>
  *   <li>The host is a domain name such as {@code example.com} or {@code localhost}, an IPv4 address
