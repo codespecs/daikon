@@ -4,6 +4,67 @@ this has only one value
 ===========================================================================
 agora.AgoraTest.AgoraTest():::EXIT
 ===========================================================================
+agora.AgoraTest.dateDDMMYYYY(java.lang.String):::ENTER
+s.toString is a date in DD/MM/YYYY format (separator: /, -, or .)
+s.toString is printable
+===========================================================================
+agora.AgoraTest.dateDDMMYYYY(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is a date in DD/MM/YYYY format (separator: /, -, or .)
+s.toString is printable
+===========================================================================
+agora.AgoraTest.dateDDMMYYYYArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+All the elements of a[].toString are dates in DD/MM/YYYY format (separator: /, -, or .)
+size(a[]) one of { 0, 2, 3 }
+===========================================================================
+agora.AgoraTest.dateDDMMYYYYArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+All the elements of a[].toString are dates in DD/MM/YYYY format (separator: /, -, or .)
+===========================================================================
+agora.AgoraTest.dateMMDDYYYY(java.lang.String):::ENTER
+s.toString is a date in MM/DD/YYYY format (separator: /, -, or .)
+s.toString is printable
+===========================================================================
+agora.AgoraTest.dateMMDDYYYY(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is a date in MM/DD/YYYY format (separator: /, -, or .)
+s.toString is printable
+===========================================================================
+agora.AgoraTest.dateMMDDYYYYArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+All the elements of a[].toString are dates in MM/DD/YYYY format (separator: /, -, or .)
+size(a[]) one of { 0, 2, 3 }
+===========================================================================
+agora.AgoraTest.dateMMDDYYYYArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+All the elements of a[].toString are dates in MM/DD/YYYY format (separator: /, -, or .)
+===========================================================================
+agora.AgoraTest.dateYYYYMMDD(java.lang.String):::ENTER
+s.toString is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDD(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+size(a[]) one of { 0, 2, 3 }
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::ENTER
+s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is printable
+===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::ENTER
 s.toString is an email address
 s.toString is printable
@@ -82,6 +143,78 @@ agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
 s.toString == orig(s.toString)
 s.toString is numeric
 s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDay(java.lang.String):::ENTER
+s.toString is a time of day in 24-hour HH:MM format
+s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDay(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is a time of day in 24-hour HH:MM format
+s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPM(java.lang.String):::ENTER
+s.toString is a time of day in 12-hour HH:MM AM/PM format
+s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPM(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is a time of day in 12-hour HH:MM AM/PM format
+s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPMArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+All the elements of a[].toString are times of day in 12-hour HH:MM AM/PM format
+size(a[]) one of { 0, 2, 3 }
+===========================================================================
+agora.AgoraTest.timeOfDayAMPMArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+All the elements of a[].toString are times of day in 12-hour HH:MM AM/PM format
+===========================================================================
+agora.AgoraTest.timeOfDayArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+All the elements of a[].toString are times of day in 24-hour HH:MM format
+size(a[]) one of { 0, 2, 3 }
+===========================================================================
+agora.AgoraTest.timeOfDayArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+All the elements of a[].toString are times of day in 24-hour HH:MM format
+===========================================================================
+agora.AgoraTest.timeOfDayWithSeconds(java.lang.String):::ENTER
+s.toString is a time of day in 24-hour HH:MM:SS format
+s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayWithSeconds(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is a time of day in 24-hour HH:MM:SS format
+s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayWithSecondsArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+All the elements of a[].toString are times of day in 24-hour HH:MM:SS format
+size(a[]) one of { 0, 2, 3 }
+===========================================================================
+agora.AgoraTest.timeOfDayWithSecondsArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+All the elements of a[].toString are times of day in 24-hour HH:MM:SS format
+===========================================================================
+agora.AgoraTest.timestamp(java.lang.String):::ENTER
+s.toString is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format
+s.toString is printable
+===========================================================================
+agora.AgoraTest.timestamp(java.lang.String):::EXIT
+s.toString == orig(s.toString)
+s.toString is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format
+s.toString is printable
+===========================================================================
+agora.AgoraTest.timestampArray(java.lang.String[]):::ENTER
+a.getClass().getName() == java.lang.String[].class
+All the elements of a[].toString are timestamps in YYYY-MM-DDTHH:MM:SS[.mmm]Z format
+size(a[]) one of { 0, 2, 3 }
+===========================================================================
+agora.AgoraTest.timestampArray(java.lang.String[]):::EXIT
+a[] == orig(a[])
+All the elements of a[].toString are timestamps in YYYY-MM-DDTHH:MM:SS[.mmm]Z format
 ===========================================================================
 agora.AgoraTest.urlParameter(java.lang.String):::ENTER
 s.toString is a URL
