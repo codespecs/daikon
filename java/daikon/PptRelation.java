@@ -603,7 +603,12 @@ public class PptRelation implements Serializable {
     }
   }
 
-  // used by init_hierarchy below
+  /**
+   * A child of a program point, and the child's splitter that matches a splitter of the parent.
+   *
+   * @param rel a relation from a parent program point to one of its children
+   * @param ppt_split the splitter of the child that matches a splitter of the parent
+   */
   private record SplitChild(PptRelation rel, PptSplitter ppt_split) {}
 
   /**

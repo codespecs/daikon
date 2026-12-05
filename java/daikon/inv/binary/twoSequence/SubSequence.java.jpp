@@ -147,10 +147,6 @@ public class CLASSNAME extends SUPERCLASS {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied CLASSNAME this, OutputFormat format) {
-    if (format.isJavaFamily()) {
-      return format_unimplemented(format);
-    }
-
     return switch (format) {
       case DAIKON -> format_daikon();
       case SIMPLIFY -> format_simplify();

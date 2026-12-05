@@ -203,6 +203,16 @@ public class AnnotateVisitor extends DepthFirstVisitor {
     throw new Error("Didn't find ClassFieldInfo for " + fieldname);
   }
 
+  /**
+   * Information about the fields of a class that is being annotated.
+   *
+   * @param ownedFieldNames the names of the fields of a class that have owner annotations
+   * @param finalFieldNames the names of the final fields of the class
+   * @param notContainsNullFieldNames the names of the fields of the class that have a
+   *     ".containsNull == false" invariant
+   * @param elementTypeFieldNames a map from the name of each array field of the class that has an
+   *     ".elementType == \type(...)" invariant to the element type of the array
+   */
   record ClassFieldInfo(
       // List<FieldDeclaration> fieldDecls,
       // List<String> allFieldNames,

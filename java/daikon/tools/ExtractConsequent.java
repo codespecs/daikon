@@ -65,16 +65,23 @@ public class ExtractConsequent {
   public static final Logger debug = Logger.getLogger("daikon.ExtractConsequent");
   private static final String lineSep = Global.lineSep;
 
-  // The component `fakeFor` is a simplified/preferred version of the invariant.
-  // We prefer "x < y", "x > y", and "x == y" to the conditions
-  // "x >= y", "x <= y", and "x != y" that (respectively) give the
-  // same split.  When we see a dispreferred form, we index it by
-  // the preferred form, and if there's already an entry (from the
-  // real preferred one) we throw the new one out. Otherwise, we
-  // insert both the dispreferred form and an entry for the
-  // preferred form, with a pointer pack to the dispreferred
-  // form. If we later see the preferred form, we replace the
-  // placeholder and remove the dispreferred form.
+  /**
+   * A condition to write to the splitter info file, as stored in a map whose keys are conditions in
+   * Java format.
+   *
+   * <p>This program prefers the conditions {@code x < y}, {@code x > y}, and {@code x == y} to the
+   * conditions {@code x >= y}, {@code x <= y}, and {@code x != y} that (respectively) give the same
+   * split. When this program sees a
+   * dispreferred form, it indexes the condition by the preferred form, and if there is already an
+   * entry (from the real preferred one), it throws the new one out. Otherwise, it inserts both the
+   * dispreferred form and a placeholder entry for the preferred form, whose {@code fakeFor} points
+   * back to the dispreferred form. If this program later sees the preferred form, it replaces the
+   * placeholder and removes the dispreferred form.
+   *
+   * @param inv an invariant, which is the condition
+   * @param fakeFor null if this entry is not a placeholder; otherwise the invariant in Java format,
+   *     which is a dispreferred form such as {@code x != y}
+   */
   private record HashedConsequent(Invariant inv, @Nullable String fakeFor) {}
 
   /**

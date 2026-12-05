@@ -168,6 +168,12 @@ public class InstrumentHandler extends CommandHandler {
     }
   }
 
+  /**
+   * The non-option command-line arguments of the {@code instrument} command.
+   *
+   * @param invFile the name of a file of serialized invariants, such as "Foo.inv.gz"
+   * @param javaFileNames the names of the Java source files to instrument, such as "Foo.java"
+   */
   private record Arguments(String invFile, List<String> javaFileNames) {}
 
   /** Text appended to the description of a bad command-line argument. */

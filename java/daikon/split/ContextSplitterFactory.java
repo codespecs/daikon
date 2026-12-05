@@ -96,8 +96,9 @@ public class ContextSplitterFactory {
    * @param fromfile the file that contains the call site, such as "PC/RPStack.java"
    * @param fromline the line number of the call site, such as 156
    * @param fromcol the column number of the call site, such as 29
-   * @param toexpr the call expression
-   * @param toargs the argument types of the callee, such as "[(I)LPC/Cons;]"
+   * @param toexpr the call expression, without its quotation marks, such as "getCons"
+   * @param toargs the JVM method descriptor of the callee in square brackets, giving its argument
+   *     types and its return type, such as "[(I)LPC/Cons;]"
    * @param toclass the class of the callee, such as "PC.RP"
    * @param tometh the callee, such as "meth"
    */
@@ -175,7 +176,7 @@ public class ContextSplitterFactory {
           String to = line.substring(arrow + 4); // 4: " -> "
           assert to.startsWith("\"") : to;
           int endquote = to.indexOf("\" ", 1);
-          toexpr = line.substring(1, endquote);
+          toexpr = to.substring(1, endquote);
           StringTokenizer tok = new StringTokenizer(to.substring(endquote + 1));
           toargs = tok.nextToken();
           toclass = tok.nextToken();
