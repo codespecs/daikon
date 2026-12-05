@@ -44,7 +44,7 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
   /**
    * Creates a new IsDateDDMMYYYY.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private IsDateDDMMYYYY(PptSlice ppt) {
     super(ppt);
@@ -85,25 +85,15 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsDateDDMMYYYY this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        // C# could use DateTime.TryParseExact; this is not yet done.
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return var().name() + " is a date in DD/MM/YYYY format (separator: /, -, or .)";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.dates.IsDateDDMMYYYY.isValid("
-            + var().name_using(format)
-            + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      // C# could use DateTime.TryParseExact; this is not yet done.
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON -> var().name() + " is a date in DD/MM/YYYY format (separator: /, -, or .)";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.dates.IsDateDDMMYYYY.isValid(" + var().name_using(format) + ")";
+    };
   }
 
   /**

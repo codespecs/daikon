@@ -27,7 +27,7 @@ public class SequenceStringElementsAreDateYYYYMMDD extends SingleStringSequenceE
   /**
    * Creates a new SequenceStringElementsAreDateYYYYMMDD.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceStringElementsAreDateYYYYMMDD(PptSlice ppt) {
     super(ppt);
@@ -73,26 +73,19 @@ public class SequenceStringElementsAreDateYYYYMMDD extends SingleStringSequenceE
   @Override
   public String format_using(
       @GuardSatisfied SequenceStringElementsAreDateYYYYMMDD this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        // C# could use DateTime.TryParseExact; this is not yet done.
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return "All the elements of "
-            + var().name()
-            + " are dates in YYYY-MM-DD format (separator: -, /, ., or none)";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.dates.IsDateYYYYMMDD.eltsAreValid("
-            + var().name_using(format)
-            + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      // C# could use DateTime.TryParseExact; this is not yet done.
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON ->
+          "All the elements of "
+              + var().name()
+              + " are dates in YYYY-MM-DD format (separator: -, /, ., or none)";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.dates.IsDateYYYYMMDD.eltsAreValid("
+              + var().name_using(format)
+              + ")";
+    };
   }
 }

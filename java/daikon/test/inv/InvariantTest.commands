@@ -392,13 +392,13 @@ daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ
 string
 add: "2020-12-25T13:45:30Z"; no_change; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 add: "2020-02-29T00:00:00.123Z"; no_change; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
+add: "2020-12-25t13:45:30z"; no_change; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "2021-02-29T00:00:00Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "2020-12-25 13:45:30Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "2020-12-25T24:00:00Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "2020-12-25T13:45:30"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "2020-12-25T13:45:30.12Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "+12020-12-25T13:45:30Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
-check: "2020-12-25t13:45:30z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "1899-12-31T23:59:59Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "2051-01-01T00:00:00Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 end

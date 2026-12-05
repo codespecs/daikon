@@ -17,7 +17,8 @@ import typequals.prototype.qual.Prototype;
 
 /**
  * Indicates that the value of a string variable is always a timestamp, such as 2020-12-25T13:45:30Z
- * or 2020-02-29T00:00:00.123Z. The milliseconds are optional. Prints as {@code x is a timestamp in
+ * or 2020-02-29T00:00:00.123Z. The milliseconds are optional. As RFC 3339 permits, the "T" and the
+ * "Z" can be lowercase, as in 2020-12-25t13:45:30z. Prints as {@code x is a timestamp in
  * YYYY-MM-DDTHH:MM:SS[.mmm]Z format}.
  *
  * <p>The date and time must exist (for example, the date is not February 30), and the year must be
@@ -32,10 +33,14 @@ public class IsTimestampYYYYMMDDThhmmssZ extends SingleStringMatches {
   /** Boolean. True iff IsTimestampYYYYMMDDThhmmssZ invariants should be considered. */
   public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /** The format of a timestamp, such as "2020-12-25T13:45:30Z" or "2020-02-29T00:00:00.123Z". */
+  /**
+   * The format of a timestamp, such as "2020-12-25T13:45:30Z", "2020-02-29T00:00:00.123Z", or
+   * "2020-12-25t13:45:30z".
+   */
   private static final DateTimeFormatter FORMAT =
       DateFormats.strict(
           new DateTimeFormatterBuilder()
+              .parseCaseInsensitive()
               .appendValue(ChronoField.YEAR, 4)
               .appendPattern("-MM-dd'T'HH:mm:ss[.SSS]'Z'"));
 
@@ -46,7 +51,7 @@ public class IsTimestampYYYYMMDDThhmmssZ extends SingleStringMatches {
   /**
    * Creates a new IsTimestampYYYYMMDDThhmmssZ.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private IsTimestampYYYYMMDDThhmmssZ(PptSlice ppt) {
     super(ppt);
@@ -90,25 +95,17 @@ public class IsTimestampYYYYMMDDThhmmssZ extends SingleStringMatches {
   @Override
   public String format_using(
       @GuardSatisfied IsTimestampYYYYMMDDThhmmssZ this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        // C# could use DateTime.TryParseExact; this is not yet done.
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return var().name() + " is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.isValid("
-            + var().name_using(format)
-            + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      // C# could use DateTime.TryParseExact; this is not yet done.
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON -> var().name() + " is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.isValid("
+              + var().name_using(format)
+              + ")";
+    };
   }
 
   /**
