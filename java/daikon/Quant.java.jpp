@@ -256,7 +256,7 @@ public final class Quant {
       return false;
     }
     for (Object elt : seq) {
-      if (elt != null && !(elt instanceof String && predicate.test((String) elt))) {
+      if (elt != null && !(elt instanceof String s && predicate.test(s))) {
         return false;
       }
     }
