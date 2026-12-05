@@ -71,12 +71,11 @@ public class ExtractConsequent {
    *
    * <p>This program prefers the conditions {@code x < y}, {@code x > y}, and {@code x == y} to the
    * conditions {@code x >= y}, {@code x <= y}, and {@code x != y} that (respectively) give the same
-   * split. When this program sees a
-   * dispreferred form, it indexes the condition by the preferred form, and if there is already an
-   * entry (from the real preferred one), it throws the new one out. Otherwise, it inserts both the
-   * dispreferred form and a placeholder entry for the preferred form, whose {@code fakeFor} points
-   * back to the dispreferred form. If this program later sees the preferred form, it replaces the
-   * placeholder and removes the dispreferred form.
+   * split. When this program sees a dispreferred form, it indexes the condition by the preferred
+   * form, and if there is already an entry (from the real preferred one), it throws the new one
+   * out. Otherwise, it inserts both the dispreferred form and a placeholder entry for the preferred
+   * form, whose {@code fakeFor} points back to the dispreferred form. If this program later sees
+   * the preferred form, it replaces the placeholder and removes the dispreferred form.
    *
    * @param inv an invariant, which is the condition
    * @param fakeFor null if this entry is not a placeholder; otherwise the invariant in Java format,
