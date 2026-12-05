@@ -31,7 +31,6 @@ import daikon.derive.unary.SequenceLength;
 import daikon.inv.*;
 import java.util.*;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
@@ -200,11 +199,9 @@ public class CLASSNAME extends SUPERCLASS {
     VarInfo var2 = vis[1];
     // avoid comparing "size(a)" to "size(a)-1"; yields "size(a)-1 = size(a) - 1"
     if (var1.isDerived()
-        && (var1.derived instanceof SequenceLength)
+        && (var1.derived instanceof SequenceLength sl1)
         && var2.isDerived()
-        && (var2.derived instanceof SequenceLength)) {
-      @NonNull SequenceLength sl1 = (SequenceLength) var1.derived;
-      @NonNull SequenceLength sl2 = (SequenceLength) var2.derived;
+        && (var2.derived instanceof SequenceLength sl2)) {
       if (sl1.base == sl2.base) {
         String discardString = var1.name()+" and "+var2.name()+" derived from "+
           "same sequence: "+sl1.base.name();
@@ -213,15 +210,15 @@ public class CLASSNAME extends SUPERCLASS {
     }
     // avoid comparing "size(a)-1" to anything; should compare "size(a)" instead
     if (var1.isDerived()
-        && (var1.derived instanceof SequenceLength)
-        && ((SequenceLength) var1.derived).shift != 0) {
+        && (var1.derived instanceof SequenceLength sl1)
+        && sl1.shift != 0) {
       String discardString = "Variables of the form 'size(a)-1' are not compared since 'size(a)' "+
         "will be compared";
       return new DiscardInfo(this, DiscardCode.obvious, discardString);
     }
     if (var2.isDerived()
-        && (var2.derived instanceof SequenceLength)
-        && ((SequenceLength) var2.derived).shift != 0) {
+        && (var2.derived instanceof SequenceLength sl2)
+        && sl2.shift != 0) {
       String discardString = "Variables of the form 'size(a)-1' are not compared since 'size(a)' "+
         "will be compared";
       return new DiscardInfo(this, DiscardCode.obvious, discardString);

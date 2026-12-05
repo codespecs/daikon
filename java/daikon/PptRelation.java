@@ -603,16 +603,13 @@ public class PptRelation implements Serializable {
     }
   }
 
-  // used by init_hierarchy below
-  private static class SplitChild {
-    PptRelation rel;
-    PptSplitter ppt_split;
-
-    SplitChild(PptRelation rel, PptSplitter ppt_split) {
-      this.rel = rel;
-      this.ppt_split = ppt_split;
-    }
-  }
+  /**
+   * A child of a program point, and the child's splitter that matches a splitter of the parent.
+   *
+   * @param rel a relation from a parent program point to one of its children
+   * @param ppt_split the splitter of the child that matches a splitter of the parent
+   */
+  private record SplitChild(PptRelation rel, PptSplitter ppt_split) {}
 
   /**
    * Returns, for each child of {@code ppt}, the child's splitter that matches {@code pptSplit}.
@@ -1060,7 +1057,7 @@ public class PptRelation implements Serializable {
           continue;
         }
         for (SplitChild sc : split_children) {
-          ppt_split.add_relation(sc.rel, sc.ppt_split);
+          ppt_split.add_relation(sc.rel(), sc.ppt_split());
         }
       }
     }

@@ -578,18 +578,13 @@ public final class ONEOFSCALAR extends SINGLESCALAR implements OneOf {
       return format_java_family(format);
     }
 
-    if (format == OutputFormat.DAIKON) {
-      return format_daikon();
-    } else if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
-    } else if (format == OutputFormat.ESCJAVA) {
-      String result = format_esc();
-      return result;
-    } else if (format == OutputFormat.CSHARPCONTRACT) {
-      return format_csharp_contract();
-    } else {
-      return format_unimplemented(format);
-    }
+    return switch (format) {
+      case DAIKON -> format_daikon();
+      case SIMPLIFY -> format_simplify();
+      case ESCJAVA -> format_esc();
+      case CSHARPCONTRACT -> format_csharp_contract();
+      default -> format_unimplemented(format);
+    };
   }
 
   public String format_daikon(@GuardSatisfied ONEOFSCALAR this) {
@@ -814,26 +809,29 @@ public final class ONEOFSCALAR extends SINGLESCALAR implements OneOf {
       assert (elts[0] == 0) || (elts[0] == 1);
       result = varname + " == " + ((elts[0] == 0) ? "false" : "true");
     } else if (is_hashcode()) {
-      if (num_elts == 1) {
-        if (elts[0] == 0) {
-          result = varname + " == null";
-        } else {
-          // This seems wrong, because there is already a "!= null" invariant.
-          // This invariant (ONEOFSCALAR) just shouldn't print for ESC format.
-          result = varname + " != null";
-          // varname + " has only one value"
-          // + " (hashcode=" + elts[0] + ")"
+      switch (num_elts) {
+        case 1 -> {
+          if (elts[0] == 0) {
+            result = varname + " == null";
+          } else {
+            // This seems wrong, because there is already a "!= null" invariant.
+            // This invariant (ONEOFSCALAR) just shouldn't print for ESC format.
+            result = varname + " != null";
+            // varname + " has only one value"
+            // + " (hashcode=" + elts[0] + ")"
+          }
         }
-      } else if (num_elts == 2) {
-        // add_modified allows two elements iff one is null
-        assert elts[0] == 0;
-        assert elts[1] != 0;
-        return format_unimplemented(OutputFormat.ESCJAVA); // "needs to be implemented"
-      } else if (num_elts == 0) {
-        // Do nothing
-        return format_unimplemented(OutputFormat.ESCJAVA); // "needs to be implemented"
-      } else {
-        throw new Error("Contains more than 2 elements");
+        case 2 -> {
+          // add_modified allows two elements iff one is null
+          assert elts[0] == 0;
+          assert elts[1] != 0;
+          return format_unimplemented(OutputFormat.ESCJAVA); // "needs to be implemented"
+        }
+        case 0 -> {
+          // Do nothing
+          return format_unimplemented(OutputFormat.ESCJAVA); // "needs to be implemented"
+        }
+        default -> throw new Error("Contains more than 2 elements");
       }
     } else
   #endif
@@ -1252,22 +1250,25 @@ public String format_csharp_contract(@GuardSatisfied ONEOFSCALAR this) {
       assert (elts[0] == 0) || (elts[0] == 1);
       result = "(EQ " + varname + " " + ((elts[0] == 0) ? "|@false|" : "|@true|") + ")";
     } else if (is_hashcode()) {
-      if (num_elts == 1) {
-        long hashcode_val = get_hashcode_val(elts[0]);
-        result = "(EQ " + varname + " "
-          + ((elts[0] == 0) ? "null" :
-           ("(hashcode " + simplify_format_long(hashcode_val) + ")")) + ")";
-      } else if (num_elts == 2) {
-        // add_modified allows two elements iff one is null
-        assert elts[0] == 0;
-        assert elts[1] != 0;
-        long hashcode_val = get_hashcode_val(elts[1]);
-        result = "(OR (EQ " + varname + " null) (EQ " + varname
-          + "(hashcode " + simplify_format_long(hashcode_val) + ")))";
-      } else if (num_elts == 0) {
-        return format_too_few_samples(OutputFormat.SIMPLIFY, null);
-      } else {
-        throw new Error("Contains more than 2 elements");
+      switch (num_elts) {
+        case 1 -> {
+          long hashcode_val = get_hashcode_val(elts[0]);
+          result = "(EQ " + varname + " "
+            + ((elts[0] == 0) ? "null" :
+             ("(hashcode " + simplify_format_long(hashcode_val) + ")")) + ")";
+        }
+        case 2 -> {
+          // add_modified allows two elements iff one is null
+          assert elts[0] == 0;
+          assert elts[1] != 0;
+          long hashcode_val = get_hashcode_val(elts[1]);
+          result = "(OR (EQ " + varname + " null) (EQ " + varname
+            + "(hashcode " + simplify_format_long(hashcode_val) + ")))";
+        }
+        case 0 -> {
+          return format_too_few_samples(OutputFormat.SIMPLIFY, null);
+        }
+        default -> throw new Error("Contains more than 2 elements");
       }
     } else
   #endif
@@ -1646,8 +1647,7 @@ public String format_csharp_contract(@GuardSatisfied ONEOFSCALAR this) {
       }
     }
 
-    if (v.isDerived() && (v.derived instanceof SequenceLength)) {
-      @NonNull SequenceLength sl = (SequenceLength) v.derived;
+    if (v.isDerived() && (v.derived instanceof SequenceLength sl)) {
       if (sl.shift != 0) {
         String discardString = v.name() + " is derived with shift!=0 (shift==" + sl.shift + ")";
         return new DiscardInfo(this, DiscardCode.obvious, discardString);

@@ -306,14 +306,11 @@ class QuantFixer extends DepthFirstVisitor {
       return false;
     }
     String base = array.type.base();
-    switch (elementType) {
-      case "Object":
-        return !array.type.baseIsPrimitive();
-      case "String":
-        return base.equals("java.lang.String") || base.equals("String");
-      default:
-        return base.equals(elementType);
-    }
+    return switch (elementType) {
+      case "Object" -> !array.type.baseIsPrimitive();
+      case "String" -> base.equals("java.lang.String") || base.equals("String");
+      default -> base.equals(elementType);
+    };
   }
 
   /**
@@ -325,12 +322,11 @@ class QuantFixer extends DepthFirstVisitor {
    * @return the name of the daikon.Quant method that n starts by calling, or null
    */
   private static @Nullable String quantMethodName(PrimaryExpression n) {
-    if (!(n.f0.f0.choice instanceof Name)
+    if (!(n.f0.f0.choice instanceof Name calleeName)
         || n.f1.size() == 0
         || !(((PrimarySuffix) n.f1.elementAt(0)).f0.choice instanceof Arguments)) {
       return null;
     }
-    Name calleeName = (Name) n.f0.f0.choice;
     if (!calleeName.f0.tokenImage.equals("daikon") || calleeName.f1.size() < 2) {
       return null;
     }
