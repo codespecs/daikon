@@ -71,10 +71,10 @@ public final class VarComparabilityImplicit extends VarComparability implements 
   @Override
   public boolean equals(
       @GuardSatisfied VarComparabilityImplicit this, @GuardSatisfied @Nullable Object o) {
-    if (!(o instanceof VarComparabilityImplicit)) {
+    if (!(o instanceof VarComparabilityImplicit varComparabilityImplicit)) {
       return false;
     }
-    return equalsVarComparabilityImplicit((VarComparabilityImplicit) o);
+    return equalsVarComparabilityImplicit(varComparabilityImplicit);
   }
 
   @EnsuresNonNullIf(result = true, expression = "#1")
@@ -227,12 +227,9 @@ public final class VarComparabilityImplicit extends VarComparability implements 
       VarComparability child,
       Map<Integer, Integer> childToParentSet,
       SparseUnionFind groups) {
-    if (parent instanceof VarComparabilityImplicit && child instanceof VarComparabilityImplicit) {
-      mergeSets(
-          (VarComparabilityImplicit) parent,
-          (VarComparabilityImplicit) child,
-          childToParentSet,
-          groups);
+    if (parent instanceof VarComparabilityImplicit parentImplicit
+        && child instanceof VarComparabilityImplicit childImplicit) {
+      mergeSets(parentImplicit, childImplicit, childToParentSet, groups);
     }
   }
 

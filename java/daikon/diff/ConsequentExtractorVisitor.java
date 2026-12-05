@@ -73,9 +73,8 @@ public class ConsequentExtractorVisitor extends DepthFirstVisitor {
     Invariant inv1 = node.getInv1();
     // do nothing if the invariant does not exist
     if (inv1 != null) {
-      if (inv1.justified() && (inv1 instanceof Implication)) {
+      if (inv1.justified() && (inv1 instanceof Implication imp)) {
         nonce++;
-        Implication imp = (Implication) inv1;
         if (repeatFilter.add(imp.consequent().format())) {
           // inv1.ppt.invs.add (imp.consequent());
           accum.add(imp.consequent());

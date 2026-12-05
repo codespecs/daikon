@@ -205,9 +205,9 @@ public final class SEQUENCESCALARARBITRARYSUBSEQUENCE extends TernaryDerivation 
   @Pure
   @Override
   public boolean isSameFormula(Derivation other) {
-    return (other instanceof SEQUENCESCALARARBITRARYSUBSEQUENCE)
-        && (((SEQUENCESCALARARBITRARYSUBSEQUENCE) other).left_closed == this.left_closed)
-        && (((SEQUENCESCALARARBITRARYSUBSEQUENCE) other).right_closed == this.right_closed);
+    return (other instanceof SEQUENCESCALARARBITRARYSUBSEQUENCE o)
+        && (o.left_closed == this.left_closed)
+        && (o.right_closed == this.right_closed);
   }
 
   /** Returns the csharp name. */

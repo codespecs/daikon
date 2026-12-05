@@ -957,12 +957,11 @@ public class NIS {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied SupInv this, @GuardSatisfied @Nullable Object obj) {
-      if (!(obj instanceof SupInv)) {
+      if (!(obj instanceof SupInv sinv)) {
         return false;
       }
 
       // Class and variables must match
-      SupInv sinv = (SupInv) obj;
       if (sinv.suppressee.sup_class != suppressee.sup_class) {
         return false;
       }

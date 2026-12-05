@@ -666,10 +666,10 @@ public final class FileIO {
             val)) // succeeds only for canonicalized Invocations.  Can be an == test, but there is
           // little point.  val can be null, so it cannot be the receiver.
           pw.print("<hashcode>");
-        else if (val instanceof int[]) {
-          pw.print(Arrays.toString((int[]) val));
-        } else if (val instanceof String) {
-          pw.print(StringsPlume.escapeNonASCII((String) val));
+        else if (val instanceof int[] array) {
+          pw.print(Arrays.toString(array));
+        } else if (val instanceof String string) {
+          pw.print(StringsPlume.escapeNonASCII(string));
         } else {
           pw.print(val);
         }
@@ -700,8 +700,8 @@ public final class FileIO {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied Invocation this, @GuardSatisfied @Nullable Object other) {
-      if (other instanceof FileIO.Invocation) {
-        return this.format().equals(((FileIO.Invocation) other).format());
+      if (other instanceof FileIO.Invocation invocation) {
+        return this.format().equals(invocation.format());
       } else {
         return false;
       }
@@ -2276,15 +2276,13 @@ public final class FileIO {
 
     try {
       Object obj = FilesPlume.readObject(file);
-      if (obj instanceof FileIO.SerialFormat) {
-        SerialFormat record = (SerialFormat) obj;
+      if (obj instanceof FileIO.SerialFormat record) {
         if (use_saved_config) {
           Configuration.getInstance().overlap(record.config);
         }
         return record.map;
-      } else if (obj instanceof InvMap) {
+      } else if (obj instanceof InvMap invs) {
         // System.err.printf("Restoring an InvMap%n");
-        InvMap invs = (InvMap) obj;
         PptMap ppts = new PptMap();
         for (PptTopLevel ppt : invs.pptIterable()) {
           PptTopLevel nppt = new PptTopLevel(ppt.name, ppt.var_infos);
@@ -2379,13 +2377,11 @@ public final class FileIO {
    */
   private static @Nullable @Interned Object booleanValue(@Nullable @Interned Object value) {
     @Interned Object result = value;
-    if (value instanceof Long) {
-      long l = (Long) value;
+    if (value instanceof Long l) {
       if (l != 0 && l != 1) {
         result = ProglangType.LongOne;
       }
-    } else if (value instanceof long[]) {
-      long[] a = (long[]) value;
+    } else if (value instanceof long[] a) {
       for (int i = 0; i < a.length; i++) {
         if (a[i] != 0 && a[i] != 1) {
           long[] copy = a.clone();

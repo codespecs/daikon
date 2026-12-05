@@ -624,8 +624,8 @@ public final class INTEQUAL extends SUPERCLASS IMPLEMENTSCOMPARISON {
   public static @Nullable INTEQUAL find(PptSlice ppt) {
     assert ppt.arity() == 2;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof INTEQUAL) {
-        return (INTEQUAL) inv;
+      if (inv instanceof INTEQUAL result) {
+        return result;
       }
     }
 

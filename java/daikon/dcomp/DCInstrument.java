@@ -1,5 +1,6 @@
 package daikon.dcomp;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.apache.bcel.Const.AALOAD;
 import static org.apache.bcel.Const.AASTORE;
 import static org.apache.bcel.Const.ACC_ABSTRACT;
@@ -218,7 +219,6 @@ import daikon.DynComp;
 import daikon.chicory.ClassInfo;
 import daikon.chicory.DaikonWriter;
 import daikon.chicory.MethodInfo;
-import daikon.chicory.Runtime;
 import daikon.plumelib.bcelutil.BcelUtil;
 import daikon.plumelib.bcelutil.InstructionListUtils;
 import daikon.plumelib.bcelutil.SimpleLog;
@@ -279,7 +279,6 @@ import org.apache.bcel.generic.DUP_X2;
 import org.apache.bcel.generic.FieldInstruction;
 import org.apache.bcel.generic.GETFIELD;
 import org.apache.bcel.generic.GETSTATIC;
-import org.apache.bcel.generic.IADD;
 import org.apache.bcel.generic.INVOKEDYNAMIC;
 import org.apache.bcel.generic.INVOKEINTERFACE;
 import org.apache.bcel.generic.INVOKESPECIAL;
@@ -635,10 +634,9 @@ public class DCInstrument extends InstructionListUtils {
     @Pure
     @Override
     public boolean equals(@GuardSatisfied MethodDef this, @GuardSatisfied @Nullable Object obj) {
-      if (!(obj instanceof MethodDef)) {
+      if (!(obj instanceof MethodDef md)) {
         return false;
       }
-      MethodDef md = (MethodDef) obj;
       return equals(md.name, md.arg_types);
     }
 
@@ -666,9 +664,6 @@ public class DCInstrument extends InstructionListUtils {
       dcompRuntimePrefix = "daikon.dcomp";
     }
     dcomp_marker = new ObjectType(Signatures.addPackage(dcompRuntimePrefix, "DCompMarker"));
-    if (BcelUtil.javaVersion == 8) {
-      dcompRuntimePrefix = "daikon.dcomp";
-    }
     DCRuntime.instrumentation_interface =
         Signatures.addPackage(dcompRuntimePrefix, "DCompInstrumented").intern();
 
@@ -1141,31 +1136,25 @@ public class DCInstrument extends InstructionListUtils {
   // General Java Runtime instrumentation strategy:
   //
   // It is a bit of a misnomer, but the Daikon code and documentation uses the term JDK to refer
-  // to the Java Runtime Environment class libraries. In Java 8 and earlier, they were usually found
-  // in {@code <your java installation>/jre/lib/rt.jar}. For these versions of Java, we
-  // pre-instrumented the entire rt.jar.
+  // to the Java Runtime Environment class libraries. The Java Runtime classes are divided into
+  // modules that are usually found in: {@code <your java installation>/jmods/*.jmod}.
   //
-  // In Java 9 and later, the Java Runtime classes have been divided into modules that are
-  // usually found in: {@code <your java installation>/jmods/*.jmod}.
+  // We pre-instrument only java.base.jmod and instrument all other Java Runtime (aka JDK) classes
+  // dynamically as they are loaded.
   //
-  // With the conversion to modules for Java 9 and beyond, we have elected to pre-instrument only
-  // java.base.jmod and instrument all other Java Runtime (aka JDK) classes dynamically as they are
-  // loaded.
-  //
-  // Post Java 8 there are increased security checks when loading JDK classes. In particular, the
-  // core classes contained in the java.base module may not reference anything outside of java.base.
-  // This means we cannot pre-instrument classes in the same manner as was done for Java 8 as this
-  // would introduce external references to the DynComp runtime (DCRuntime.java).
+  // The JVM performs security checks when loading JDK classes. In particular, the core classes
+  // contained in the java.base module may not reference anything outside of java.base. This means
+  // that pre-instrumented classes in java.base cannot reference the DynComp runtime
+  // (DCRuntime.java).
   //
   // However, we can get around this restriction in the following manner: We create a shadow
   // DynComp runtime called java.lang.DCRuntime that contains all the public methods of
   // daikon.dcomp.DCRuntime, but with method bodies that contain only a return statement. We
-  // pre-instrument java.base the same as we would for JDK 8, but change all references to
-  // daikon.dcomp.DCRuntime to refer to java.lang.DCRuntime instead, and thus pass the security load
-  // test. During DynComp initialization (in Premain) we use java.lang.instrument.redefineClasses to
-  // replace the dummy java.lang.DCRuntime with a version where each method calls the corresponding
-  // method in daikon.dcomp.DCRuntime. The Java runtime does not enforce the security check in this
-  // case.
+  // pre-instrument java.base, but change all references to daikon.dcomp.DCRuntime to refer to
+  // java.lang.DCRuntime instead, and thus pass the security load test. During DynComp
+  // initialization (in Premain) we use java.lang.instrument.redefineClasses to replace the dummy
+  // java.lang.DCRuntime with a version where each method calls the corresponding method in
+  // daikon.dcomp.DCRuntime. The Java runtime does not enforce the security check in this case.
 
   /**
    * Instruments a JDK class to perform dynamic comparability and returns the new class definition.
@@ -1202,16 +1191,14 @@ public class DCInstrument extends InstructionListUtils {
       }
     }
 
-    if (Runtime.isJava9orLater()) {
-      // Don't instrument problem classes.
-      // See Premain.java for a list and explanations.
-      if (Premain.problem_classes.contains(classname)) {
-        debug_transform.log("Skipping problem class %s%n", classname);
-        // Return class file unmodified.
-        return classGen.getJavaClass().copy();
-      }
-      dcompRuntimeClassName = "java.lang.DCRuntime";
+    // Don't instrument problem classes.
+    // See Premain.java for a list and explanations.
+    if (Premain.problem_classes.contains(classname)) {
+      debug_transform.log("Skipping problem class %s%n", classname);
+      // Return class file unmodified.
+      return classGen.getJavaClass().copy();
     }
+    dcompRuntimeClassName = "java.lang.DCRuntime";
 
     debug_transform.log("Instrumenting class(JDK) %s%n", classname);
     debug_transform.indent();
@@ -3232,8 +3219,7 @@ public class DCInstrument extends InstructionListUtils {
 
       if (ih.hasTargeters()) {
         for (InstructionTargeter it : ih.getTargeters()) {
-          if (it instanceof LineNumberGen) {
-            LineNumberGen lng = (LineNumberGen) it;
+          if (it instanceof LineNumberGen lng) {
             // log ("  line number at %s: %d%n", ih, lng.getSourceLine());
             // System.out.printf("  line number at %s: %d%n", ih,
             // lng.getSourceLine());
@@ -3789,8 +3775,8 @@ public class DCInstrument extends InstructionListUtils {
    */
   @Nullable InstructionList ldc_tag(Instruction inst, OperandStack stack) {
     Type type;
-    if (inst instanceof LDC) { // LDC_W extends LDC
-      type = ((LDC) inst).getType(pool);
+    if (inst instanceof LDC ldc) { // LDC_W extends LDC
+      type = ldc.getType(pool);
     } else {
       type = ((LDC2_W) inst).getType(pool);
     }
@@ -3957,30 +3943,14 @@ public class DCInstrument extends InstructionListUtils {
     // System.out.printf("%s: atc = %d, anc = %d%n", mgen.getName(), paramTypes.length,
     // paramNames.length);
 
-    // if call is sun.reflect.Reflection.getCallerClass (realFramesToSkip)
-    if (mgen.getName().equals("getCallerClass")
-        && (paramTypes.length == 1)
-        && classGen.getClassName().equals("sun.reflect.Reflection")) {
-
-      // The call returns the class realFramesToSkip up on the stack. Since we
-      // have added this call in between, we need to increment that number by 1.
-      il.append(InstructionFactory.createLoad(CD_int, 0));
-      il.append(ifact.createConstant(1));
-      il.append(new IADD());
-      // System.out.printf("adding 1 in %s.%s%n", classGen.getClassName(),
-      //                   mgen.getName());
-
-    } else { // normal call
-
-      // push each argument on the stack
-      int param_index = 1;
-      if (mgen.isStatic()) {
-        param_index = 0;
-      }
-      for (Type paramType : paramTypes) {
-        il.append(InstructionFactory.createLoad(paramType, param_index));
-        param_index += paramType.getSize();
-      }
+    // push each argument on the stack
+    int param_index = 1;
+    if (mgen.isStatic()) {
+      param_index = 0;
+    }
+    for (Type paramType : paramTypes) {
+      il.append(InstructionFactory.createLoad(paramType, param_index));
+      param_index += paramType.getSize();
     }
 
     // Call the method
@@ -5067,8 +5037,7 @@ public class DCInstrument extends InstructionListUtils {
    */
   static void save_static_field_id(File file) throws IOException {
 
-    @SuppressWarnings("JdkObsolete") // Charset overload needs Java 10+; Daikon supports 8
-    PrintStream ps = new PrintStream(file, "UTF-8");
+    PrintStream ps = new PrintStream(file, UTF_8);
     // Iterating over a synchronized map requires holding its lock.
     synchronized (static_field_id) {
       for (Map.Entry<@KeyFor("static_field_id") String, Integer> entry :

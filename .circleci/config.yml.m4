@@ -37,36 +37,21 @@ workflows:
             - typecheck_bundled_part1_[]canary_os[]_jdk[]canary_jdk
             - typecheck_bundled_part2_[]canary_os[]_jdk[]canary_jdk
             - typecheck_bundled_part3_[]canary_os[]_jdk[]canary_jdk
-job_dependences(ubuntu, 11, quick)
-job_dependences(ubuntu, 17, quick)
 job_dependences(ubuntu, 21, quick)
 job_dependences(ubuntu, 25, quick)
 job_dependences(ubuntu, 27, quick)
-job_dependences(ubuntu, 11, nonquick)
-job_dependences(ubuntu, 17, nonquick)
 job_dependences(ubuntu, 21, nonquick)
 job_dependences(ubuntu, 25, nonquick)
 job_dependences(ubuntu, 27, nonquick)
-job_dependences(ubuntu, 11, nontxt)
-job_dependences(ubuntu, 17, nontxt)
 job_dependences(ubuntu, 21, nontxt)
 job_dependences(ubuntu, 25, nontxt)
 job_dependences(ubuntu, 27, nontxt)
-job_dependences(ubuntu, 11, misc)
-job_dependences(ubuntu, 17, misc)
 job_dependences(ubuntu, 21, misc)
 job_dependences(ubuntu, 25, misc)
 job_dependences(ubuntu, 27, misc)
-job_dependences(ubuntu, 11, kvasir)
+job_dependences(ubuntu, 21, kvasir)
 job_dependences(ubuntu, 25, kvasir)
 job_dependences(ubuntu, 27, kvasir)
-      ## The Checker Framework cannot be built under Java 8, 11 or 17.
-      ## Thus, there is no typecheck_latest_ubuntu_jdk{8,11,17} job.
-      ## The Checker Framework cannot be run under Java 8 or 11.
-      ## Thus, there is no typecheck_bundled_ubuntu_jdk{8,11} job.
-job_dependences_part(ubuntu, 17, typecheck_bundled, part1)
-job_dependences_part(ubuntu, 17, typecheck_bundled, part2)
-job_dependences_part(ubuntu, 17, typecheck_bundled, part3)
 job_dependences_part(ubuntu, 21, typecheck_latest, part1)
 job_dependences_part(ubuntu, 21, typecheck_latest, part2)
 job_dependences_part(ubuntu, 21, typecheck_latest, part3)

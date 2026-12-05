@@ -1801,7 +1801,7 @@ public final class Daikon {
               invariantClassName
                   + ".get_proto() returned null but should have returned an Invariant");
         }
-        if (!(inv_as_object instanceof Invariant)) {
+        if (!(inv_as_object instanceof Invariant invariant)) {
           Class<?> cls = inv_as_object.getClass();
           throw new Daikon.UserError(
               invariantClassName
@@ -1811,7 +1811,7 @@ public final class Daikon {
                   + ": "
                   + inv_as_object);
         }
-        inv = (Invariant) inv_as_object;
+        inv = invariant;
       } catch (Exception e) {
         throw new Daikon.UserError(
             e, "Exception while invoking " + invariantClassName + ".get_proto()");
@@ -1875,8 +1875,8 @@ public final class Daikon {
           }
         }
         // Only the conditional ppts of a ppt's first splitter have a PPT_PPTCOND relation to it.
-        if (ppt instanceof PptConditional) {
-          worklist.add(((PptConditional) ppt).parent);
+        if (ppt instanceof PptConditional pptConditional) {
+          worklist.add(pptConditional.parent);
         }
       }
     }
@@ -2700,8 +2700,8 @@ public final class Daikon {
     // Skip points that are not leaves.
     if (use_dataflow_hierarchy) {
       PptTopLevel p = ppt;
-      if (ppt instanceof PptConditional) {
-        p = ((PptConditional) ppt).parent;
+      if (ppt instanceof PptConditional pptConditional) {
+        p = pptConditional.parent;
       }
 
       if (!p.isDataflowLeaf()) {

@@ -108,10 +108,10 @@ public class PptSliceEquality extends PptSlice {
     @Override
     public boolean equals(
         @GuardSatisfied VarInfoAndComparability this, @GuardSatisfied @Nullable Object o) {
-      if (!(o instanceof VarInfoAndComparability)) {
+      if (!(o instanceof VarInfoAndComparability varInfoAndComparability)) {
         return false;
       }
-      return equalsVarInfoAndComparability((VarInfoAndComparability) o);
+      return equalsVarInfoAndComparability(varInfoAndComparability);
     }
 
     /**

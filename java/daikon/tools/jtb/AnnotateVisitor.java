@@ -314,10 +314,9 @@ public class AnnotateVisitor extends DepthFirstVisitor {
     InvariantsAndModifiedVars ensures_invs = null;
 
     List<PptTopLevel> matching_ppts = null;
-    if (n instanceof MethodDeclaration) {
-      matching_ppts = pptMatcher.getMatches(ppts, (MethodDeclaration) n);
-    } else if (n instanceof ConstructorDeclaration) {
-      ConstructorDeclaration cd = (ConstructorDeclaration) n;
+    if (n instanceof MethodDeclaration methodDeclaration) {
+      matching_ppts = pptMatcher.getMatches(ppts, methodDeclaration);
+    } else if (n instanceof ConstructorDeclaration cd) {
       matching_ppts = pptMatcher.getMatches(ppts, cd);
     } else {
       throw new Error("Node must be MethodDeclaration or ConstructorDeclaration");
@@ -577,8 +576,8 @@ public class AnnotateVisitor extends DepthFirstVisitor {
   // This is a hack that indicates whether an "assignable \everything"
   // clause would be legal for the given method.
   public boolean pureInJML(Node n) {
-    if (n instanceof MethodDeclaration) {
-      String name = ((MethodDeclaration) n).f2.f0.toString();
+    if (n instanceof MethodDeclaration methodDeclaration) {
+      String name = methodDeclaration.f2.f0.toString();
       if (name.equals("clone")
           || name.equals("equals")
           || name.equals("hashCode")

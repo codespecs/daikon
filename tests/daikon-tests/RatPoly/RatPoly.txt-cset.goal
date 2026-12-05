@@ -495,8 +495,7 @@ Variable sets for PolyCalc.RatPoly.eval(double d) enter
   [1] [List Field terms.wrapped[..]]
   [1] [Class of Field terms.wrapped[..]]
 Variable sets for PolyCalc.RatPoly.eval(double d) exit
-  [1] [Parameter d]
-  [1] [return]
+  [2] [Parameter d, return]
   [1] [this]
   [1] [Field terms]
   [1] [Field terms.wrapped]

@@ -20,10 +20,8 @@ import java.lang.instrument.Instrumentation;
 import java.lang.reflect.Member;
 import java.net.URL;
 import java.nio.file.NoSuchFileException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -350,7 +348,7 @@ public class ChicoryPremain {
     /**
      * Constructor for special BCEL class loader.
      *
-     * @throws IOException if unable to load class
+     * @throws IOException if unable to open the jar file that contains Daikon's BCEL
      */
     @SuppressWarnings("StaticAssignmentInConstructor") // sets static variable only if aborting
     public ChicoryLoader() throws IOException {
@@ -445,16 +443,9 @@ public class ChicoryPremain {
      * normal classname format (eg, org.apache.bcel.Const). An empty list is returned if no names
      * match.
      */
-    @SuppressWarnings("JdkObsolete") // ClassLoader.getSystemResources returns an Enumeration
-    static List<URL> get_resource_list(String classname) throws IOException {
-
+    static List<URL> get_resource_list(String classname) {
       String name = classname_to_resource_name(classname);
-      Enumeration<URL> enum_urls = getSystemResources(name);
-      List<URL> urls = new ArrayList<>();
-      while (enum_urls.hasMoreElements()) {
-        urls.add(enum_urls.nextElement());
-      }
-      return urls;
+      return getSystemClassLoader().resources(name).toList();
     }
 
     /**

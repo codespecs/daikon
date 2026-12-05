@@ -253,10 +253,10 @@ public class Modulus extends SingleScalar {
     //  * x = 1 mod 4  is exclusive with  x = 6 mod 8
     //  * x = 1 mod 4  is exclusive with  x = 0 mod 2
     //  * x = 0 mod 4  is exclusive with  1 <= x <= 3
-    if (other instanceof Modulus) {
-      return (modulus == ((Modulus) other).modulus) && (remainder != ((Modulus) other).remainder);
-    } else if (other instanceof NonModulus) {
-      return ((NonModulus) other).hasModulusRemainder(modulus, remainder);
+    if (other instanceof Modulus modulus2) {
+      return (modulus == modulus2.modulus) && (remainder != modulus2.remainder);
+    } else if (other instanceof NonModulus nonModulus) {
+      return nonModulus.hasModulusRemainder(modulus, remainder);
     }
 
     return false;
@@ -266,8 +266,8 @@ public class Modulus extends SingleScalar {
   public static @Nullable Modulus find(PptSlice ppt) {
     assert ppt.arity() == 1;
     for (Invariant inv : ppt.invs) {
-      if (inv instanceof Modulus) {
-        return (Modulus) inv;
+      if (inv instanceof Modulus modulus) {
+        return modulus;
       }
     }
     return null;
