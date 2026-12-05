@@ -20,23 +20,6 @@ import typequals.prototype.qual.Prototype;
  * <p>An email address is a {@code Mailbox} as defined by RFC 5321 section 4.1.2: a local part, an
  * "@", and a domain.
  *
- * <ul>
- *   <li>The local part is either a dot-atom, such as {@code first.last+tag}, or a quoted string,
- *       such as {@code "john doe"}. A dot-atom consists of atoms separated by single dots, where an
- *       atom consists of ASCII letters, digits, and the characters {@code !#$%&'*+-/=?^_`{|}~}. A
- *       quoted string can contain any printable ASCII character or space; within it, a double quote
- *       or backslash must be escaped by a backslash.
- *   <li>The domain is either a domain name or an address literal. A domain name, such as {@code
- *       example.com}, has at least two labels, separated by dots. Each label consists of ASCII
- *       letters, digits, and hyphens, and it does not start or end with a hyphen. The last label
- *       starts with a letter, so {@code user@1.2.3.4} is not an email address, but {@code
- *       user@[1.2.3.4]} is. An address literal is in square brackets. It is an IPv4 address such as
- *       {@code [192.0.2.1]}, an IPv6 address such as {@code [IPv6:2001:db8::1]}, or a tag, a colon,
- *       and printable ASCII characters other than brackets and backslash, as in {@code [tag:abc]}.
- *   <li>An email address is at most 254 characters long, and its local part is at most 64
- *       characters long; these are the limits that RFC 5321 imposes.
- * </ul>
- *
  * <p>This invariant does not check the limit of 63 characters that DNS imposes on each label of a
  * domain name.
  */
