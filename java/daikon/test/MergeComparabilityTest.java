@@ -22,7 +22,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.junit.Test;
@@ -557,7 +556,7 @@ public class MergeComparabilityTest {
   public void testMissingBlankLineBetweenPpts() {
     List<String> lines = new ArrayList<>(HEADER);
     lines.addAll(namedPpt("C.m():::ENTER"));
-    lines.remove(lines.size() - 1);
+    lines.removeLast();
     lines.addAll(namedPpt("C.m():::EXIT1", "1"));
     assertThrows(Daikon.UserError.class, () -> parse("a", lines));
   }
@@ -566,7 +565,7 @@ public class MergeComparabilityTest {
   @Test
   public void testPptRecordInVariable() {
     List<String> lines = new ArrayList<>(file(ppt("1")));
-    lines.remove(lines.size() - 1);
+    lines.removeLast();
     lines.addAll(namedPpt("C.m():::EXIT1", "1"));
     assertThrows(Daikon.UserError.class, () -> parse("a", lines));
   }
@@ -621,7 +620,7 @@ public class MergeComparabilityTest {
       assertEquals(merged, Files.readAllLines(output));
     } finally {
       try (Stream<Path> paths = Files.walk(dir)) {
-        for (Path p : paths.sorted(Comparator.reverseOrder()).collect(Collectors.toList())) {
+        for (Path p : paths.sorted(Comparator.reverseOrder()).toList()) {
           Files.delete(p);
         }
       }

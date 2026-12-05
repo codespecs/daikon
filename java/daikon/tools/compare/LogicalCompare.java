@@ -680,55 +680,45 @@ public class LogicalCompare {
     boolean user_filters = false;
     while ((c = g.getopt()) != -1) {
       switch (c) {
-        case 0:
+        case 0 -> {
           // got a long option
           String option_name = longopts[g.getLongind()].getName();
-          if (option_name.equals("config-file")) {
-            String config_file = Daikon.getOptarg(g);
-            try (InputStream stream = new FileInputStream(config_file)) {
-              Configuration.getInstance().apply(stream);
-            } catch (IOException e) {
-              throw new RuntimeException("Could not open config file " + config_file);
+          switch (option_name) {
+            case "config-file" -> {
+              String config_file = Daikon.getOptarg(g);
+              try (InputStream stream = new FileInputStream(config_file)) {
+                Configuration.getInstance().apply(stream);
+              } catch (IOException e) {
+                throw new RuntimeException("Could not open config file " + config_file);
+              }
             }
-          } else if (option_name.equals("config_option")) {
-            String item = Daikon.getOptarg(g);
-            Configuration.getInstance().apply(item);
-          } else if (Daikon.debugAll_SWITCH.equals(option_name)) {
-            Global.debugAll = true;
-          } else if (Daikon.debug_SWITCH.equals(option_name)) {
-            daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
-          } else if (option_name.equals("proofs")) {
-            opt_proofs = true;
-          } else if (option_name.equals("show-count")) {
-            opt_show_count = true;
-          } else if (option_name.equals("show-formulas")) {
-            opt_show_formulas = true;
-          } else if (option_name.equals("show-valid")) {
-            opt_show_valid = true;
-          } else if (option_name.equals("show-sets")) {
-            opt_show_sets = true;
-          } else if (option_name.equals("post-after-pre-failure")) {
-            opt_post_after_pre = true;
-          } else if (option_name.equals("no-post-after-pre-failure")) {
-            opt_post_after_pre = false;
-          } else if (option_name.equals("timing")) {
-            opt_timing = true;
-          } else if (option_name.equals("filters")) {
-            String f = Daikon.getOptarg(g);
-            for (int i = 0; i < f.length(); i++) {
-              filters[f.charAt(i)] = true;
+            case "config_option" -> {
+              String item = Daikon.getOptarg(g);
+              Configuration.getInstance().apply(item);
             }
-            user_filters = true;
-          } else if (option_name.equals("assume")) {
-            readExtraAssumptions(Daikon.getOptarg(g));
-          } else if (option_name.equals("minimize-classes")) {
-            opt_minimize_classes = true;
-          } else {
-            throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
+            case Daikon.debugAll_SWITCH -> Global.debugAll = true;
+            case Daikon.debug_SWITCH -> daikon.LogHelper.setLevel(Daikon.getOptarg(g), FINE);
+            case "proofs" -> opt_proofs = true;
+            case "show-count" -> opt_show_count = true;
+            case "show-formulas" -> opt_show_formulas = true;
+            case "show-valid" -> opt_show_valid = true;
+            case "show-sets" -> opt_show_sets = true;
+            case "post-after-pre-failure" -> opt_post_after_pre = true;
+            case "no-post-after-pre-failure" -> opt_post_after_pre = false;
+            case "timing" -> opt_timing = true;
+            case "filters" -> {
+              String f = Daikon.getOptarg(g);
+              for (int i = 0; i < f.length(); i++) {
+                filters[f.charAt(i)] = true;
+              }
+              user_filters = true;
+            }
+            case "assume" -> readExtraAssumptions(Daikon.getOptarg(g));
+            case "minimize-classes" -> opt_minimize_classes = true;
+            default -> throw new Daikon.BugInDaikon("Unhandled long option " + option_name);
           }
-          break;
-        default:
-          throw new Daikon.BugInDaikon("getopt() returned " + c);
+        }
+        default -> throw new Daikon.BugInDaikon("getopt() returned " + c);
       }
     }
 

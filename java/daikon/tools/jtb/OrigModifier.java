@@ -58,10 +58,10 @@ public class OrigModifier extends DepthFirstVisitor {
     // the name of a simple variable
     if (n.f1.size() == 0) {
       // checks if the nodeChoice's choice is Name
-      if (n.f0.f0.choice instanceof Name) {
+      if (n.f0.f0.choice instanceof Name name) {
         // checks if the Name is simple
-        if (((Name) n.f0.f0.choice).f1.size() == 0) {
-          NodeToken variableToken = ((Name) n.f0.f0.choice).f0;
+        if (name.f1.size() == 0) {
+          NodeToken variableToken = name.f0;
           variableToken.tokenImage = "orig(" + variableToken.tokenImage + ")";
           columnshift = columnshift + 6;
           columnshiftline = variableToken.endLine;
@@ -78,14 +78,12 @@ public class OrigModifier extends DepthFirstVisitor {
 
     if (n.f1.size() == 1) {
       // System.out.println("if1");
-      if (n.f1.elementAt(0) instanceof PrimarySuffix) {
+      if (n.f1.elementAt(0) instanceof PrimarySuffix primarySuffix) {
         // System.out.println("if2");
-        if (((PrimarySuffix) n.f1.elementAt(0)).f0.choice instanceof NodeSequence) {
-          if (n.f0.f0.choice instanceof NodeToken) {
-            NodeToken firstToken = (NodeToken) n.f0.f0.choice;
+        if (primarySuffix.f0.choice instanceof NodeSequence suffixSequence) {
+          if (n.f0.f0.choice instanceof NodeToken firstToken) {
             firstToken.tokenImage = "orig(" + firstToken.tokenImage;
-            Enumeration<Node> nodeSequence =
-                ((NodeSequence) ((PrimarySuffix) n.f1.elementAt(0)).f0.choice).elements();
+            Enumeration<Node> nodeSequence = suffixSequence.elements();
             NodeToken lastToken = firstToken;
             while (nodeSequence.hasMoreElements()) {
               lastToken = (NodeToken) nodeSequence.nextElement();

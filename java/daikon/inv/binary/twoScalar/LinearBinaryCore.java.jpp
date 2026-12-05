@@ -526,26 +526,17 @@ public final class CLASSNAME implements Serializable, Cloneable {
     for (int i = 0; i < expr.length(); i++) {
       char c = expr.charAt(i);
       switch (c) {
-        case '(':
-        case '[':
-        case '{':
-          depth++;
-          break;
-        case ')':
-        case ']':
-        case '}':
-          depth--;
-          break;
-        case '"':
-        case '\'':
+        case '(', '[', '{' -> depth++;
+        case ')', ']', '}' -> depth--;
+        case '"', '\'' -> {
           // Skip the literal.
           for (i++; i < expr.length() && expr.charAt(i) != c; i++) {
             if (expr.charAt(i) == '\\') {
               i++;
             }
           }
-          break;
-        default:
+        }
+        default -> {
           if (c == '-' && i + 1 < expr.length() && expr.charAt(i + 1) == '>') {
             // A C field access, as in "p->next".
             i++;
@@ -553,6 +544,7 @@ public final class CLASSNAME implements Serializable, Cloneable {
               && (Character.isWhitespace(c) || "+-*/%<>=!&|^?~".indexOf(c) != -1)) {
             return "(" + expr + ")";
           }
+        }
       }
     }
     return expr;
@@ -592,21 +584,18 @@ public final class CLASSNAME implements Serializable, Cloneable {
       #endif
     }
 
-    if ((format == OutputFormat.DAIKON)
-        || (format == OutputFormat.ESCJAVA)
-        || (format == OutputFormat.CSHARPCONTRACT)) {
-      String eq = " == ";
-      return formatTerm(u, vix, true)
-        + formatTerm(v, viy, false)
-        + formatTerm(w, null, false)
-        + eq
-        + "0";
-    }
-
-    if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify(vix, viy, u, v, w);
-    }
-    throw new Error("Unknown OutputFormat: " + format);
+    return switch (format) {
+      case DAIKON, ESCJAVA, CSHARPCONTRACT -> {
+        String eq = " == ";
+        yield formatTerm(u, vix, true)
+          + formatTerm(v, viy, false)
+          + formatTerm(w, null, false)
+          + eq
+          + "0";
+      }
+      case SIMPLIFY -> format_simplify(vix, viy, u, v, w);
+      default -> throw new Error("Unknown OutputFormat: " + format);
+    };
   }
 
   public static String format_simplify(String str_x, String str_y, double a, double b, double c) {

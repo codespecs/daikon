@@ -236,15 +236,11 @@ public final class SEQINTEQUAL extends SUPERCLASS {
   @Override
   public @Nullable DiscardInfo isObviousStatically(VarInfo[] vis) {
 
-    SequenceMin seqmin = null;
-    SequenceMax seqmax = null;
     VarInfo sclseq = null;
     VarInfo sclvar = sclvar(vis);
-    if (sclvar.derived instanceof SequenceMin) {
-      seqmin = (SequenceMin) sclvar.derived;
+    if (sclvar.derived instanceof SequenceMin seqmin) {
       sclseq = seqmin.base;
-    } else if (sclvar.derived instanceof SequenceMax) {
-      seqmax = (SequenceMax) sclvar.derived;
+    } else if (sclvar.derived instanceof SequenceMax seqmax) {
       sclseq = seqmax.base;
     }
     if (seqvar(vis) == sclseq) {
@@ -273,20 +269,13 @@ public final class SEQINTEQUAL extends SUPERCLASS {
       return format_java_family(format);
     }
 
-    if (format == OutputFormat.DAIKON) {
-      return format_daikon();
-    }
-    if (format == OutputFormat.ESCJAVA) {
-      return format_esc();
-    }
-    if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
-    }
-    if (format == OutputFormat.CSHARPCONTRACT) {
-      return format_csharp_contract();
-    }
-
-    return format_unimplemented(format);
+    return switch (format) {
+      case DAIKON -> format_daikon();
+      case ESCJAVA -> format_esc();
+      case SIMPLIFY -> format_simplify();
+      case CSHARPCONTRACT -> format_csharp_contract();
+      default -> format_unimplemented(format);
+    };
   }
 
   public String format_daikon(@GuardSatisfied SEQINTEQUAL this) {
@@ -467,9 +456,8 @@ public final class SEQINTEQUAL extends SUPERCLASS {
     #if (defined(LESSTHAN) || defined(LESSTHANFLOAT) || defined(GREATERTHAN) || defined(GREATERTHANFLOAT))
     // JHP: these presume that this invariant is true and should thus be
     // moved to uninteresting or removed.
-    if (sclvar.isDerived() && (sclvar.derived instanceof SequenceLength)) {
+    if (sclvar.isDerived() && (sclvar.derived instanceof SequenceLength scl_seqlen)) {
       // Sequence length tests
-      SequenceLength scl_seqlen = (SequenceLength) sclvar.derived;
       #if (defined(LESSTHAN) || defined(LESSTHANFLOAT))
 
       if ((scl_seqlen != null) && (scl_seqlen.shift == 0)) {

@@ -377,7 +377,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.checkerframework.checker.interning.qual.Interned;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
@@ -651,41 +650,6 @@ public final class INTEQUAL extends SUPERCLASS IMPLEMENTSCOMPARISON {
     String var1name = var1().name_using(format);
     String var2name = var2().name_using(format);
 
-    if ((format == OutputFormat.DAIKON) || (format == OutputFormat.ESCJAVA)) {
-      String comparator = EQUALSstring;
-      return var1name + " " + comparator + " " + var2name;
-    }
-
-    if (format == OutputFormat.CSHARPCONTRACT) {
-      #if defined(EQUALSTRING)
-        assert var1().has_typeof() == var2().has_typeof();
-        if (var1().has_typeof()) {
-          return var1name + " == " + var2name;
-        } else {
-          return var1name + ".Equals(" + var2name + ")";
-        }
-      #elif defined(NONEQUALSTRING)
-        assert var1().has_typeof() == var2().has_typeof();
-        if (var1().has_typeof()) {
-          return var1name + " != " + var2name;
-        } else {
-          return "!" + var1name + ".Equals(" + var2name + ")";
-        }
-      #elif defined (LESSTHANSTRING)
-        return var1name + ".CompareTo(" + var2name +") < 0";
-      #elif defined (LESSEQUALSTRING)
-        return var1name + ".CompareTo(" + var2name +") <= 0";
-      #elif defined (GREATERTHANSTRING)
-        return var1name + ".CompareTo(" + var2name +") > 0";
-      #elif defined (GREATEREQUALSTRING)
-        return var1name + ".CompareTo(" + var2name +") >= 0";
-      // Integer and float cases:
-      #else
-        String comparator = EQUALSstring;
-        return var1name + " " + comparator + " " + var2name;
-      #endif
-    }
-
     if (format.isJavaFamily()) {
       #if defined(EQUALFLOAT)
         return Invariant.formatFuzzy("eq", var1(), var2(), format);
@@ -731,24 +695,58 @@ public final class INTEQUAL extends SUPERCLASS IMPLEMENTSCOMPARISON {
       #endif
     }
 
-    if (format == OutputFormat.SIMPLIFY) {
-      #if defined(EQUAL_OP)
-        String comparator = "EQ";
-      #elif defined(NONEQUAL_OP)
-        String comparator = "NEQ";
-      #else
+    return switch (format) {
+      case DAIKON, ESCJAVA -> {
         String comparator = EQUALSstring;
-      #endif
-      return "("
-          + comparator
-          + " "
-          + var1().simplifyFixup(var1name)
-          + " "
-          + var2().simplifyFixup(var2name)
-          + ")";
-    }
-
-    return format_unimplemented(format);
+        yield var1name + " " + comparator + " " + var2name;
+      }
+      case CSHARPCONTRACT -> {
+        #if defined(EQUALSTRING)
+          assert var1().has_typeof() == var2().has_typeof();
+          if (var1().has_typeof()) {
+            yield var1name + " == " + var2name;
+          } else {
+            yield var1name + ".Equals(" + var2name + ")";
+          }
+        #elif defined(NONEQUALSTRING)
+          assert var1().has_typeof() == var2().has_typeof();
+          if (var1().has_typeof()) {
+            yield var1name + " != " + var2name;
+          } else {
+            yield "!" + var1name + ".Equals(" + var2name + ")";
+          }
+        #elif defined (LESSTHANSTRING)
+          yield var1name + ".CompareTo(" + var2name +") < 0";
+        #elif defined (LESSEQUALSTRING)
+          yield var1name + ".CompareTo(" + var2name +") <= 0";
+        #elif defined (GREATERTHANSTRING)
+          yield var1name + ".CompareTo(" + var2name +") > 0";
+        #elif defined (GREATEREQUALSTRING)
+          yield var1name + ".CompareTo(" + var2name +") >= 0";
+        // Integer and float cases:
+        #else
+          String comparator = EQUALSstring;
+          yield var1name + " " + comparator + " " + var2name;
+        #endif
+      }
+      case SIMPLIFY -> {
+        #if defined(EQUAL_OP)
+          String comparator = "EQ";
+        #elif defined(NONEQUAL_OP)
+          String comparator = "NEQ";
+        #else
+          String comparator = EQUALSstring;
+        #endif
+        yield "("
+            + comparator
+            + " "
+            + var1().simplifyFixup(var1name)
+            + " "
+            + var2().simplifyFixup(var2name)
+            + ")";
+      }
+      default -> format_unimplemented(format);
+    };
   }
 
   @Override
@@ -1201,14 +1199,12 @@ public final class INTEQUAL extends SUPERCLASS IMPLEMENTSCOMPARISON {
     VarInfo v2 = vis[1];
 
     // Make sure v1 and v2 are SEQ_SUBSCRIPT with the same shift
-    if (!v1.isDerived() || !(v1.derived instanceof SEQ_SUBSCRIPT)) {
+    if (!v1.isDerived() || !(v1.derived instanceof SEQ_SUBSCRIPT der1)) {
       return null;
     }
-    if (!v2.isDerived() || !(v2.derived instanceof SEQ_SUBSCRIPT)) {
+    if (!v2.isDerived() || !(v2.derived instanceof SEQ_SUBSCRIPT der2)) {
       return null;
     }
-    @NonNull SEQ_SUBSCRIPT der1 = (SEQ_SUBSCRIPT) v1.derived;
-    @NonNull SEQ_SUBSCRIPT der2 = (SEQ_SUBSCRIPT) v2.derived;
     if (der1.index_shift != der2.index_shift) {
       return null;
     }
@@ -1283,14 +1279,12 @@ public final class INTEQUAL extends SUPERCLASS IMPLEMENTSCOMPARISON {
     // Make sure v1 and v2 are SEQ_SUBSCRIPT from the same array
     VarInfo v1 = vis[0];
     VarInfo v2 = vis[1];
-    if (!v1.isDerived() || !(v1.derived instanceof SEQ_SUBSCRIPT)) {
+    if (!v1.isDerived() || !(v1.derived instanceof SEQ_SUBSCRIPT der1)) {
       return null;
     }
-    if (!v2.isDerived() || !(v2.derived instanceof SEQ_SUBSCRIPT)) {
+    if (!v2.isDerived() || !(v2.derived instanceof SEQ_SUBSCRIPT der2)) {
       return null;
     }
-    @NonNull SEQ_SUBSCRIPT der1 = (SEQ_SUBSCRIPT) v1.derived;
-    @NonNull SEQ_SUBSCRIPT der2 = (SEQ_SUBSCRIPT) v2.derived;
 
     // The sequence vars must be equal (or the same)
     if (!ppt.parent.is_equal(der1.seqvar().canonicalRep(),

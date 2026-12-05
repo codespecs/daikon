@@ -96,8 +96,8 @@ public final class Quant {
     java.lang.Class<?> c = o.getClass();
     if (c.isArray()) {
       return java.lang.reflect.Array.getLength(o);
-    } else if (o instanceof Collection<?>) {
-      return ((Collection<?>)o).size();
+    } else if (o instanceof Collection<?> collection) {
+      return collection.size();
     } else {
       return Integer.MAX_VALUE; // return default value
     }
@@ -125,8 +125,8 @@ public final class Quant {
     if (i < 0 || i >= c.size()) {
       return null;
     }
-    if (c instanceof List<?>) {
-      return ((List<?>)c).get((int)i);
+    if (c instanceof List<?> list) {
+      return list.get((int)i);
     }
     Iterator<?> itor = c.iterator();
     for (long j = 0; j < i; j++) {
@@ -156,7 +156,7 @@ public final class Quant {
       return method.invoke(object);
     }
     Field field =
-        findField((object instanceof Class<?>) ? (Class<?>) object : object.getClass(), member);
+        findField((object instanceof Class<?> cls) ? cls : object.getClass(), member);
     field.setAccessible(true);
     return field.get(object);
   }
@@ -256,7 +256,7 @@ public final class Quant {
       return false;
     }
     for (Object elt : seq) {
-      if (elt != null && !(elt instanceof String s && predicate.test(s))) {
+      if (elt != null && !(elt instanceof String string && predicate.test(string))) {
         return false;
       }
     }

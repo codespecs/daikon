@@ -155,7 +155,7 @@ class StatementReplacer extends DepthFirstVisitor {
   private List<String> getParameterNames(ReplaceStatement.MethodParameter[] params) {
     List<String> paramNames = new ArrayList<>();
     for (int i = 0; i < params.length; i++) {
-      paramNames.add(params[i].name);
+      paramNames.add(params[i].name());
     }
     return paramNames;
   }
@@ -204,8 +204,8 @@ class StatementReplacer extends DepthFirstVisitor {
   private boolean isNonThisMethod(PrimaryExpression n) {
     return (n.f0.f0.choice instanceof Name
         && n.f1.size() > 0
-        && n.f1.elementAt(0) instanceof PrimarySuffix
-        && ((PrimarySuffix) n.f1.elementAt(0)).f0.choice instanceof Arguments);
+        && n.f1.elementAt(0) instanceof PrimarySuffix suffix
+        && suffix.f0.choice instanceof Arguments);
   }
 
   /**
@@ -214,11 +214,11 @@ class StatementReplacer extends DepthFirstVisitor {
    */
   @Pure
   private boolean isThisDotMethod(PrimaryExpression n) {
-    return (n.f0.f0.choice instanceof NodeToken
-        && Visitors.isThis((NodeToken) n.f0.f0.choice)
+    return (n.f0.f0.choice instanceof NodeToken token
+        && Visitors.isThis(token)
         && n.f1.size() == 2
-        && n.f1.elementAt(1) instanceof PrimarySuffix
-        && ((PrimarySuffix) n.f1.elementAt(1)).f0.choice instanceof Arguments);
+        && n.f1.elementAt(1) instanceof PrimarySuffix suffix
+        && suffix.f0.choice instanceof Arguments);
   }
 
   /**

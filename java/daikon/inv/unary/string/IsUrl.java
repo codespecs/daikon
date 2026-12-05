@@ -145,21 +145,13 @@ public class IsUrl extends SingleStringMatches {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsUrl this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return var().name() + " is a URL";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.IsUrl.isUrl(" + var().name_using(format) + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON -> var().name() + " is a URL";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.IsUrl.isUrl(" + var().name_using(format) + ")";
+    };
   }
 }

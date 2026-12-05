@@ -268,8 +268,7 @@ public class MethodInfo {
    * @return the return type of this method
    */
   public Class<?> return_type() {
-    if (member instanceof Method) {
-      Method m = (Method) member;
+    if (member instanceof Method m) {
       return m.getReturnType();
     } else {
       return Void.TYPE;

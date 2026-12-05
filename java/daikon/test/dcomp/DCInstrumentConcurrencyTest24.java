@@ -254,21 +254,13 @@ public final class DCInstrumentConcurrencyTest24 {
      * @return an arbitrary function of the arguments
      */
     public double compute(double x, long y) {
-      double result = x;
-      switch ((int) (y % 4)) {
-        case 0:
-          result = x * 2.0;
-          break;
-        case 1:
-          result = x / (y == 0 ? 1.0 : y);
-          break;
-        case 2:
-          result = Math.sqrt(Math.abs(x)) + y;
-          break;
-        default:
-          result = x - (float) y;
-          break;
-      }
+      double result =
+          switch ((int) (y % 4)) {
+            case 0 -> x * 2.0;
+            case 1 -> x / (y == 0 ? 1.0 : y);
+            case 2 -> Math.sqrt(Math.abs(x)) + y;
+            default -> x - (float) y;
+          };
       long bits = (long) result ^ y;
       return result + (bits >> 3);
     }
