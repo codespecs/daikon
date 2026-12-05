@@ -25,6 +25,11 @@ Further documentation can be found in:
 
 Daikon requires Java 21 or later, both to build Daikon and to run it.
 
+Removed configuration option `daikon.derive.binary.SequencesJoinFloat.enabled`.
+Daikon never created the `SequencesJoinFloat` derived variable.  The
+`SequencesJoin` derived variable joins sequences of every element type,
+including `double`.
+
 ## Version 5.9.2 (2026-12-01)
 
 This release can be built with Java 11 but subsequent releases will require Java 21.
