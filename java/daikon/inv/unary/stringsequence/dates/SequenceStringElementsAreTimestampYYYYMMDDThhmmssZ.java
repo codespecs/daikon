@@ -31,7 +31,7 @@ public class SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ
   /**
    * Creates a new SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ(PptSlice ppt) {
     super(ppt);
@@ -78,26 +78,19 @@ public class SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ
   public String format_using(
       @GuardSatisfied SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ this,
       OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        // C# could use DateTime.TryParseExact; this is not yet done.
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return "All the elements of "
-            + var().name()
-            + " are timestamps in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.eltsAreValid("
-            + var().name_using(format)
-            + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      // C# could use DateTime.TryParseExact; this is not yet done.
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON ->
+          "All the elements of "
+              + var().name()
+              + " are timestamps in YYYY-MM-DDTHH:MM:SS[.mmm]Z format";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.eltsAreValid("
+              + var().name_using(format)
+              + ")";
+    };
   }
 }

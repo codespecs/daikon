@@ -39,7 +39,7 @@ public class IsTimeOfDay extends SingleStringMatches {
   /**
    * Creates a new IsTimeOfDay.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private IsTimeOfDay(PptSlice ppt) {
     super(ppt);
@@ -80,25 +80,15 @@ public class IsTimeOfDay extends SingleStringMatches {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsTimeOfDay this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        // C# could use DateTime.TryParseExact; this is not yet done.
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return var().name() + " is a time of day in 24-hour HH:MM format";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.dates.IsTimeOfDay.isValid("
-            + var().name_using(format)
-            + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      // C# could use DateTime.TryParseExact; this is not yet done.
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON -> var().name() + " is a time of day in 24-hour HH:MM format";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.dates.IsTimeOfDay.isValid(" + var().name_using(format) + ")";
+    };
   }
 
   /**

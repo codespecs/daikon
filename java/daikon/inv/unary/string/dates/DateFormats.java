@@ -63,10 +63,10 @@ public final class DateFormats {
   }
 
   /**
-   * Returns a builder whose formatter parses an hour of 1 or 2 digits, as in "9" or "09", in the
-   * given field.
+   * Returns a builder whose formatter parses an hour of 1 or 2 digits, as in "9" or "09", in {@code
+   * hourField}.
    *
-   * @param hourField the field of the hour, such as {@link ChronoField#HOUR_OF_DAY}
+   * @param hourField a field of the hour, such as {@link ChronoField#HOUR_OF_DAY}
    * @return a builder whose formatter parses an hour of 1 or 2 digits
    */
   static DateTimeFormatterBuilder hour(ChronoField hourField) {
@@ -129,7 +129,9 @@ public final class DateFormats {
       TemporalAccessor date = parse(s, formatter);
       if (date != null) {
         int year = date.get(ChronoField.YEAR);
-        return MIN_YEAR <= year && year <= MAX_YEAR;
+        if (MIN_YEAR <= year && year <= MAX_YEAR) {
+          return true;
+        }
       }
     }
     return false;

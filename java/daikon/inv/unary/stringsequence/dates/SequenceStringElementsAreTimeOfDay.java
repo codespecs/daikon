@@ -27,7 +27,7 @@ public class SequenceStringElementsAreTimeOfDay extends SingleStringSequenceElts
   /**
    * Creates a new SequenceStringElementsAreTimeOfDay.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceStringElementsAreTimeOfDay(PptSlice ppt) {
     super(ppt);
@@ -73,24 +73,17 @@ public class SequenceStringElementsAreTimeOfDay extends SingleStringSequenceElts
   @Override
   public String format_using(
       @GuardSatisfied SequenceStringElementsAreTimeOfDay this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        // C# could use DateTime.TryParseExact; this is not yet done.
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return "All the elements of " + var().name() + " are times of day in 24-hour HH:MM format";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.dates.IsTimeOfDay.eltsAreValid("
-            + var().name_using(format)
-            + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      // C# could use DateTime.TryParseExact; this is not yet done.
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON ->
+          "All the elements of " + var().name() + " are times of day in 24-hour HH:MM format";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.dates.IsTimeOfDay.eltsAreValid("
+              + var().name_using(format)
+              + ")";
+    };
   }
 }
