@@ -71,21 +71,13 @@ public class SequenceStringElementsAreEmail extends SingleStringSequenceEltsMatc
   @Override
   public String format_using(
       @GuardSatisfied SequenceStringElementsAreEmail this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return "All the elements of " + var().name() + " are email addresses";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.IsEmail.eltsAreEmails(" + var().name_using(format) + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON -> "All the elements of " + var().name() + " are email addresses";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.IsEmail.eltsAreEmails(" + var().name_using(format) + ")";
+    };
   }
 }

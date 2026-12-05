@@ -13,7 +13,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.After;
 import org.junit.Before;
@@ -77,7 +76,7 @@ public class FileCompilerTest {
     List<Path> paths;
     try (Stream<Path> walk = Files.walk(dir)) {
       // Delete the files before the directory that contains them.
-      paths = walk.sorted(Comparator.reverseOrder()).collect(Collectors.toList());
+      paths = walk.sorted(Comparator.reverseOrder()).toList();
     }
     for (Path p : paths) {
       Files.delete(p);

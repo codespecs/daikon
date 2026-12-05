@@ -184,22 +184,18 @@ public final /*(at)Interned*/ class Equality extends Invariant {
       return format_java_family(format);
     }
 
-    if (format == OutputFormat.DAIKON) {
-      return format_daikon();
-    }
-    if (format == OutputFormat.ESCJAVA) {
-      return format_esc();
-    }
-    // Commented out by MDE 7/27/2003.  I can't figure out whether
-    // to just change JAVA_IDENTIFIER to IDENTIFIER, or whether other
-    // changes are also necessary.
-    // if (format == OutputFormat.JAVA_IDENTIFIER) {
-    //   return format_java();
-    // }
-    if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
-    }
-    return format_unimplemented(format);
+    return switch (format) {
+      case DAIKON -> format_daikon();
+      case ESCJAVA -> format_esc();
+      // Commented out by MDE 7/27/2003.  I can't figure out whether
+      // to just change JAVA_IDENTIFIER to IDENTIFIER, or whether other
+      // changes are also necessary.
+      // if (format == OutputFormat.JAVA_IDENTIFIER) {
+      //   return format_java();
+      // }
+      case SIMPLIFY -> format_simplify();
+      default -> format_unimplemented(format);
+    };
   }
 
   public String format_daikon(@GuardSatisfied Equality this) {

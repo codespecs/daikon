@@ -380,73 +380,57 @@ public final class FileIO {
         Scanner scanner = new Scanner(line);
         @Interned String record = scanner.next().intern();
         if (vardef == null) {
-          if (record == "parent") { // interned
-            ppt_parents.add(parse_ppt_parent(state, scanner));
-          } else if (record == "flags") { // interned
-            parse_ppt_flags(state, scanner, ppt_flags);
-          } else if (record == "variable") { // interned
-            vardef = new VarDefinition(state, scanner);
-            // There is no need to check "varmap.containsKey(vardef.name)"
-            // because this is the first variable.
-            assert varmap.isEmpty();
-            if (var_included(vardef.name)) {
-              varmap.put(vardef.name, vardef);
+          switch (record) {
+            case "parent" -> ppt_parents.add(parse_ppt_parent(state, scanner));
+            case "flags" -> parse_ppt_flags(state, scanner, ppt_flags);
+            case "variable" -> {
+              vardef = new VarDefinition(state, scanner);
+              // There is no need to check "varmap.containsKey(vardef.name)"
+              // because this is the first variable.
+              assert varmap.isEmpty();
+              if (var_included(vardef.name)) {
+                varmap.put(vardef.name, vardef);
+              }
             }
-          } else if (record == "ppt-type") { // interned
-            ppt_type = parse_ppt_type(state, scanner);
-          } else {
-            decl_error(state, "record '%s' found where %s expected", record, "'parent', 'flags'");
+            case "ppt-type" -> ppt_type = parse_ppt_type(state, scanner);
+            default ->
+                decl_error(
+                    state, "record '%s' found where %s expected", record, "'parent', 'flags'");
           }
         } else { // there must be a current variable
-          if (record == "var-kind") { // interned
-            vardef.parse_var_kind(scanner);
-          } else if (record == "enclosing-var") { // interned
-            vardef.parse_enclosing_var_name(scanner);
-          } else if (record == "reference-type") { // interned
-            vardef.parse_reference_type(scanner);
-          } else if (record == "array") { // interned
-            vardef.parse_array(scanner);
-          } else if (record == "function-args") { // interned
-            vardef.parse_function_args(scanner);
-          } else if (record == "rep-type") { // interned
-            vardef.parse_rep_type(scanner);
-          } else if (record == "dec-type") { // interned
-            vardef.parse_dec_type(scanner);
-          } else if (record == "flags") { // interned
-            vardef.parse_flags(scanner);
-          } else if (record == "lang-flags") { // interned
-            vardef.parse_lang_flags(scanner);
-          } else if (record == "parent") { // interned
-            vardef.parse_parent(scanner, ppt_parents);
-          } else if (record == "comparability") { // interned
-            vardef.parse_comparability(scanner);
-          } else if (record == "constant") { // interned
-            vardef.parse_constant(scanner);
-          } else if (record == "variable") { // interned
-            try {
-              vardef.checkRep(); // make sure the previous variable is ok
-            } catch (AssertionError e) {
-              decl_error(state, e);
+          switch (record) {
+            case "var-kind" -> vardef.parse_var_kind(scanner);
+            case "enclosing-var" -> vardef.parse_enclosing_var_name(scanner);
+            case "reference-type" -> vardef.parse_reference_type(scanner);
+            case "array" -> vardef.parse_array(scanner);
+            case "function-args" -> vardef.parse_function_args(scanner);
+            case "rep-type" -> vardef.parse_rep_type(scanner);
+            case "dec-type" -> vardef.parse_dec_type(scanner);
+            case "flags" -> vardef.parse_flags(scanner);
+            case "lang-flags" -> vardef.parse_lang_flags(scanner);
+            case "parent" -> vardef.parse_parent(scanner, ppt_parents);
+            case "comparability" -> vardef.parse_comparability(scanner);
+            case "constant" -> vardef.parse_constant(scanner);
+            case "variable" -> {
+              try {
+                vardef.checkRep(); // make sure the previous variable is ok
+              } catch (AssertionError e) {
+                decl_error(state, e);
+              }
+              vardef = new VarDefinition(state, scanner);
+              if (varmap.containsKey(vardef.name)) {
+                decl_error(state, "var %s declared twice", vardef.name);
+              }
+              if (var_included(vardef.name)) {
+                varmap.put(vardef.name, vardef);
+              }
             }
-            vardef = new VarDefinition(state, scanner);
-            if (varmap.containsKey(vardef.name)) {
-              decl_error(state, "var %s declared twice", vardef.name);
-            }
-            if (var_included(vardef.name)) {
-              varmap.put(vardef.name, vardef);
-            }
-          } else if (record == "min-value") { // interned
-            vardef.parse_min_value(scanner);
-          } else if (record == "max-value") { // interned
-            vardef.parse_max_value(scanner);
-          } else if (record == "min-length") { // interned
-            vardef.parse_min_length(scanner);
-          } else if (record == "max-length") { // interned
-            vardef.parse_max_length(scanner);
-          } else if (record == "valid-values") { // interned
-            vardef.parse_valid_values(scanner);
-          } else {
-            decl_error(state, "Unexpected variable item '%s' found", record);
+            case "min-value" -> vardef.parse_min_value(scanner);
+            case "max-value" -> vardef.parse_max_value(scanner);
+            case "min-length" -> vardef.parse_min_length(scanner);
+            case "max-length" -> vardef.parse_max_length(scanner);
+            case "valid-values" -> vardef.parse_valid_values(scanner);
+            default -> decl_error(state, "Unexpected variable item '%s' found", record);
           }
         }
       }
@@ -2478,35 +2462,34 @@ public final class FileIO {
         break;
       }
       switch (orig.charAt(this_esc + 1)) {
-        case 'n':
+        case 'n' -> {
           sb.append(orig.substring(post_esc, this_esc));
           sb.append('\n'); // not lineSep
           post_esc = this_esc + 2;
-          break;
-        case 'r':
+        }
+        case 'r' -> {
           sb.append(orig.substring(post_esc, this_esc));
           sb.append('\r');
           post_esc = this_esc + 2;
-          break;
-        case '_':
+        }
+        case '_' -> {
           sb.append(orig.substring(post_esc, this_esc));
           sb.append(' ');
           post_esc = this_esc + 2;
-          break;
-        case '\\':
+        }
+        case '\\' -> {
           // This is not in the default case because the search would find the quoted backslash.
           // This code puts just one of the two backslashes in the output.
           sb.append(orig.substring(post_esc, this_esc + 1));
           post_esc = this_esc + 2;
-          break;
-
-        default:
+        }
+        default -> {
           // In the default case, retain the character following the
           // backslash, but discard the backslash itself.  "\*" is just
           // a one-character string.
           sb.append(orig.substring(post_esc, this_esc));
           post_esc = this_esc + 1;
-          break;
+        }
       }
       this_esc = orig.indexOf('\\', post_esc);
     }
@@ -2863,8 +2846,8 @@ public final class FileIO {
       max_value = null;
       if (static_constant_value != null) {
         String value_rep =
-            (static_constant_value instanceof long[])
-                ? Arrays.toString((long[]) static_constant_value)
+            (static_constant_value instanceof long[] longs)
+                ? Arrays.toString(longs)
                 : static_constant_value.toString();
         @Nullable @Interned Object value = booleanValue(static_constant_value);
         if (value != static_constant_value) {

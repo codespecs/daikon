@@ -271,26 +271,31 @@ public class DeclReader {
         if (forRewriting) {
           lines.add(record);
         }
-        if (keyword.equals("dec-type")) {
-          if (tokens.length < 2) {
-            reportFileError(decl_file, "\"dec-type\" not followed by a type");
+        switch (keyword) {
+          case "dec-type" -> {
+            if (tokens.length < 2) {
+              reportFileError(decl_file, "\"dec-type\" not followed by a type");
+            }
+            type = recordValue(tokens);
           }
-          type = recordValue(tokens);
-        } else if (keyword.equals("rep-type")) {
-          if (tokens.length < 2) {
-            reportFileError(decl_file, "\"rep-type\" not followed by a type");
+          case "rep-type" -> {
+            if (tokens.length < 2) {
+              reportFileError(decl_file, "\"rep-type\" not followed by a type");
+            }
+            rep_type = recordValue(tokens);
           }
-          rep_type = recordValue(tokens);
-        } else if (keyword.equals("comparability")) {
-          if (forRewriting && comparability != null) {
-            reportFileError(decl_file, "Multiple comparability records for variable " + varName);
-          }
-          if (forRewriting ? tokens.length != 2 : tokens.length < 2) {
-            reportFileError(decl_file, "Malformed comparability record \"" + record.trim() + "\"");
-          }
-          comparability = tokens[1];
-          if (forRewriting) {
-            comparabilityLineIndex = lines.size() - 1;
+          case "comparability" -> {
+            if (forRewriting && comparability != null) {
+              reportFileError(decl_file, "Multiple comparability records for variable " + varName);
+            }
+            if (forRewriting ? tokens.length != 2 : tokens.length < 2) {
+              reportFileError(
+                  decl_file, "Malformed comparability record \"" + record.trim() + "\"");
+            }
+            comparability = tokens[1];
+            if (forRewriting) {
+              comparabilityLineIndex = lines.size() - 1;
+            }
           }
         }
         // All other record types (such as flags and enclosing-var) are not parsed, because no
@@ -494,38 +499,42 @@ public class DeclReader {
           if (forRewriting && !seenHeaderKeywords.add(keyword)) {
             reportFileError(decl_file, "Multiple \"" + keyword + "\" records");
           }
-          if (keyword.equals("decl-version")) {
-            if (forRewriting && !record.equals("decl-version 2.0")) {
-              reportFileError(decl_file, "Unsupported \"" + record + "\"");
-            }
-            seenVersion2 = true;
-          } else if (keyword.equals("var-comparability")) {
-            String[] tokens = tokenize(line);
-            comparabilityNone = tokens.length >= 2 && tokens[1].equals("none");
-          } else if (keyword.equals("ListImplementors")) {
-            // The names of the classes follow, one per line, up to a blank line.
-            List<String> lines = new ArrayList<>();
-            lines.add(record);
-            for (String className = decl_file.readLine();
-                className != null && !className.trim().isEmpty();
-                className = decl_file.readLine()) {
-              // A line that is exactly "ppt" is a class name in the unnamed package, not the start
-              // of a declaration, which requires a program point name.
-              if (startsBlock(firstToken(className)) && !className.trim().equals("ppt")) {
-                // The blank line that ends the list is missing.
-                if (forRewriting) {
-                  reportFileError(
-                      decl_file,
-                      "Expected a class name or a blank line after \"ListImplementors\", found \""
-                          + className.trim()
-                          + "\"");
-                }
-                decl_file.putback(className);
-                break;
+          switch (keyword) {
+            case "decl-version" -> {
+              if (forRewriting && !record.equals("decl-version 2.0")) {
+                reportFileError(decl_file, "Unsupported \"" + record + "\"");
               }
-              lines.add(className.trim());
+              seenVersion2 = true;
             }
-            record = String.join(System.lineSeparator(), lines);
+            case "var-comparability" -> {
+              String[] tokens = tokenize(line);
+              comparabilityNone = tokens.length >= 2 && tokens[1].equals("none");
+            }
+            case "ListImplementors" -> {
+              // The names of the classes follow, one per line, up to a blank line.
+              List<String> lines = new ArrayList<>();
+              lines.add(record);
+              for (String className = decl_file.readLine();
+                  className != null && !className.trim().isEmpty();
+                  className = decl_file.readLine()) {
+                // A line that is exactly "ppt" is a class name in the unnamed package, not the
+                // start of a declaration, which requires a program point name.
+                if (startsBlock(firstToken(className)) && !className.trim().equals("ppt")) {
+                  // The blank line that ends the list is missing.
+                  if (forRewriting) {
+                    reportFileError(
+                        decl_file,
+                        "Expected a class name or a blank line after \"ListImplementors\", found \""
+                            + className.trim()
+                            + "\"");
+                  }
+                  decl_file.putback(className);
+                  break;
+                }
+                lines.add(className.trim());
+              }
+              record = String.join(System.lineSeparator(), lines);
+            }
           }
           header.add(record);
         } else {

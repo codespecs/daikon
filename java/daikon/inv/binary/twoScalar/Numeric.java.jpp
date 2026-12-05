@@ -160,7 +160,6 @@
 package daikon.inv.binary.PACKAGE;
 
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.signature.qual.ClassGetName;
 import org.checkerframework.dataflow.qual.Pure;
@@ -399,15 +398,12 @@ public abstract class CLASSNAME extends SUPERCLASS {
     VarInfo v2 = var2(vis);
 
     // Make sure each var is a sequence subsequence
-    if (!v1.isDerived() || !(v1.derived instanceof SEQ_SUBSEQUENCE)) {
+    if (!v1.isDerived() || !(v1.derived instanceof SEQ_SUBSEQUENCE der1)) {
       return null;
     }
-    if (!v2.isDerived() || !(v2.derived instanceof SEQ_SUBSEQUENCE)) {
+    if (!v2.isDerived() || !(v2.derived instanceof SEQ_SUBSEQUENCE der2)) {
       return null;
     }
-
-    @NonNull SEQ_SUBSEQUENCE der1 = (SEQ_SUBSEQUENCE) v1.derived;
-    @NonNull SEQ_SUBSEQUENCE der2 = (SEQ_SUBSEQUENCE) v2.derived;
 
     // Both of the indices must be either from the start or up to the end.
     // It is not necessary to check that they match in any other way since
@@ -440,15 +436,12 @@ public abstract class CLASSNAME extends SUPERCLASS {
     VarInfo v2 = var2(vis);
 
     // Make sure each var is a sequence subscript
-    if (!v1.isDerived() || !(v1.derived instanceof SEQ_SUBSCRIPT)) {
+    if (!v1.isDerived() || !(v1.derived instanceof SEQ_SUBSCRIPT der1)) {
       return null;
     }
-    if (!v2.isDerived() || !(v2.derived instanceof SEQ_SUBSCRIPT)) {
+    if (!v2.isDerived() || !(v2.derived instanceof SEQ_SUBSCRIPT der2)) {
       return null;
     }
-
-    @NonNull SEQ_SUBSCRIPT der1 = (SEQ_SUBSCRIPT) v1.derived;
-    @NonNull SEQ_SUBSCRIPT der2 = (SEQ_SUBSCRIPT) v2.derived;
 
     // Make sure the shifts match
     if (der1.index_shift != der2.index_shift) {
@@ -607,8 +600,7 @@ public abstract class CLASSNAME extends SUPERCLASS {
 
     if (v.derived == null) {
       return v.sequenceSize();
-    } else if (v.derived instanceof SEQ_SUBSEQUENCE) {
-      SEQ_SUBSEQUENCE ss = (SEQ_SUBSEQUENCE) v.derived;
+    } else if (v.derived instanceof SEQ_SUBSEQUENCE ss) {
       if (ss.from_start && (ss.index_shift == -1)) {
         return ss.sclvar();
       }

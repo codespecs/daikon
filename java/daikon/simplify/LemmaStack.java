@@ -546,7 +546,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
       if (problems.isEmpty()) {
         throw new SimplifyError("Minimization failed");
       }
-      Lemma bad = problems.get(problems.size() - 1);
+      Lemma bad = problems.getLast();
       removeLemma(bad);
       System.err.print("x");
     } while (checkForContradiction() == 'T');

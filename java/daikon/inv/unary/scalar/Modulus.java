@@ -288,7 +288,7 @@ public class Modulus extends SingleScalar {
     // invariant over x.  JHP: This should really find the invariant rather
     // than presuming it is true.
     VarInfo x = vis[0];
-    if ((x.derived instanceof SequenceLength) && (((SequenceLength) x.derived).shift != 0)) {
+    if ((x.derived instanceof SequenceLength sl) && (sl.shift != 0)) {
       return new DiscardInfo(
           this,
           DiscardCode.obvious,

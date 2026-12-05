@@ -698,33 +698,18 @@ public final class CLASSNAME implements Serializable, Cloneable {
    */
   private boolean try_points_linear(double x, double y, double z) {
 
-    switch(line_flag) {
-    case XY_CONSTANT:
-      return EQUAL(coefficients[0], x) && EQUAL(coefficients[1], y);
-
-    case XZ_CONSTANT:
-      return EQUAL(coefficients[0], x) && EQUAL(coefficients[1], z);
-
-    case YZ_CONSTANT:
-      return EQUAL(coefficients[0], y) && EQUAL(coefficients[1], z);
-
-    case X_CONSTANT:
-      return EQUAL(coefficients[0], x) && EQUAL(z, coefficients[1] * y + coefficients[2]);
-
-    case Y_CONSTANT:
-      return EQUAL(coefficients[0], y) && EQUAL(z, coefficients[1] * x + coefficients[2]);
-
-    case Z_CONSTANT:
-      return EQUAL(coefficients[0], z) && EQUAL(y, coefficients[1] * x + coefficients[2]);
-
-    case NO_CONSTANT_VARIABLES:
-      return EQUAL(y, coefficients[0] * x + coefficients[1]) && EQUAL(z, coefficients[2] * x + coefficients[3]);
-
-    // error if the code gets here because that means, we are trying to fit the points to a linear
-    // when the points already form a plane
-    default:
-      throw new RuntimeException("try_points_linear called when points already form a plane (line_flag = NO_LINE)");
-    }
+    return switch (line_flag) {
+      case XY_CONSTANT -> EQUAL(coefficients[0], x) && EQUAL(coefficients[1], y);
+      case XZ_CONSTANT -> EQUAL(coefficients[0], x) && EQUAL(coefficients[1], z);
+      case YZ_CONSTANT -> EQUAL(coefficients[0], y) && EQUAL(coefficients[1], z);
+      case X_CONSTANT -> EQUAL(coefficients[0], x) && EQUAL(z, coefficients[1] * y + coefficients[2]);
+      case Y_CONSTANT -> EQUAL(coefficients[0], y) && EQUAL(z, coefficients[1] * x + coefficients[2]);
+      case Z_CONSTANT -> EQUAL(coefficients[0], z) && EQUAL(y, coefficients[1] * x + coefficients[2]);
+      case NO_CONSTANT_VARIABLES -> EQUAL(y, coefficients[0] * x + coefficients[1]) && EQUAL(z, coefficients[2] * x + coefficients[3]);
+      // error if the code gets here because that means, we are trying to fit the points to a linear
+      // when the points already form a plane
+      default -> throw new RuntimeException("try_points_linear called when points already form a plane (line_flag = NO_LINE)");
+    };
   }
 
   /**
@@ -1254,10 +1239,6 @@ public final class CLASSNAME implements Serializable, Cloneable {
       return wrapper.format_too_few_samples(format, null);
     }
 
-    if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify(vix, viy, viz, a, b, c, d);
-    }
-
     if ((format.isJavaFamily())) {
       #if defined(TYPEDOUBLE)
         return
@@ -1279,19 +1260,19 @@ public final class CLASSNAME implements Serializable, Cloneable {
       #endif
       }
 
-    if ((format == OutputFormat.DAIKON)
-        || (format == OutputFormat.ESCJAVA)
-        || (format == OutputFormat.CSHARPCONTRACT)) {
+    return switch (format) {
+      case SIMPLIFY -> format_simplify(vix, viy, viz, a, b, c, d);
+      case DAIKON, ESCJAVA, CSHARPCONTRACT -> {
         String eq = " == ";
-        return formatTerm(a, vix, true)
+        yield formatTerm(a, vix, true)
           + formatTerm(b, viy, (a == 0))
           + formatTerm(c, viz, (a == 0) && (b == 0))
           + formatTerm(d, null, (a == 0) && (b == 0) && (c == 0))
           + eq + "0";
       }
-
-    throw new Error("unrecognized output format " + format);
-    // return null;
+      default -> throw new Error("unrecognized output format " + format);
+      // return null;
+    };
   }
 
   public static String format_simplify(String vix, String viy, String viz,

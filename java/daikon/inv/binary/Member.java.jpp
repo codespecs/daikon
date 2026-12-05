@@ -191,9 +191,8 @@ public final class CLASSNAME extends SEQUENCESCALAR {
       VarInfo seq_right_index = null;
       int seq_left_shift = 0;
       int seq_right_shift = 0;
-      if (seqvar.derived instanceof SEQ_SUBSEQUENCE) {
+      if (seqvar.derived instanceof SEQ_SUBSEQUENCE seqsss) {
         // the sequence is B[0..J-1] or similar.  Get information about it.
-        SEQ_SUBSEQUENCE seqsss = (SEQ_SUBSEQUENCE) seqvar.derived;
         if (seqsss.from_start) {
           seq_right_index = seqsss.sclvar();
           seq_right_shift = seqsss.index_shift;
@@ -201,9 +200,8 @@ public final class CLASSNAME extends SEQUENCESCALAR {
           seq_left_index = seqsss.sclvar();
           seq_left_shift = seqsss.index_shift;
         }
-      } else if (seqvar.derived instanceof ARBITRARYSUBSEQUENCE) {
+      } else if (seqvar.derived instanceof ARBITRARYSUBSEQUENCE ssass) {
         // the sequence is B[I+1..J] or similar
-        ARBITRARYSUBSEQUENCE ssass = (ARBITRARYSUBSEQUENCE) seqvar.derived;
         seq_left_index = ssass.startvar();
         seq_left_shift = (ssass.left_closed ? 0 : 1);
         seq_right_index = ssass.endvar();
@@ -213,9 +211,8 @@ public final class CLASSNAME extends SEQUENCESCALAR {
       }
 
       // if the scalar is a a subscript (b[i])
-      if (sclvar.derived instanceof SEQ_SUBSCRIPT) {
+      if (sclvar.derived instanceof SEQ_SUBSCRIPT sclsss) {
 
-        SEQ_SUBSCRIPT sclsss = (SEQ_SUBSCRIPT) sclvar.derived;
         VarInfo scl_index = sclsss.sclvar(); // "I" in "B[I]"
         int scl_shift = sclsss.index_shift;
 
@@ -244,10 +241,9 @@ public final class CLASSNAME extends SEQUENCESCALAR {
         }
 
       // else if the scalar is a specific positional element (eg, b[0])
-      } else if (sclvar.derived instanceof SEQUENCEINITIAL) {
+      } else if (sclvar.derived instanceof SEQUENCEINITIAL sclse) {
 
         // isObviousImplied: B[0] in B[0..J]; also B[-1] in B[J..]
-        SEQUENCEINITIAL sclse = (SEQUENCEINITIAL) sclvar.derived;
         int scl_index = sclse.index;
         if (((scl_index == 0) && seq_left_index == null)
             || ((scl_index == -1) && seq_right_index == null))
@@ -281,19 +277,15 @@ public final class CLASSNAME extends SEQUENCESCALAR {
       return format_java_family(format);
     }
 
-    if (format == OutputFormat.DAIKON) {
-      return format_daikon();
+    return switch (format) {
+      case DAIKON -> format_daikon();
 #ifdef IS_SCALAR
-    } else if (format == OutputFormat.SIMPLIFY) {
-      return format_simplify();
+      case SIMPLIFY -> format_simplify();
 #endif
-    } else if (format == OutputFormat.ESCJAVA) {
-      return format_esc();
-    } else if (format == OutputFormat.CSHARPCONTRACT) {
-      return format_csharp_contract();
-    } else {
-      return format_unimplemented(format);
-    }
+      case ESCJAVA -> format_esc();
+      case CSHARPCONTRACT -> format_csharp_contract();
+      default -> format_unimplemented(format);
+    };
   }
 
   public String format_daikon(@GuardSatisfied CLASSNAME this) {
@@ -449,10 +441,9 @@ public final class CLASSNAME extends SEQUENCESCALAR {
     if (scl_var.derived == null) {
       return null;
     }
-    if (!(scl_var.derived instanceof SEQ_SUBSCRIPT)) {
+    if (!(scl_var.derived instanceof SEQ_SUBSCRIPT sssc)) {
       return null;
     }
-    SEQ_SUBSCRIPT sssc = (SEQ_SUBSCRIPT) scl_var.derived;
     if (Debug.logOn()) {
       Debug.log(
           getClass(),
@@ -500,16 +491,14 @@ public final class CLASSNAME extends SEQUENCESCALAR {
     }
 
     // If the scalar is not SequenceScalarSubscript, there is nothing to check.
-    if (!(scl_var.derived instanceof SEQ_SUBSCRIPT)) {
+    if (!(scl_var.derived instanceof SEQ_SUBSCRIPT sssc)) {
       return null;
     }
-    SEQ_SUBSCRIPT sssc = (SEQ_SUBSCRIPT) scl_var.derived;
 
     // If the sequence is not SequenceScalarSubsequence, nothing to check
-    if (!(seq_var.derived instanceof SEQ_SUBSEQUENCE)) {
+    if (!(seq_var.derived instanceof SEQ_SUBSEQUENCE ssss)) {
       return null;
     }
-    SEQ_SUBSEQUENCE ssss = (SEQ_SUBSEQUENCE) seq_var.derived;
 
     // Both variables must be derived from equal sequences
     if (!ppt.parent.is_equal(sssc.seqvar(), ssss.seqvar())) {

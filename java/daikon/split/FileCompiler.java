@@ -162,20 +162,20 @@ public final class FileCompiler {
       // Even a successful recompilation may report new warnings:  after a syntax error, javac
       // does not run the later phases that report warnings such as unchecked conversions.
       String output = withoutCommonPrefix(compile_errors, result);
-      if (!result.failed) {
+      if (!result.failed()) {
         compile_errors = appendWithLineSeparator(compile_errors, output);
         break;
       }
       // javac writes its diagnostics to standard error, so only standard error is searched for the
       // names of files with errors.
-      Set<String> errorFiles = filesWithErrors(result.stderr);
+      Set<String> errorFiles = filesWithErrors(result.stderr());
       List<String> retry = filesToRetry(candidates, errorFiles);
       if (retry.size() == candidates.size()) {
         // No progress:  no file was compiled, and the output did not identify any file that has
         // errors (perhaps the compiler is not javac).  Compile each file on its own, unless the
         // error is not about any one file, in which case it would recur for every file.
         if (candidates.size() > 1
-            && !javac_file_independent_error_pattern.matcher(result.stderr).find()) {
+            && !javac_file_independent_error_pattern.matcher(result.stderr()).find()) {
           // The compilation of each file on its own reports that file's errors, so discard
           // output, which would duplicate them.
           for (String sourceFileName : candidates) {
@@ -245,29 +245,14 @@ public final class FileCompiler {
     return text + addition;
   }
 
-  /** The result of running the compiler once. */
-  private static final class CompileResult {
-    /** True if the compiler exited with a failure status. */
-    final boolean failed;
-
-    /** The standard error of the compiler. */
-    final String stderr;
-
-    /** The standard output of the compiler. */
-    final String stdout;
-
-    /**
-     * Creates a new CompileResult.
-     *
-     * @param failed true if the compiler exited with a failure status
-     * @param stderr the standard error of the compiler
-     * @param stdout the standard output of the compiler
-     */
-    CompileResult(boolean failed, String stderr, String stdout) {
-      this.failed = failed;
-      this.stderr = stderr;
-      this.stdout = stdout;
-    }
+  /**
+   * The result of running the compiler once.
+   *
+   * @param failed true if the compiler exited with a failure status
+   * @param stderr the standard error of the compiler
+   * @param stdout the standard output of the compiler
+   */
+  private record CompileResult(boolean failed, String stderr, String stdout) {
 
     /**
      * Returns the error output of the compiler. Some compilers write diagnostics to standard output

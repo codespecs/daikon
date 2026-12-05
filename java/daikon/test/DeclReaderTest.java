@@ -249,7 +249,7 @@ public class DeclReaderTest {
   public void testMissingBlankLineBetweenPpts() {
     List<String> lines = new ArrayList<>(HEADER);
     lines.addAll(namedPpt("C.m():::ENTER"));
-    lines.remove(lines.size() - 1);
+    lines.removeLast();
     lines.addAll(namedPpt("C.m():::EXIT1", "1"));
     assertThrows(Daikon.UserError.class, () -> parse(lines));
   }
@@ -273,7 +273,7 @@ public class DeclReaderTest {
   @Test
   public void testPptRecordInVariable() {
     List<String> lines = new ArrayList<>(file(ppt("1")));
-    lines.remove(lines.size() - 1);
+    lines.removeLast();
     lines.addAll(namedPpt("C.m():::EXIT1", "1"));
     assertThrows(Daikon.UserError.class, () -> parse(lines));
   }
@@ -317,7 +317,7 @@ public class DeclReaderTest {
     assertEquals("1", nnComparability(reader, "a"));
     assertEquals(
         String.join(System.lineSeparator(), "ListImplementors", "java.util.List"),
-        reader.header.get(reader.header.size() - 1));
+        reader.header.getLast());
     assertThrows(Daikon.UserError.class, () -> parse(lines, true));
   }
 
@@ -332,9 +332,9 @@ public class DeclReaderTest {
             System.lineSeparator(), "ListImplementors", "java.util.List", "ppt", "java.util.Map");
     DeclReader ordinary = parse(lines);
     assertEquals("1", nnComparability(ordinary, "a"));
-    assertEquals(expected, ordinary.header.get(ordinary.header.size() - 1));
+    assertEquals(expected, ordinary.header.getLast());
     DeclReader rewriting = parse(lines, true);
     assertEquals("1", nnComparability(rewriting, "a"));
-    assertEquals(expected, rewriting.header.get(rewriting.header.size() - 1));
+    assertEquals(expected, rewriting.header.getLast());
   }
 }

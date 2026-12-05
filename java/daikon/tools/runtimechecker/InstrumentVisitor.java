@@ -208,8 +208,7 @@ public class InstrumentVisitor extends DepthFirstVisitor {
     // add method to check object and class invariants.
 
     // just skip anonymous classes for now, hard to get a name for them without a decl node...
-    if ((clazz.getParent() instanceof ClassOrInterfaceDeclaration)) {
-      ClassOrInterfaceDeclaration ucd = (ClassOrInterfaceDeclaration) clazz.getParent();
+    if ((clazz.getParent() instanceof ClassOrInterfaceDeclaration ucd)) {
       String classname = Ast.getClassName(ucd);
       ClassOrInterfaceBodyDeclaration objInvDecl =
           checkObjectInvariants_instrumentDeclaration(classname);
@@ -626,8 +625,8 @@ public class InstrumentVisitor extends DepthFirstVisitor {
 
     for (InvProp ip : ips) {
 
-      Invariant inv = ip.invariant;
-      Property property = ip.property;
+      Invariant inv = ip.invariant();
+      Property property = ip.property();
 
       assert property.xmlString().equals(toProperty(inv).xmlString());
 
@@ -1157,16 +1156,13 @@ public class InstrumentVisitor extends DepthFirstVisitor {
     }
   }
 
-  /** A pair consisting of an Invariant and its corresponding Property. */
-  static class InvProp {
-    InvProp(Invariant inv, Property p) {
-      this.invariant = inv;
-      this.property = p;
-    }
-
-    Invariant invariant;
-    Property property;
-  }
+  /**
+   * A pair consisting of an Invariant and its corresponding Property.
+   *
+   * @param invariant an invariant
+   * @param property the property that corresponds to {@code invariant}
+   */
+  record InvProp(Invariant invariant, Property property) {}
 
   /**
    * Returns the invariants (and their properties) that have confidence values at or above

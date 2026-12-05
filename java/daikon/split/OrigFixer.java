@@ -91,12 +91,12 @@ class OrigFixer extends DepthFirstVisitor {
    */
   @Pure
   private boolean isOrig(PrimaryExpression n) {
-    return ((n.f0.f0.choice instanceof Name)
-        && ((Name) n.f0.f0.choice).f0.tokenImage.equals("orig")
-        && !((Name) n.f0.f0.choice).f1.present()
+    return ((n.f0.f0.choice instanceof Name name)
+        && name.f0.tokenImage.equals("orig")
+        && !name.f1.present()
         && (n.f1.size() > 0)
-        && (n.f1.elementAt(0) instanceof PrimarySuffix)
-        && (((PrimarySuffix) n.f1.elementAt(0)).f0.choice instanceof Arguments));
+        && (n.f1.elementAt(0) instanceof PrimarySuffix suffix)
+        && (suffix.f0.choice instanceof Arguments));
   }
 
   /**
