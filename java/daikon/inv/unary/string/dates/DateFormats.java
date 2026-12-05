@@ -1,13 +1,15 @@
 package daikon.inv.unary.string.dates;
 
+import java.text.ParsePosition;
 import java.time.DateTimeException;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.ResolverStyle;
 import java.time.format.SignStyle;
 import java.time.temporal.ChronoField;
+import java.time.temporal.TemporalAccessor;
 import java.util.Locale;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 
 /** Formatters, and related helper methods, used by the date and time invariants. */
@@ -23,18 +25,6 @@ public final class DateFormats {
 
   /** The latest year of a date that {@link #isDate} accepts. */
   static final int MAX_YEAR = 2050;
-
-  /**
-   * Returns a formatter for {@code pattern} that rejects a nonexistent date or time, such as
-   * February 30 or 24:00.
-   *
-   * @param pattern a pattern for {@link DateTimeFormatter#ofPattern(String)}, such as "dd/MM/uuuu"
-   * @return a strict formatter for {@code pattern}
-   */
-  static DateTimeFormatter strict(String pattern) {
-    return DateTimeFormatter.ofPattern(pattern, Locale.ROOT)
-        .withResolverStyle(ResolverStyle.STRICT);
-  }
 
   /**
    * Returns a formatter for {@code pattern} that rejects a nonexistent date, such as February 30,
@@ -84,39 +74,62 @@ public final class DateFormats {
   }
 
   /**
-   * Returns true if {@code formatter} parses {@code s}, and {@code s} is a date or time that
-   * exists.
+   * Returns the date or time that {@code formatter} parses from all of {@code s}, or null if {@code
+   * formatter} does not parse all of {@code s} or if {@code s} is a date or time that does not
+   * exist.
    *
    * @param s a string, such as "9:05"
-   * @param formatter a strict formatter, such as one that {@link #strict} returns
-   * @return true if {@code formatter} parses {@code s}
+   * @param formatter a strict formatter, such as one that {@link #strict(DateTimeFormatterBuilder)}
+   *     returns
+   * @return the date or time that {@code formatter} parses from {@code s}, or null
    */
   @Pure
-  static boolean parses(String s, DateTimeFormatter formatter) {
+  private static @Nullable TemporalAccessor parse(String s, DateTimeFormatter formatter) {
+    // Unlike DateTimeFormatter.parse, parseUnresolved reports a syntax error without throwing an
+    // exception.  Most strings that a formatter does not parse have a syntax error, and throwing an
+    // exception for each of them would be slow.
+    ParsePosition position = new ParsePosition(0);
+    if (formatter.parseUnresolved(s, position) == null || position.getIndex() != s.length()) {
+      return null;
+    }
     try {
-      formatter.parse(s);
-      return true;
+      // Reject a nonexistent date or time, such as February 30 or 24:00.
+      return formatter.parse(s);
     } catch (DateTimeException e) {
-      return false;
+      return null;
     }
   }
 
   /**
-   * Returns true if one of {@code formatters} parses {@code s} to a date that exists, in a year
-   * from 1900 to 2050.
+   * Returns true if {@code formatter} parses {@code s}, and {@code s} is a date or time that
+   * exists.
+   *
+   * @param s a string, such as "9:05"
+   * @param formatter a strict formatter, such as one that {@link #strict(DateTimeFormatterBuilder)}
+   *     returns
+   * @return true if {@code formatter} parses {@code s}
+   */
+  @Pure
+  static boolean parses(String s, DateTimeFormatter formatter) {
+    return parse(s, formatter) != null;
+  }
+
+  /**
+   * Returns true if one of {@code formatters} parses {@code s} to a date (possibly with a time)
+   * that exists, in a year from 1900 to 2050.
    *
    * @param s a string, such as "25.01.2019"
-   * @param formatters strict formatters, such as ones that {@link #strict} returns
+   * @param formatters strict formatters, such as ones that {@link #strictDate} returns; each one
+   *     parses a year
    * @return true if one of {@code formatters} parses {@code s} to a date from 1900 to 2050
    */
   @Pure
   static boolean isDate(String s, DateTimeFormatter... formatters) {
     for (DateTimeFormatter formatter : formatters) {
-      try {
-        int year = LocalDate.parse(s, formatter).getYear();
+      TemporalAccessor date = parse(s, formatter);
+      if (date != null) {
+        int year = date.get(ChronoField.YEAR);
         return MIN_YEAR <= year && year <= MAX_YEAR;
-      } catch (DateTimeException e) {
-        // Try the next formatter.
       }
     }
     return false;

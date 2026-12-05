@@ -1,12 +1,15 @@
 package daikon.inv.unary.string.dates;
 
 import daikon.PptSlice;
+import daikon.Quant;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoField;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNullIf;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
@@ -109,5 +112,20 @@ public class IsTimeOfDayWithSeconds extends SingleStringMatches {
   @Pure
   public static boolean isValid(String v) {
     return DateFormats.parses(v, FORMAT);
+  }
+
+  /**
+   * Returns true if every non-null element of {@code seq} is a time of day with seconds, as defined
+   * by {@link IsTimeOfDayWithSeconds}. Null elements are ignored.
+   *
+   * @param seq a sequence, such as {"9:05:00", null}; its type is {@code Object[]} so that it can
+   *     be the result of {@link Quant#collectObject(Object, String)}
+   * @return true if {@code seq} is non-null and every non-null element of {@code seq} is a time of
+   *     day with seconds
+   */
+  @EnsuresNonNullIf(result = true, expression = "#1")
+  @Pure
+  public static boolean eltsAreValid(@Nullable Object @Nullable [] seq) {
+    return Quant.eltsSatisfy(seq, IsTimeOfDayWithSeconds::isValid);
   }
 }

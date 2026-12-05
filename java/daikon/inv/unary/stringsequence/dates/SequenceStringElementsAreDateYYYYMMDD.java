@@ -73,11 +73,26 @@ public class SequenceStringElementsAreDateYYYYMMDD extends SingleStringSequenceE
   @Override
   public String format_using(
       @GuardSatisfied SequenceStringElementsAreDateYYYYMMDD this, OutputFormat format) {
-    if (format != OutputFormat.DAIKON) {
-      return format_unimplemented(format);
+    switch (format) {
+      case CSHARPCONTRACT:
+        // C# could use DateTime.TryParseExact; this is not yet done.
+        return format_unimplemented(format);
+      case ESCJAVA:
+      case SIMPLIFY:
+        // ESC/Java and Simplify cannot reason about string contents.
+        return format_unimplemented(format);
+      case DAIKON:
+        return "All the elements of "
+            + var().name()
+            + " are dates in YYYY-MM-DD format (separator: -, /, ., or none)";
+      case DBCJAVA:
+      case JAVA:
+      case JML:
+        return "daikon.inv.unary.string.dates.IsDateYYYYMMDD.eltsAreValid("
+            + var().name_using(format)
+            + ")";
+      default:
+        throw new Error("non-exhaustive switch: " + format);
     }
-    return "All the elements of "
-        + var().name()
-        + " are dates in YYYY-MM-DD format (separator: -, /, ., or none)";
   }
 }

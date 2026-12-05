@@ -1,11 +1,14 @@
 package daikon.inv.unary.string.dates;
 
 import daikon.PptSlice;
+import daikon.Quant;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import daikon.inv.unary.string.SingleStringMatches;
 import java.time.format.DateTimeFormatter;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNullIf;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
@@ -112,5 +115,20 @@ public class IsDateDDMMYYYY extends SingleStringMatches {
   @Pure
   public static boolean isValid(String v) {
     return DateFormats.isDate(v, FORMATS);
+  }
+
+  /**
+   * Returns true if every non-null element of {@code seq} is a date in DD/MM/YYYY format, as
+   * defined by {@link IsDateDDMMYYYY}. Null elements are ignored.
+   *
+   * @param seq a sequence, such as {"25/01/2019", null}; its type is {@code Object[]} so that it
+   *     can be the result of {@link Quant#collectObject(Object, String)}
+   * @return true if {@code seq} is non-null and every non-null element of {@code seq} is a date in
+   *     DD/MM/YYYY format
+   */
+  @EnsuresNonNullIf(result = true, expression = "#1")
+  @Pure
+  public static boolean eltsAreValid(@Nullable Object @Nullable [] seq) {
+    return Quant.eltsSatisfy(seq, IsDateDDMMYYYY::isValid);
   }
 }

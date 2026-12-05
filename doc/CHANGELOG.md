@@ -60,7 +60,7 @@ Daikon:
   * IsTimeOfDay
   * IsTimeOfDayWithSeconds
   * IsTimeOfDayAMPM
-  * IsTimestampYYYYMMHHThhmmssmm
+  * IsTimestampYYYYMMDDThhmmssZ
   * SequenceFixedLengthString
   * SequenceStringElementsAreUrl
   * SequenceStringElementsAreNumeric
@@ -71,7 +71,7 @@ Daikon:
   * SequenceStringElementsAreTimeOfDay
   * SequenceStringElementsAreTimeOfDayWithSeconds
   * SequenceStringElementsAreTimeOfDayAMPM
-  * SequenceStringElementsAreTimestampYYYYMMHHThhmmssmm
+  * SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ
 
 Scripts:
 
