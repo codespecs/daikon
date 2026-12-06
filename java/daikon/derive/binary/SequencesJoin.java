@@ -109,8 +109,7 @@ public final class SequencesJoin extends BinaryDerivation {
   }
 
   /**
-   * Returns element {@code i} of {@code array}, or null if the element represents a null
-   * reference.
+   * Returns element {@code i} of {@code array}, or null if the element represents a null reference.
    *
    * @param array null, or an array such as a long[], a double[], or a String[]
    * @param i an index into {@code array}
