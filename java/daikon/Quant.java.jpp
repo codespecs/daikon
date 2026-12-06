@@ -261,7 +261,7 @@ public final class Quant {
       if (elt == null) {
         continue;
       }
-      if (!(elt instanceof String) || ((String) elt).length() != length) {
+      if (!(elt instanceof String string) || string.length() != length) {
         return false;
       }
     }
