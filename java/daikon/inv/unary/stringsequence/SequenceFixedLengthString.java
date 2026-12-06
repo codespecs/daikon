@@ -41,6 +41,17 @@ public class SequenceFixedLengthString extends SingleStringSequenceFormat {
   private int samplesWithNonNullElement = 0;
 
   /**
+   * The most recent array that {@link #add_modified} found to be consistent with this invariant, or
+   * null. Arrays are interned, and {@link #elements_length} never changes once set, so a later
+   * sample that is identical to this one need not be checked again. This is only a cache, so it is
+   * not serialized.
+   */
+  private transient @Interned String @Nullable @Interned [] lastMatched = null;
+
+  /** True if {@link #lastMatched} is non-null and contains a non-null element. */
+  private transient boolean lastMatchedHasNonNullElement = false;
+
+  /**
    * Creates a new SequenceFixedLengthString.
    *
    * @param ppt a slice with the variable of interest
@@ -159,26 +170,28 @@ public class SequenceFixedLengthString extends SingleStringSequenceFormat {
 
   @Override
   public InvariantStatus add_modified(@Interned String @Interned [] a, int count) {
-    InvariantStatus status = check_modified(a, count);
-    if (status == InvariantStatus.FALSIFIED) {
-      return status;
-    }
-    Integer len = firstNonNullLength(a);
-    if (len != null) {
+    if (a != lastMatched) {
+      if (check_modified(a, count) == InvariantStatus.FALSIFIED) {
+        return InvariantStatus.FALSIFIED;
+      }
+      Integer len = firstNonNullLength(a);
       // Initialize elements_length the first time a non-null element is seen
-      if (elements_length == null) {
+      if (len != null && elements_length == null) {
         elements_length = len;
       }
+      lastMatched = a;
+      lastMatchedHasNonNullElement = (len != null);
+    }
+    if (lastMatchedHasNonNullElement) {
       samplesWithNonNullElement += count;
     }
-    return status;
+    return InvariantStatus.NO_CHANGE;
   }
 
   @Override
   public InvariantStatus add_unmodified(@Interned String @Interned [] a, int count) {
     // An unmodified sample is evidence too, just as FixedLengthString counts it via
-    // ppt.num_samples().  check_modified() does not change the state of this invariant, so
-    // checking the sample again is harmless.
+    // ppt.num_samples().  Usually `a` is lastMatched, so add_modified does not re-check it.
     return add_modified(a, count);
   }
 

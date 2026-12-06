@@ -25,29 +25,8 @@ Further documentation can be found in:
 
 Daikon requires Java 21 or later, both to build Daikon and to run it.
 
-## Version 5.9.2 (2026-12-01)
-
-This release can be built with Java 11 but subsequent releases will require Java 21.
-
 Daikon:
 
-* Daikon respects the `not_ordered`, `no_dups`, and `no_size` variable flags.
-* A `min-value` or `max-value` bound may be any value of the variable's
-  rep-type, not only an `int`.
-* New program point types `throws` and `global`.
-* Daikon classifies a program point by its declared type, not by its name.
-* Daikon infers invariants at every leaf program point, such as `:::POINT`,
-  not only at numbered exits.
-* Two variables are comparable at a program point if they are comparable at
-  any of its children.
-* Daikon and its tools no longer read or write `.decls` and `.dtrace` files
-  in the obsolete version 1 format (files that contain `decl-version 1.0`,
-  `VarComparability`, or `DECLARE` records).  Daikon also cannot read
-  `.inv` files written by earlier versions of Daikon.
-* Removed configuration option `daikon.PrintInvariants.remove_post_vars`, which
-  had an effect only for version 1 files.
-* `--ppt-select-pattern` and `--ppt-omit-pattern` apply consistently to the
-  invariants that Daikon prints, including combined exit points.
 * Daikon supports the following new invariants, over strings and sequences of
   strings; all of them are enabled by default:
   * IsUrl
@@ -73,6 +52,29 @@ Daikon:
   * SequenceStringElementsAreTimeOfDayAMPM
   * SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ
 
+## Version 5.9.2 (2026-12-01)
+
+This release can be built with Java 11 but subsequent releases will require Java 21.
+
+Daikon:
+
+* Daikon respects the `not_ordered`, `no_dups`, and `no_size` variable flags.
+* A `min-value` or `max-value` bound may be any value of the variable's
+  rep-type, not only an `int`.
+* New program point types `throws` and `global`.
+* Daikon classifies a program point by its declared type, not by its name.
+* Daikon infers invariants at every leaf program point, such as `:::POINT`,
+  not only at numbered exits.
+* Two variables are comparable at a program point if they are comparable at
+  any of its children.
+* Daikon and its tools no longer read or write `.decls` and `.dtrace` files
+  in the obsolete version 1 format (files that contain `decl-version 1.0`,
+  `VarComparability`, or `DECLARE` records).  Daikon also cannot read
+  `.inv` files written by earlier versions of Daikon.
+* Removed configuration option `daikon.PrintInvariants.remove_post_vars`, which
+  had an effect only for version 1 files.
+* `--ppt-select-pattern` and `--ppt-omit-pattern` apply consistently to the
+  invariants that Daikon prints, including combined exit points.
 Scripts:
 
 * `dtrace-diff.pl`: its .decls file argument is now optional; it is needed
