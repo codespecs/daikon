@@ -1,5 +1,6 @@
 package daikon.test;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import daikon.Daikon;
@@ -32,7 +33,8 @@ public class SequencesJoinTest {
   /**
    * The declarations of a program point {@code C.p:::POINT} whose variable {@code items} is an
    * array of objects. Each element has a {@code String} field {@code name}, an {@code int} field
-   * {@code count}, an {@code int} field {@code size}, and a {@code double} field {@code weight}.
+   * {@code count}, an {@code int} field {@code size}, a {@code double} field {@code weight}, and an
+   * {@code Item} field {@code next}.
    */
   private static final String DECLS =
       String.join(
@@ -76,6 +78,12 @@ public class SequencesJoinTest {
           "  array 1",
           "  dec-type double[]",
           "  rep-type double[]",
+          "variable items[..].next",
+          "  var-kind field next",
+          "  enclosing-var items[..]",
+          "  array 1",
+          "  dec-type Item[]",
+          "  rep-type hashcode[]",
           "");
 
   /**
@@ -150,6 +158,19 @@ public class SequencesJoinTest {
   }
 
   /**
+   * Returns the value of the {@code next} field of an element of {@code items}, as it appears in a
+   * data trace file. The value is null, which a data trace file represents as 0, exactly when the
+   * {@code name} field is null.
+   *
+   * @param j the index into {@link #COUNTS} of the element
+   * @param n a number that makes the value distinct from the other non-null values
+   * @return the value of the {@code next} field, as it appears in a data trace file
+   */
+  private static String next(int j, int n) {
+    return (j == 0) ? "0" : String.valueOf(5000 + n);
+  }
+
+  /**
    * Returns the samples of a data trace file for {@link #DECLS}. In each sample, {@code items} has
    * four elements, which come from {@link #COUNTS} and {@link #SIZES}, rotated by a different
    * amount in each sample.
@@ -164,6 +185,7 @@ public class SequencesJoinTest {
       StringBuilder counts = new StringBuilder();
       StringBuilder sizes = new StringBuilder();
       StringBuilder weights = new StringBuilder();
+      StringBuilder nexts = new StringBuilder();
       for (int i = 0; i < COUNTS.length; i++) {
         String separator = (i == 0) ? "" : " ";
         int j = (i + sample) % COUNTS.length;
@@ -172,6 +194,7 @@ public class SequencesJoinTest {
         counts.append(separator).append(COUNTS[j]);
         sizes.append(separator).append(SIZES[j]);
         weights.append(separator).append(sample + i + 0.5);
+        nexts.append(separator).append(next(j, sample + i));
       }
       sb.append(String.format("%nC.p:::POINT%n"));
       sb.append(String.format("items%n%d%n1%n", 1000 + sample));
@@ -180,6 +203,7 @@ public class SequencesJoinTest {
       sb.append(String.format("items[..].count%n[%s]%n1%n", counts));
       sb.append(String.format("items[..].size%n[%s]%n1%n", sizes));
       sb.append(String.format("items[..].weight%n[%s]%n1%n", weights));
+      sb.append(String.format("items[..].next%n[%s]%n1%n", nexts));
     }
     return sb.toString();
   }
@@ -254,7 +278,8 @@ public class SequencesJoinTest {
    * Daikon joins sequences of strings, integers, and doubles, and it detects that the join of two
    * sequences has no duplicates even when each of the two sequences has duplicates. A join element
    * is not null unless both of its elements are null, and a null element differs from an element
-   * whose hash code is 0, such as the empty string.
+   * whose hash code is 0, such as the empty string. A 0 element of a hashcode[] sequence is null,
+   * but a 0 element of an int[] sequence is not.
    */
   @Test
   public void testJoins() throws Exception {
@@ -264,5 +289,7 @@ public class SequencesJoinTest {
     assertTrue(output, lines.contains("join(items[].count,items[].weight) contains no duplicates"));
     assertTrue(output, lines.contains("join(items[].count,items[].size) contains no duplicates"));
     assertTrue(output, lines.contains("join(items[].count,items[].size) elements != null"));
+    assertTrue(output, lines.contains("join(items[].count,items[].next) elements != null"));
+    assertFalse(output, lines.contains("join(items[].name,items[].next) elements != null"));
   }
 }

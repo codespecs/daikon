@@ -68,10 +68,14 @@ public final class SequencesJoin extends BinaryDerivation {
 
     long[] result = new long[length1];
 
+    // In a hashcode[] value, a null reference is stored as 0, which is indistinguishable from a
+    // numeric 0.  Whether a 0 element is null therefore depends on the file rep type of the base.
+    boolean isHashcode1 = var1().file_rep_type.baseIsHashcode();
+    boolean isHashcode2 = var2().file_rep_type.baseIsHashcode();
+
     for (int i = 0; i < length1; i++) {
-      // Array.get boxes a primitive element, as in a long[], into a wrapper such as a Long.
-      Object e1 = (val1 == null) ? null : Array.get(val1, i);
-      Object e2 = (val2 == null) ? null : Array.get(val2, i);
+      Object e1 = element(val1, i, isHashcode1);
+      Object e2 = element(val2, i, isHashcode2);
       // The high 32 bits hold the code of e1, and the low 32 bits hold the code of e2.  Daikon
       // reads a hashcode of 0 as null, and a join element is 0 only if both elements are null.
       result[i] = ((long) elementCode(e1) << 32) | (elementCode(e2) & 0xFFFFFFFFL);
@@ -102,6 +106,28 @@ public final class SequencesJoin extends BinaryDerivation {
      */
 
     return new ValueAndModified(Intern.intern(result), mod);
+  }
+
+  /**
+   * Returns element {@code i} of {@code array}, or null if the element represents a null
+   * reference.
+   *
+   * @param array null, or an array such as a long[], a double[], or a String[]
+   * @param i an index into {@code array}
+   * @param isHashcode true if {@code array} is the value of a hashcode[] variable, in which a null
+   *     reference is stored as 0
+   * @return element {@code i} of {@code array}, boxed if it is primitive, or null if it represents
+   *     a null reference
+   */
+  private static @Nullable Object element(@Nullable Object array, int i, boolean isHashcode) {
+    if (array == null) {
+      return null;
+    }
+    if (isHashcode && ((long[]) array)[i] == 0) {
+      return null;
+    }
+    // Array.get boxes a primitive element, as in a long[], into a wrapper such as a Long.
+    return Array.get(array, i);
   }
 
   /**
