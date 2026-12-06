@@ -6,6 +6,81 @@ this != null
 agora.AgoraTest.AgoraTest():::EXIT
     Variables: this
 ===========================================================================
+agora.AgoraTest.dateDDMMYYYY(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsDateDDMMYYYY.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a date in DD/MM/YYYY format (separator: /, -, or .)
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateDDMMYYYY(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsDateDDMMYYYY.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a date in DD/MM/YYYY format (separator: /, -, or .)
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateDDMMYYYYArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateDDMMYYYY.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are dates in DD/MM/YYYY format (separator: /, -, or .)
+a.length == 0 || a.length == 2 || a.length == 3
+===========================================================================
+agora.AgoraTest.dateDDMMYYYYArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateDDMMYYYY.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are dates in DD/MM/YYYY format (separator: /, -, or .)
+===========================================================================
+agora.AgoraTest.dateMMDDYYYY(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsDateMMDDYYYY.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a date in MM/DD/YYYY format (separator: /, -, or .)
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateMMDDYYYY(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsDateMMDDYYYY.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a date in MM/DD/YYYY format (separator: /, -, or .)
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateMMDDYYYYArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateMMDDYYYY.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are dates in MM/DD/YYYY format (separator: /, -, or .)
+a.length == 0 || a.length == 2 || a.length == 3
+===========================================================================
+agora.AgoraTest.dateMMDDYYYYArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateMMDDYYYY.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are dates in MM/DD/YYYY format (separator: /, -, or .)
+===========================================================================
+agora.AgoraTest.dateYYYYMMDD(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsDateYYYYMMDD.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDD(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsDateYYYYMMDD.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a date in YYYY-MM-DD format (separator: -, /, ., or none)
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMMDD.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+a.length == 0 || a.length == 2 || a.length == 3
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMMDD.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::ENTER
     Variables: this s s.toString
 warning: method daikon.inv.unary.string.IsEmail.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is an email address
@@ -102,6 +177,94 @@ agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
       Unmodified variables: this s s.toString
 warning: method daikon.inv.unary.string.IsNumeric.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is numeric
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDay(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsTimeOfDay.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a time of day in 24-hour HH:MM format
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDay(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsTimeOfDay.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a time of day in 24-hour HH:MM format
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPM(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsTimeOfDayAMPM.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a time of day in 12-hour HH:MM AM/PM format
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPM(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsTimeOfDayAMPM.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a time of day in 12-hour HH:MM AM/PM format
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPMArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDayAMPM.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are times of day in 12-hour HH:MM AM/PM format
+a.length == 0 || a.length == 2 || a.length == 3
+===========================================================================
+agora.AgoraTest.timeOfDayAMPMArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDayAMPM.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are times of day in 12-hour HH:MM AM/PM format
+===========================================================================
+agora.AgoraTest.timeOfDayArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDay.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are times of day in 24-hour HH:MM format
+a.length == 0 || a.length == 2 || a.length == 3
+===========================================================================
+agora.AgoraTest.timeOfDayArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDay.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are times of day in 24-hour HH:MM format
+===========================================================================
+agora.AgoraTest.timeOfDayWithSeconds(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a time of day in 24-hour HH:MM:SS format
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayWithSeconds(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a time of day in 24-hour HH:MM:SS format
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayWithSecondsArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDayWithSeconds.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are times of day in 24-hour HH:MM:SS format
+a.length == 0 || a.length == 2 || a.length == 3
+===========================================================================
+agora.AgoraTest.timeOfDayWithSecondsArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimeOfDayWithSeconds.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are times of day in 24-hour HH:MM:SS format
+===========================================================================
+agora.AgoraTest.timestamp(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timestamp(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+      Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is a timestamp in YYYY-MM-DDTHH:MM:SS[.mmm]Z format
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timestampArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+\typeof(a) == \type(java.lang.String[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are timestamps in YYYY-MM-DDTHH:MM:SS[.mmm]Z format
+a.length == 0 || a.length == 2 || a.length == 3
+===========================================================================
+agora.AgoraTest.timestampArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+      Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
+warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are timestamps in YYYY-MM-DDTHH:MM:SS[.mmm]Z format
 ===========================================================================
 agora.AgoraTest.urlParameter(java.lang.String):::ENTER
     Variables: this s s.toString

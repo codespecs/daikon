@@ -6,6 +6,81 @@ this != null
 agora.AgoraTest.AgoraTest():::EXIT
     Variables: this
 ===========================================================================
+agora.AgoraTest.dateDDMMYYYY(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.dates.IsDateDDMMYYYY.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateDDMMYYYY(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.dates.IsDateDDMMYYYY.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateDDMMYYYYArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.inv.unary.string.dates.IsDateDDMMYYYY.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.size(a) == 0 || daikon.Quant.size(a) == 2 || daikon.Quant.size(a) == 3
+===========================================================================
+agora.AgoraTest.dateDDMMYYYYArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.inv.unary.string.dates.IsDateDDMMYYYY.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+===========================================================================
+agora.AgoraTest.dateMMDDYYYY(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.dates.IsDateMMDDYYYY.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateMMDDYYYY(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.dates.IsDateMMDDYYYY.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateMMDDYYYYArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.inv.unary.string.dates.IsDateMMDDYYYY.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.size(a) == 0 || daikon.Quant.size(a) == 2 || daikon.Quant.size(a) == 3
+===========================================================================
+agora.AgoraTest.dateMMDDYYYYArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.inv.unary.string.dates.IsDateMMDDYYYY.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+===========================================================================
+agora.AgoraTest.dateYYYYMMDD(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.dates.IsDateYYYYMMDD.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDD(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.dates.IsDateYYYYMMDD.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.inv.unary.string.dates.IsDateYYYYMMDD.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.size(a) == 0 || daikon.Quant.size(a) == 2 || daikon.Quant.size(a) == 3
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.inv.unary.string.dates.IsDateYYYYMMDD.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::ENTER
+    Variables: this s s.toString
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::ENTER
     Variables: this s s.toString
 daikon.inv.unary.string.IsEmail.isEmail(s.toString())
@@ -102,6 +177,94 @@ agora.AgoraTest.stringParameter2(java.lang.String):::EXIT
 s.toString().equals(\old(s.toString()))
 daikon.inv.unary.string.IsNumeric.isNumeric(s.toString())
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDay(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.dates.IsTimeOfDay.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDay(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.dates.IsTimeOfDay.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPM(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.dates.IsTimeOfDayAMPM.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPM(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.dates.IsTimeOfDayAMPM.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayAMPMArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.inv.unary.string.dates.IsTimeOfDayAMPM.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.size(a) == 0 || daikon.Quant.size(a) == 2 || daikon.Quant.size(a) == 3
+===========================================================================
+agora.AgoraTest.timeOfDayAMPMArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.inv.unary.string.dates.IsTimeOfDayAMPM.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+===========================================================================
+agora.AgoraTest.timeOfDayArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.inv.unary.string.dates.IsTimeOfDay.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.size(a) == 0 || daikon.Quant.size(a) == 2 || daikon.Quant.size(a) == 3
+===========================================================================
+agora.AgoraTest.timeOfDayArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.inv.unary.string.dates.IsTimeOfDay.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+===========================================================================
+agora.AgoraTest.timeOfDayWithSeconds(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayWithSeconds(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timeOfDayWithSecondsArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.size(a) == 0 || daikon.Quant.size(a) == 2 || daikon.Quant.size(a) == 3
+===========================================================================
+agora.AgoraTest.timeOfDayWithSecondsArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.inv.unary.string.dates.IsTimeOfDayWithSeconds.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+===========================================================================
+agora.AgoraTest.timestamp(java.lang.String):::ENTER
+    Variables: this s s.toString
+daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timestamp(java.lang.String):::EXIT
+    Variables: this s s.toString orig(this) orig(s) orig(s.toString)
+s.toString().equals(\old(s.toString()))
+daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.isValid(s.toString())
+warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
+===========================================================================
+agora.AgoraTest.timestampArray(java.lang.String[]):::ENTER
+    Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
+a.getClass().getName() == java.lang.String[].class.getName()
+daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.size(a) == 0 || daikon.Quant.size(a) == 2 || daikon.Quant.size(a) == 3
+===========================================================================
+agora.AgoraTest.timestampArray(java.lang.String[]):::EXIT
+    Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
+daikon.Quant.pairwiseEqual(a, \old(a))
+daikon.inv.unary.string.dates.IsTimestampYYYYMMDDThhmmssZ.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
 ===========================================================================
 agora.AgoraTest.urlParameter(java.lang.String):::ENTER
     Variables: this s s.toString
