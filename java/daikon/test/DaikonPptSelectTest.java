@@ -5,9 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import daikon.Daikon;
 import daikon.PrintInvariants;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -109,7 +107,7 @@ public class DaikonPptSelectTest {
             declsFile.toString(),
             dtraceFile.toString()));
 
-    return captureStdout(() -> Daikon.mainHelper(args.toArray(new String[0])));
+    return Common.captureStdout(() -> Daikon.mainHelper(args.toArray(new String[0])));
   }
 
   /**
@@ -133,37 +131,7 @@ public class DaikonPptSelectTest {
     PrintInvariants.cleanup();
     List<String> args = new ArrayList<>(Arrays.asList(options));
     args.add(invFile().toString());
-    return captureStdout(() -> PrintInvariants.mainHelper(args.toArray(new String[0])));
-  }
-
-  /** A computation that can throw an exception. */
-  @FunctionalInterface
-  private interface ThrowingRunnable {
-    /**
-     * Runs the computation.
-     *
-     * @throws Exception if the computation throws an exception
-     */
-    void run() throws Exception;
-  }
-
-  /**
-   * Runs the given computation and returns the lines that it prints to standard output.
-   *
-   * @param computation a computation
-   * @return the lines that {@code computation} prints to standard output
-   * @throws Exception if {@code computation} throws an exception
-   */
-  private static List<String> captureStdout(ThrowingRunnable computation) throws Exception {
-    PrintStream oldOut = System.out;
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    try (PrintStream newOut = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
-      System.setOut(newOut);
-      computation.run();
-    } finally {
-      System.setOut(oldOut);
-    }
-    return Arrays.asList(bytes.toString(StandardCharsets.UTF_8).split("\\R"));
+    return Common.captureStdout(() -> PrintInvariants.mainHelper(args.toArray(new String[0])));
   }
 
   /** Without a pattern, Daikon prints the combined exit point and not the numbered exit point. */

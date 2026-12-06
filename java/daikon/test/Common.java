@@ -8,11 +8,14 @@ import daikon.ProglangType;
 import daikon.VarComparabilityNone;
 import daikon.VarInfo;
 import daikon.VarInfoAux;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -113,5 +116,35 @@ public class Common {
       Daikon.ppt_max_name = oldPptMaxName;
       FileIO.dkconfig_rm_stack_dups = oldRmStackDups;
     }
+  }
+
+  /** A computation that can throw an exception. */
+  @FunctionalInterface
+  public interface ThrowingRunnable {
+    /**
+     * Runs the computation.
+     *
+     * @throws Exception if the computation throws an exception
+     */
+    void run() throws Exception;
+  }
+
+  /**
+   * Runs {@code computation} and returns the lines that it prints to standard output.
+   *
+   * @param computation a computation
+   * @return the lines that {@code computation} prints to standard output
+   * @throws Exception if {@code computation} throws an exception
+   */
+  public static List<String> captureStdout(ThrowingRunnable computation) throws Exception {
+    PrintStream oldOut = System.out;
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (PrintStream newOut = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+      System.setOut(newOut);
+      computation.run();
+    } finally {
+      System.setOut(oldOut);
+    }
+    return Arrays.asList(bytes.toString(StandardCharsets.UTF_8).split("\\R"));
   }
 }

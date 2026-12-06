@@ -17,6 +17,11 @@ import org.plumelib.util.Intern;
  * sequences and generate a hashcode of the join value. This allows us to detect uniqueness and
  * equality style invariants across the data structure rather than just one slice of it. Works for
  * number and string arrays.
+ *
+ * <p>Each join element holds a 32-bit code for each of its two elements, so two distinct elements
+ * can have the same code, as the strings "Aa" and "BB" do. Then two distinct pairs can produce
+ * equal join elements, and Daikon can fail to report an invariant, such as that the join contains
+ * no duplicates.
  */
 public final class SequencesJoin extends BinaryDerivation {
   static final long serialVersionUID = 20020122L;
@@ -138,8 +143,9 @@ public final class SequencesJoin extends BinaryDerivation {
 
   /**
    * Returns a 32-bit code for {@code element}, an element of a sequence. The code is 0 if {@code
-   * element} is null, and otherwise it is the hash code of {@code element}, XORed with {@link
-   * #HASH_MASK}, or 1 if that would be 0. Thus the code of a non-null element is never 0.
+   * element} is null, and otherwise it is the {@link #elementHash} of {@code element}, XORed with
+   * {@link #HASH_MASK}, or 1 if that would be 0. Thus the code of a non-null element is never 0.
+   * Two distinct elements can have the same code.
    *
    * @param element an element of a sequence, such as a Long, a Double, or a String, or null
    * @return a 32-bit code for {@code element}, which is 0 iff {@code element} is null
@@ -148,8 +154,29 @@ public final class SequencesJoin extends BinaryDerivation {
     if (element == null) {
       return 0;
     }
-    int code = element.hashCode() ^ HASH_MASK;
+    int code = elementHash(element) ^ HASH_MASK;
     return (code == 0) ? 1 : code;
+  }
+
+  /**
+   * Returns a 32-bit hash of {@code element}. Distinct Longs in the range of an int have distinct
+   * hashes, and the Doubles 0.0 and -0.0 have the same hash, because {@code 0.0 == -0.0}.
+   *
+   * @param element an element of a sequence, such as a Long, a Double, or a String
+   * @return a 32-bit hash of {@code element}
+   */
+  private static int elementHash(Object element) {
+    if (element instanceof Long) {
+      long value = (Long) element;
+      // Long.hashCode(value) would be the same for -1 and 0, for -2 and 1, and so on.
+      return (value == (int) value) ? (int) value : Long.hashCode(value);
+    }
+    if (element instanceof Double) {
+      double value = (Double) element;
+      // Adding 0.0 converts -0.0 to 0.0 and leaves every other value unchanged.
+      return Double.hashCode(value + 0.0);
+    }
+    return element.hashCode();
   }
 
   @Override

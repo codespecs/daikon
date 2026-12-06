@@ -8,12 +8,9 @@ import daikon.PrintInvariants;
 import daikon.config.Configuration;
 import daikon.derive.binary.SequencesJoin;
 import daikon.inv.unary.sequence.NoDuplicates;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.Arrays;
 import java.util.List;
 import org.junit.After;
 import org.junit.Before;
@@ -33,8 +30,8 @@ public class SequencesJoinTest {
   /**
    * The declarations of a program point {@code C.p:::POINT} whose variable {@code items} is an
    * array of objects. Each element has a {@code String} field {@code name}, an {@code int} field
-   * {@code count}, an {@code int} field {@code size}, a {@code double} field {@code weight}, and an
-   * {@code Item} field {@code next}.
+   * {@code count}, an {@code int} field {@code size}, {@code double} fields {@code weight} and
+   * {@code offset}, and an {@code Item} field {@code next}.
    */
   private static final String DECLS =
       String.join(
@@ -78,6 +75,12 @@ public class SequencesJoinTest {
           "  array 1",
           "  dec-type double[]",
           "  rep-type double[]",
+          "variable items[..].offset",
+          "  var-kind field offset",
+          "  enclosing-var items[..]",
+          "  array 1",
+          "  dec-type double[]",
+          "  rep-type double[]",
           "variable items[..].next",
           "  var-kind field next",
           "  enclosing-var items[..]",
@@ -87,15 +90,15 @@ public class SequencesJoinTest {
           "");
 
   /**
-   * The value of {@link PrintInvariants#dkconfig_print_all} before this test, which {@link
-   * #runDaikon} sets to true.
+   * True if {@link PrintInvariants#dkconfig_print_all} was true before this test. {@link
+   * #runDaikon} sets that option to true.
    */
   private boolean savedPrintAll;
 
-  /** The value of {@link SequencesJoin#dkconfig_enabled} before this test. */
+  /** True if {@link SequencesJoin#dkconfig_enabled} was true before this test. */
   private boolean savedSequencesJoinEnabled;
 
-  /** The value of {@link NoDuplicates#dkconfig_enabled} before this test. */
+  /** True if {@link NoDuplicates#dkconfig_enabled} was true before this test. */
   private boolean savedNoDuplicatesEnabled;
 
   /**
@@ -126,21 +129,30 @@ public class SequencesJoinTest {
   }
 
   /** The values of the {@code count} field of the elements of {@code items}. */
-  private static final int[] COUNTS = {0, 1, 0, 1};
+  private static final int[] COUNTS = {0, 1, 0, 1, -1};
 
   /**
    * The values of the {@code size} field of the elements of {@code items}. The (count, size) pairs
    * are distinct, though neither {@link #COUNTS} nor this array is. The pairs (0, 256) and (1, 0)
-   * have the same hash code if a hash function computes {@code (count << 8) + size}. Each of the
-   * values in the pair (0, 0) has hash code 0, and Daikon reads a join element of 0 as null.
+   * have the same hash code if a hash function computes {@code (count << 8) + size}. The pairs (0,
+   * 256) and (-1, 256) have the same hash code if a hash function uses {@link Long#hashCode} for
+   * each count. Each of the values in the pair (0, 0) has hash code 0, and Daikon reads a join
+   * element of 0 as null.
    */
-  private static final int[] SIZES = {256, 0, 0, 256};
+  private static final int[] SIZES = {256, 0, 0, 256, 256};
 
   /**
-   * Returns the value of the {@code name} field of an element of {@code items}, as it appears in a
-   * data trace file. The names that correspond to the two elements of {@link #COUNTS} that are 0
-   * are null and the empty string, which both have hash code 0; every other name is a distinct
-   * non-empty string.
+   * The values of the {@code offset} field of the elements of {@code items}, as they appear in a
+   * data trace file. The (count, offset) pairs (0, 0.0) and (0, -0.0) are duplicates, because
+   * {@code 0.0 == -0.0}, though 0.0 and -0.0 have different {@link Double#hashCode}s.
+   */
+  private static final String[] OFFSETS = {"0.0", "1.0", "-0.0", "2.0", "3.0"};
+
+  /**
+   * Returns the value of the {@code name} field of the element of {@code items} that corresponds to
+   * element {@code j} of {@link #COUNTS}, as it appears in a data trace file. The names that
+   * correspond to the two elements of {@link #COUNTS} that are 0 are null and the empty string,
+   * which both have hash code 0; every other name is a distinct non-empty string.
    *
    * @param j the index into {@link #COUNTS} of the element
    * @param n a number that makes the name distinct from the other non-empty names
@@ -158,9 +170,9 @@ public class SequencesJoinTest {
   }
 
   /**
-   * Returns the value of the {@code next} field of an element of {@code items}, as it appears in a
-   * data trace file. The value is null, which a data trace file represents as 0, exactly when the
-   * {@code name} field is null.
+   * Returns the value of the {@code next} field of the element of {@code items} that corresponds to
+   * element {@code j} of {@link #COUNTS}, as it appears in a data trace file. The value is null,
+   * which a data trace file represents as 0, exactly when the {@code name} field is null.
    *
    * @param j the index into {@link #COUNTS} of the element
    * @param n a number that makes the value distinct from the other non-null values
@@ -172,8 +184,9 @@ public class SequencesJoinTest {
 
   /**
    * Returns the samples of a data trace file for {@link #DECLS}. In each sample, {@code items} has
-   * four elements, which come from {@link #COUNTS} and {@link #SIZES}, rotated by a different
-   * amount in each sample.
+   * one element for each element of {@link #COUNTS}. The elements come from {@link #COUNTS}, {@link
+   * #SIZES}, and {@link #OFFSETS}, rotated by a different amount in each sample. No element of
+   * {@code items} is null.
    *
    * @return the contents of a data trace file
    */
@@ -185,15 +198,17 @@ public class SequencesJoinTest {
       StringBuilder counts = new StringBuilder();
       StringBuilder sizes = new StringBuilder();
       StringBuilder weights = new StringBuilder();
+      StringBuilder offsets = new StringBuilder();
       StringBuilder nexts = new StringBuilder();
       for (int i = 0; i < COUNTS.length; i++) {
         String separator = (i == 0) ? "" : " ";
         int j = (i + sample) % COUNTS.length;
-        hashcodes.append(separator).append(100 * sample + i);
+        hashcodes.append(separator).append(100 * sample + i + 1);
         names.append(separator).append(name(j, sample + i));
         counts.append(separator).append(COUNTS[j]);
         sizes.append(separator).append(SIZES[j]);
         weights.append(separator).append(sample + i + 0.5);
+        offsets.append(separator).append(OFFSETS[j]);
         nexts.append(separator).append(next(j, sample + i));
       }
       sb.append(String.format("%nC.p:::POINT%n"));
@@ -203,6 +218,7 @@ public class SequencesJoinTest {
       sb.append(String.format("items[..].count%n[%s]%n1%n", counts));
       sb.append(String.format("items[..].size%n[%s]%n1%n", sizes));
       sb.append(String.format("items[..].weight%n[%s]%n1%n", weights));
+      sb.append(String.format("items[..].offset%n[%s]%n1%n", offsets));
       sb.append(String.format("items[..].next%n[%s]%n1%n", nexts));
     }
     return sb.toString();
@@ -225,7 +241,7 @@ public class SequencesJoinTest {
         dtraceFile.toPath(), ("decl-version 2.0" + dtrace()).getBytes(StandardCharsets.UTF_8));
     File invFile = new File(tmpFolder.getRoot(), "test.inv.gz");
 
-    captureStdout(
+    Common.captureStdout(
         () ->
             Daikon.mainHelper(
                 new String[] {
@@ -236,7 +252,7 @@ public class SequencesJoinTest {
                   dtraceFile.toString()
                 }));
     PrintInvariants.cleanup();
-    return captureStdout(
+    return Common.captureStdout(
         () ->
             PrintInvariants.mainHelper(
                 new String[] {
@@ -244,42 +260,13 @@ public class SequencesJoinTest {
                 }));
   }
 
-  /** A computation that can throw an exception. */
-  @FunctionalInterface
-  private interface ThrowingRunnable {
-    /**
-     * Runs the computation.
-     *
-     * @throws Exception if the computation throws an exception
-     */
-    void run() throws Exception;
-  }
-
-  /**
-   * Runs {@code computation} and returns the lines that it prints to standard output.
-   *
-   * @param computation a computation
-   * @return the lines that {@code computation} prints to standard output
-   * @throws Exception if {@code computation} throws an exception
-   */
-  private static List<String> captureStdout(ThrowingRunnable computation) throws Exception {
-    PrintStream oldOut = System.out;
-    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-    try (PrintStream newOut = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
-      System.setOut(newOut);
-      computation.run();
-    } finally {
-      System.setOut(oldOut);
-    }
-    return Arrays.asList(bytes.toString(StandardCharsets.UTF_8).split("\\R"));
-  }
-
   /**
    * Daikon joins sequences of strings, integers, and doubles, and it detects that the join of two
    * sequences has no duplicates even when each of the two sequences has duplicates. A join element
    * is not null unless both of its elements are null, and a null element differs from an element
    * whose hash code is 0, such as the empty string. A 0 element of a hashcode[] sequence is null,
-   * but a 0 element of an int[] sequence is not.
+   * but a 0 element of an int[] sequence is not. The codes of -1 and 0 differ, and the codes of
+   * -0.0 and 0.0 are the same.
    */
   @Test
   public void testJoins() throws Exception {
@@ -288,6 +275,9 @@ public class SequencesJoinTest {
     assertTrue(output, lines.contains("join(items[].name,items[].count) contains no duplicates"));
     assertTrue(output, lines.contains("join(items[].count,items[].weight) contains no duplicates"));
     assertTrue(output, lines.contains("join(items[].count,items[].size) contains no duplicates"));
+    assertTrue(output, lines.contains("join(items[].count,items[].offset) elements != null"));
+    assertFalse(
+        output, lines.contains("join(items[].count,items[].offset) contains no duplicates"));
     assertTrue(output, lines.contains("join(items[].count,items[].size) elements != null"));
     assertTrue(output, lines.contains("join(items[].count,items[].next) elements != null"));
     assertFalse(output, lines.contains("join(items[].name,items[].next) elements != null"));
