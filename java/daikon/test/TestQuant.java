@@ -314,6 +314,21 @@ public final class TestQuant {
   }
 
   @Test
+  public void test_eltsHaveLength() {
+    assertTrue(Quant.eltsHaveLength(new String[] {}, 3));
+    assertTrue(Quant.eltsHaveLength(new String[] {"abc"}, 3));
+    assertTrue(Quant.eltsHaveLength(new String[] {"abc", null, "xyz"}, 3));
+    assertTrue(Quant.eltsHaveLength(new String[] {null, null}, 3));
+    assertFalse(Quant.eltsHaveLength(new String[] {"abc", "wxyz"}, 3));
+    assertFalse(Quant.eltsHaveLength(new String[] {""}, 3));
+    assertFalse(Quant.eltsHaveLength(null, 3));
+    // An Object[], as produced by Quant.collectObject for a field projection.
+    assertTrue(Quant.eltsHaveLength(new Object[] {"abc", null, "xyz"}, 3));
+    assertFalse(Quant.eltsHaveLength(new Object[] {"abc", "wxyz"}, 3));
+    assertFalse(Quant.eltsHaveLength(new Object[] {"abc", 123}, 3));
+  }
+
+  @Test
   public void test_memberOf() {
     assertFalse(Quant.memberOf(1, new int[] {}));
     assertTrue(Quant.memberOf(1, new int[] {1}));

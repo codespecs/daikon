@@ -25,6 +25,33 @@ Further documentation can be found in:
 
 Daikon requires Java 21 or later, both to build Daikon and to run it.
 
+Daikon:
+
+* Daikon supports the following new invariants, over strings and sequences of
+  strings; all of them are enabled by default:
+  * IsUrl
+  * FixedLengthString
+  * IsNumeric
+  * IsEmail
+  * IsDateYYYYMMDD
+  * IsDateDDMMYYYY
+  * IsDateMMDDYYYY
+  * IsTimeOfDay
+  * IsTimeOfDayWithSeconds
+  * IsTimeOfDayAMPM
+  * IsTimestampYYYYMMDDThhmmssZ
+  * SequenceFixedLengthString
+  * SequenceStringElementsAreUrl
+  * SequenceStringElementsAreNumeric
+  * SequenceStringElementsAreEmail
+  * SequenceStringElementsAreDateYYYYMMDD
+  * SequenceStringElementsAreDateDDMMYYYY
+  * SequenceStringElementsAreDateMMDDYYYY
+  * SequenceStringElementsAreTimeOfDay
+  * SequenceStringElementsAreTimeOfDayWithSeconds
+  * SequenceStringElementsAreTimeOfDayAMPM
+  * SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ
+
 ## Version 5.9.2 (2026-12-01)
 
 This release can be built with Java 11 but subsequent releases will require Java 21.
@@ -48,28 +75,6 @@ Daikon:
   had an effect only for version 1 files.
 * `--ppt-select-pattern` and `--ppt-omit-pattern` apply consistently to the
   invariants that Daikon prints, including combined exit points.
-* Daikon supports the following new invariants, over strings and sequences of
-  strings; all of them are enabled by default:
-  * IsUrl
-  * IsNumeric
-  * IsEmail
-  * IsDateYYYYMMDD
-  * IsDateDDMMYYYY
-  * IsDateMMDDYYYY
-  * IsTimeOfDay
-  * IsTimeOfDayWithSeconds
-  * IsTimeOfDayAMPM
-  * IsTimestampYYYYMMDDThhmmssZ
-  * SequenceStringElementsAreUrl
-  * SequenceStringElementsAreNumeric
-  * SequenceStringElementsAreEmail
-  * SequenceStringElementsAreDateYYYYMMDD
-  * SequenceStringElementsAreDateDDMMYYYY
-  * SequenceStringElementsAreDateMMDDYYYY
-  * SequenceStringElementsAreTimeOfDay
-  * SequenceStringElementsAreTimeOfDayWithSeconds
-  * SequenceStringElementsAreTimeOfDayAMPM
-  * SequenceStringElementsAreTimestampYYYYMMDDThhmmssZ
 
 Scripts:
 

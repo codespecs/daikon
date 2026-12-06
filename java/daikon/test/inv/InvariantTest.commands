@@ -307,6 +307,14 @@ check: "user@1.2.3.4"; falsified; a is an email address
 check: "user@example.123"; falsified; a is an email address
 end
 
+daikon.inv.unary.string.FixedLengthString
+string
+add: "abc"; no_change; LENGTH(a)==3
+add: "xyz"; no_change; LENGTH(a)==3
+check: "abcd"; falsified; LENGTH(a)==3
+check: ""; falsified; LENGTH(a)==3
+end
+
 daikon.inv.unary.string.dates.IsDateDDMMYYYY
 string
 add: "25/12/2020"; no_change; a is a date in DD/MM/YYYY format (separator: /, -, or .)
@@ -393,6 +401,15 @@ check: "2020-12-25T13:45:30.12Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:M
 check: "+12020-12-25T13:45:30Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "1899-12-31T23:59:59Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
 check: "2051-01-01T00:00:00Z"; falsified; a is a timestamp in YYYY-MM-DDTHH:MM:SS\[.mmm\]Z format
+end
+
+daikon.inv.unary.stringsequence.SequenceFixedLengthString
+string_array
+add: [ "ab" "cd" ]; no_change; All the elements of a[] have LENGTH=2
+add: [ ]; no_change; All the elements of a[] have LENGTH=2
+add: [ "ef" null "gh" ]; no_change; All the elements of a[] have LENGTH=2
+check: [ "ab" "cde" ]; falsified; All the elements of a[] have LENGTH=2
+check: [ "abc" ]; falsified; All the elements of a[] have LENGTH=2
 end
 
 daikon.inv.unary.stringsequence.SequenceStringElementsAreNumeric
