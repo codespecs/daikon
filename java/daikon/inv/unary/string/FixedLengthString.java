@@ -40,7 +40,7 @@ public class FixedLengthString extends SingleStringFormat {
   /**
    * Creates a new FixedLengthString.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private FixedLengthString(PptSlice ppt) {
     super(ppt);
@@ -76,22 +76,13 @@ public class FixedLengthString extends SingleStringFormat {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied FixedLengthString this, OutputFormat format) {
-    switch (format) {
-      case DAIKON:
-        return "LENGTH(" + var().name() + ")==" + length;
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return var().name_using(format) + ".length() == " + length;
-      case CSHARPCONTRACT:
-        return var().csharp_name() + ".Length == " + length;
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      case DAIKON -> "LENGTH(" + var().name() + ")==" + length;
+      case DBCJAVA, JAVA, JML -> var().name_using(format) + ".length() == " + length;
+      case CSHARPCONTRACT -> var().csharp_name() + ".Length == " + length;
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+    };
   }
 
   @Override
@@ -180,29 +171,21 @@ public class FixedLengthString extends SingleStringFormat {
     return null;
   }
 
-  @SideEffectFree
-  @Override
-  public FixedLengthString clone(@GuardSatisfied FixedLengthString this) {
-    FixedLengthString result = (FixedLengthString) super.clone();
-    result.length = length;
-    return result;
-  }
-
   /**
-   * Merge the invariants in invs to form a new invariant. Each must be a FixedLengthString
-   * invariant. This code finds all of the FixedLengthString values from each of the invariants and
-   * returns the merged invariant (if any).
+   * Returns the invariant formed by merging {@code invs}, or null if two of them have different
+   * lengths.
    *
-   * @param invs list of invariants to merge. The invariants must all be of the same type and should
-   *     come from the children of parent_ppt.
-   * @param parent_ppt slice that will contain the new invariant.
+   * @param invs a list of FixedLengthString invariants to merge; they should come from the children
+   *     of parent_ppt
+   * @param parent_ppt the slice that will contain the new invariant
+   * @return the merged invariant, or null if two of {@code invs} have different lengths
    */
   @Override
   public @Nullable Invariant merge(List<Invariant> invs, PptSlice parent_ppt) {
 
     // Create the initial parent invariant from the first child
     FixedLengthString first = (FixedLengthString) invs.get(0);
-    FixedLengthString result = first.clone();
+    FixedLengthString result = (FixedLengthString) first.clone();
     result.ppt = parent_ppt;
 
     // Loop through the rest of the child invariants

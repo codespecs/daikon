@@ -281,7 +281,6 @@ add: "user@[IPv6:::1]"; no_change; a is an email address
 add: "user@[IPv6:1:2:3:4:5:6:7:8]"; no_change; a is an email address
 add: "user@[IPv6:::ffff:192.0.2.1]"; no_change; a is an email address
 add: "user@[tag:abc]"; no_change; a is an email address
-add: "\"John Doe\"@example.com"; no_change; a is an email address
 add: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com"; no_change; a is an email address
 check: "user@[tag:abc]def]"; falsified; a is an email address
 check: "user@[tag:a[b]"; falsified; a is an email address

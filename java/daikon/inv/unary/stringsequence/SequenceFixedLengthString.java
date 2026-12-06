@@ -3,7 +3,6 @@ package daikon.inv.unary.stringsequence;
 import daikon.PptSlice;
 import daikon.VarInfo;
 import daikon.inv.*;
-import daikon.inv.ValueSet.ValueSetStringArray;
 import daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateDDMMYYYY;
 import daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateMMDDYYYY;
 import java.util.List;
@@ -36,9 +35,15 @@ public class SequenceFixedLengthString extends SingleStringSequenceFormat {
   private @MonotonicNonNull Integer elements_length = null;
 
   /**
+   * The number of samples that have had a non-null element. A sample whose array is empty or
+   * contains only null elements is evidence for nothing, so it is not counted.
+   */
+  private int samplesWithNonNullElement = 0;
+
+  /**
    * Creates a new SequenceFixedLengthString.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   protected SequenceFixedLengthString(PptSlice ppt) {
     super(ppt);
@@ -77,43 +82,31 @@ public class SequenceFixedLengthString extends SingleStringSequenceFormat {
 
   @Override
   public String repr(@GuardSatisfied SequenceFixedLengthString this) {
-    return "SequenceFixedLengthString " + varNames() + ": length=\"" + elements_length;
+    return "SequenceFixedLengthString " + varNames() + ": length=" + elements_length;
   }
 
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied SequenceFixedLengthString this, OutputFormat format) {
-    switch (format) {
-      case DAIKON:
-        return "All the elements of " + var().name() + " have LENGTH=" + elements_length;
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.Quant.eltsHaveLength("
-            + var().name_using(format)
-            + ", "
+    return switch (format) {
+      case DAIKON -> "All the elements of " + var().name() + " have LENGTH=" + elements_length;
+      case DBCJAVA, JAVA, JML ->
+          "daikon.Quant.eltsHaveLength(" + var().name_using(format) + ", " + elements_length + ")";
+      case CSHARPCONTRACT -> {
+        String[] split = var().csharp_array_split();
+        yield "Contract.ForAll("
+            + split[0]
+            + ", x => x"
+            + split[1]
+            + " == null || x"
+            + split[1]
+            + ".Length == "
             + elements_length
             + ")";
-      case CSHARPCONTRACT:
-        {
-          String[] split = var().csharp_array_split();
-          return "Contract.ForAll("
-              + split[0]
-              + ", x => x"
-              + split[1]
-              + " == null || x"
-              + split[1]
-              + ".Length == "
-              + elements_length
-              + ")";
-        }
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+      }
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+    };
   }
 
   /**
@@ -135,9 +128,10 @@ public class SequenceFixedLengthString extends SingleStringSequenceFormat {
   }
 
   /**
-   * Checks the sample without changing the state of this invariant. If no length has yet been
-   * established, the sample is checked for internal consistency: all of its non-null elements must
-   * have the same length.
+   * Returns {@link InvariantStatus#FALSIFIED} if {@code a} has a non-null element whose length
+   * differs from this invariant's length, or, if this invariant has no length yet, if two non-null
+   * elements of {@code a} have different lengths. Otherwise returns {@link
+   * InvariantStatus#NO_CHANGE}. Does not change the state of this invariant.
    */
   @Override
   public InvariantStatus check_modified(@Interned String @Interned [] a, int count) {
@@ -166,33 +160,36 @@ public class SequenceFixedLengthString extends SingleStringSequenceFormat {
   @Override
   public InvariantStatus add_modified(@Interned String @Interned [] a, int count) {
     InvariantStatus status = check_modified(a, count);
-    // Initialize elements_length the first time a non-null element is seen
-    if (status != InvariantStatus.FALSIFIED && elements_length == null) {
-      Integer len = firstNonNullLength(a);
-      if (len != null) {
+    if (status == InvariantStatus.FALSIFIED) {
+      return status;
+    }
+    Integer len = firstNonNullLength(a);
+    if (len != null) {
+      // Initialize elements_length the first time a non-null element is seen
+      if (elements_length == null) {
         elements_length = len;
       }
+      samplesWithNonNullElement += count;
     }
     return status;
   }
 
   @Override
+  public InvariantStatus add_unmodified(@Interned String @Interned [] a, int count) {
+    // An unmodified sample is evidence too, just as FixedLengthString counts it via
+    // ppt.num_samples().  check_modified() does not change the state of this invariant, so
+    // checking the sample again is harmless.
+    return add_modified(a, count);
+  }
+
+  @Override
   protected double computeConfidence() {
-    // If there are no samples over our variables, its unjustified
-    if (ppt.num_samples() == 0) {
+    // This also covers the cases of no samples, of arrays that are always empty, and of an unknown
+    // length.
+    if (samplesWithNonNullElement == 0) {
       return CONFIDENCE_UNJUSTIFIED;
     }
-
-    // If the array never has any elements, its unjustified
-    ValueSetStringArray vs = (ValueSetStringArray) var().get_value_set();
-    if (vs.elem_cnt() == 0) {
-      return CONFIDENCE_UNJUSTIFIED;
-    }
-
-    if (elements_length == null) {
-      return Invariant.CONFIDENCE_UNJUSTIFIED;
-    }
-    return 1 - Math.pow(.1, ppt.num_samples());
+    return 1 - Math.pow(.1, samplesWithNonNullElement);
   }
 
   @Pure
@@ -254,29 +251,21 @@ public class SequenceFixedLengthString extends SingleStringSequenceFormat {
     return null;
   }
 
-  @SuppressWarnings("nullness:monotonic") // assigning @MNN to @MNN should be legal in clone()
-  @SideEffectFree
-  @Override
-  public SequenceFixedLengthString clone(@GuardSatisfied SequenceFixedLengthString this) {
-    SequenceFixedLengthString result = (SequenceFixedLengthString) super.clone();
-    result.elements_length = elements_length;
-    return result;
-  }
-
   /**
-   * Merge the invariants in invs to form a new invariant. Each must be a SequenceFixedLengthString
-   * invariant. This code finds all of the SequenceFixedLengthString values from each of the
-   * invariants and returns the merged invariant (if any).
+   * Returns the invariant formed by merging {@code invs}, or null if two of them have different
+   * lengths. The result's count of samples with a non-null element is the sum of the counts of
+   * {@code invs}.
    *
-   * @param invs list of invariants to merge. The invariants must all be of the same type and should
-   *     come from the children of parent_ppt.
-   * @param parent_ppt slice that will contain the new invariant
+   * @param invs a list of SequenceFixedLengthString invariants to merge; they should come from the
+   *     children of parent_ppt
+   * @param parent_ppt the slice that will contain the new invariant
+   * @return the merged invariant, or null if two of {@code invs} have different lengths
    */
   @Override
   public @Nullable Invariant merge(List<Invariant> invs, PptSlice parent_ppt) {
     // Create the initial parent invariant from the first child
     SequenceFixedLengthString first = (SequenceFixedLengthString) invs.get(0);
-    SequenceFixedLengthString result = first.clone();
+    SequenceFixedLengthString result = (SequenceFixedLengthString) first.clone();
     result.ppt = parent_ppt;
 
     // Loop through the rest of the child invariants
@@ -298,6 +287,7 @@ public class SequenceFixedLengthString extends SingleStringSequenceFormat {
                 + " destroyed SequenceFixedLengthString");
         return null;
       }
+      result.samplesWithNonNullElement += sfls.samplesWithNonNullElement;
     }
     return result;
   }
