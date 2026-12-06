@@ -51,6 +51,7 @@ Daikon:
 * Daikon supports the following new invariants, over strings and sequences of
   strings; all of them are enabled by default:
   * IsUrl
+  * FixedLengthString
   * IsNumeric
   * IsEmail
   * IsDateYYYYMMDD
@@ -60,6 +61,7 @@ Daikon:
   * IsTimeOfDayWithSeconds
   * IsTimeOfDayAMPM
   * IsTimestampYYYYMMDDThhmmssZ
+  * SequenceFixedLengthString
   * SequenceStringElementsAreUrl
   * SequenceStringElementsAreNumeric
   * SequenceStringElementsAreEmail
