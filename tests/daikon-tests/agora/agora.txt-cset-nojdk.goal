@@ -107,6 +107,169 @@ Variable sets for agora.AgoraTest.nullArray([Ljava.lang.String; a) exit
   [1] [String a[..].toString]
   [1] [this]
 
+Variable sets for agora.AgoraTest.dateDDMMYYYY(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.dateDDMMYYYY(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.dateMMDDYYYY(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.dateMMDDYYYY(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.dateYYYYMMDD(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.dateYYYYMMDD(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.timeOfDay(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.timeOfDay(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.timeOfDayWithSeconds(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.timeOfDayWithSeconds(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.timeOfDayAMPM(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.timeOfDayAMPM(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.timestamp(java.lang.String s) enter
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.timestamp(java.lang.String s) exit
+  [1] [Parameter s]
+  [1] [String s.toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.dateDDMMYYYYArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.dateDDMMYYYYArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.dateMMDDYYYYArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.dateMMDDYYYYArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.dateYYYYMMDDArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.dateYYYYMMDDArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.timeOfDayArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.timeOfDayArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.timeOfDayWithSecondsArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.timeOfDayWithSecondsArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.timeOfDayAMPMArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.timeOfDayAMPMArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+
+Variable sets for agora.AgoraTest.timestampArray([Ljava.lang.String; a) enter
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+Variable sets for agora.AgoraTest.timestampArray([Ljava.lang.String; a) exit
+  [1] [Parameter a]
+  [1] [Class of a]
+  [1] [Array a[..]]
+  [1] [String a[..].toString]
+  [1] [this]
+
 Variable sets for agora.AgoraTest.equals(java.lang.Object obj) enter
   [1] [Parameter obj]
   [1] [Class of obj]
