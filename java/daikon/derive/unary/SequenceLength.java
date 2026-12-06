@@ -17,7 +17,6 @@ import daikon.derive.binary.SequenceStringIntersection;
 import daikon.derive.binary.SequenceStringUnion;
 import daikon.derive.binary.SequencesConcat;
 import daikon.derive.binary.SequencesJoin;
-import daikon.derive.binary.SequencesJoinFloat;
 import daikon.derive.binary.SequencesPredicate;
 import daikon.derive.binary.SequencesPredicateFloat;
 import daikon.derive.ternary.SequenceFloatArbitrarySubsequence;
@@ -59,8 +58,7 @@ public final class SequenceLength extends UnaryDerivation {
           || (vi.derived instanceof SequenceFloatArbitrarySubsequence)
           || (vi.derived instanceof SequenceFloatIntersection)
           || (vi.derived instanceof SequenceFloatUnion)
-          || (vi.derived instanceof SequencesPredicateFloat)
-          || (vi.derived instanceof SequencesJoinFloat));
+          || (vi.derived instanceof SequencesPredicateFloat));
 
       if (!( // All of the below give new information when taking a sizeof
       (vi.derived instanceof SequenceStringIntersection)

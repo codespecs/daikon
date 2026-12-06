@@ -14,7 +14,6 @@ The correct way to build the system is to run 'make'.
   #define PRIMITIVE long
   #define CLASSSTRING "NoDuplicates"
   #define SEQUENCESPREDICATE SequencesPredicate
-  #define SEQUENCESJOIN SequencesJoin
   #define SUBSEQUENCE SubSequence
   #define EQUAL(a,b) (a == b)
   #define VALUE_SET ValueSet.ValueSetScalarArray
@@ -24,7 +23,6 @@ The correct way to build the system is to run 'make'.
   #define PRIMITIVE double
   #define CLASSSTRING "NoDuplicatesFloat"
   #define SEQUENCESPREDICATE SequencesPredicate
-  #define SEQUENCESJOIN SequencesJoinFloat
   #define SUBSEQUENCE SubSequenceFloat
   #define EQUAL(a,b) Global.fuzzy.eq(a, b)
   #define VALUE_SET ValueSet.ValueSetFloatArray
@@ -36,7 +34,6 @@ package daikon.inv.unary.sequence;
 
 import daikon.*;
 import daikon.Quantify.QuantFlags;
-import daikon.derive.binary.SEQUENCESJOIN;
 import daikon.derive.binary.SEQUENCESPREDICATE;
 import daikon.inv.*;
 import daikon.inv.binary.twoSequence.*;
