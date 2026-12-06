@@ -75,6 +75,7 @@ Daikon:
   had an effect only for version 1 files.
 * `--ppt-select-pattern` and `--ppt-omit-pattern` apply consistently to the
   invariants that Daikon prints, including combined exit points.
+
 Scripts:
 
 * `dtrace-diff.pl`: its .decls file argument is now optional; it is needed
