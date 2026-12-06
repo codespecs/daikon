@@ -3,12 +3,33 @@ annotation @Nullable:
 annotation @NonNull:
 
 package agora:
-class AgoraTest : // 151/- obj/class samples
+class AgoraTest : // 363/- obj/class samples
   method main([Ljava/lang/String;)V : // 1 samples
     return:
     parameter #0 :  // args
   method <init>()V : // 1 samples
     return:
+  method dateDDMMYYYY(Ljava/lang/String;)V : // 8 samples
+    return:
+    parameter #0 :  // s
+  method dateDDMMYYYYArray([Ljava/lang/String;)V : // 6 samples
+    return:
+    parameter #0 :  // a
+  method dateMMDDYYYY(Ljava/lang/String;)V : // 8 samples
+    return:
+    parameter #0 :  // s
+  method dateMMDDYYYYArray([Ljava/lang/String;)V : // 6 samples
+    return:
+    parameter #0 :  // a
+  method dateYYYYMMDD(Ljava/lang/String;)V : // 8 samples
+    return:
+    parameter #0 :  // s
+  method dateYYYYMMDDArray([Ljava/lang/String;)V : // 6 samples
+    return:
+    parameter #0 :  // a
+  method dateYYYYMMDDOutOfRange(Ljava/lang/String;)V : // 8 samples
+    return:
+    parameter #0 :  // s
   method emailParameter(Ljava/lang/String;)V : // 8 samples
     return:
     parameter #0 :  // s
@@ -33,6 +54,30 @@ class AgoraTest : // 151/- obj/class samples
   method stringParameter2(Ljava/lang/String;)V : // 9 samples
     return:
     parameter #0 :  // s
+  method timeOfDay(Ljava/lang/String;)V : // 8 samples
+    return:
+    parameter #0 :  // s
+  method timeOfDayAMPM(Ljava/lang/String;)V : // 8 samples
+    return:
+    parameter #0 :  // s
+  method timeOfDayAMPMArray([Ljava/lang/String;)V : // 6 samples
+    return:
+    parameter #0 :  // a
+  method timeOfDayArray([Ljava/lang/String;)V : // 6 samples
+    return:
+    parameter #0 :  // a
+  method timeOfDayWithSeconds(Ljava/lang/String;)V : // 8 samples
+    return:
+    parameter #0 :  // s
+  method timeOfDayWithSecondsArray([Ljava/lang/String;)V : // 6 samples
+    return:
+    parameter #0 :  // a
+  method timestamp(Ljava/lang/String;)V : // 8 samples
+    return:
+    parameter #0 :  // s
+  method timestampArray([Ljava/lang/String;)V : // 6 samples
+    return:
+    parameter #0 :  // a
   method urlParameter(Ljava/lang/String;)V : // 8 samples
     return:
     parameter #0 :  // s
