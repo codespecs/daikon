@@ -489,15 +489,12 @@ public class NISuppressor {
   /** Returns the variable index that corresponds to index. */
   private int translate_index(int index) {
 
-    if (index == 0) {
-      return v1_index;
-    } else if (index == 1) {
-      return v2_index;
-    } else if (index == 2) {
-      return v3_index;
-    } else {
-      return index;
-    }
+    return switch (index) {
+      case 0 -> v1_index;
+      case 1 -> v2_index;
+      case 2 -> v3_index;
+      default -> index;
+    };
   }
 
   /** Returns the invariant class of this suppressor. */

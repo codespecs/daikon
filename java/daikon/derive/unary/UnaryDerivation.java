@@ -64,12 +64,10 @@ public abstract class UnaryDerivation extends Derivation {
   @Pure
   @Override
   public VarInfo getBase(int i) {
-    switch (i) {
-      case 0:
-        return base;
-      default:
-        throw new Error("bad base: " + i);
-    }
+    return switch (i) {
+      case 0 -> base;
+      default -> throw new Error("bad base: " + i);
+    };
   }
 
   @Pure

@@ -4,7 +4,6 @@ import daikon.Daikon;
 import daikon.PrintInvariants;
 import daikon.VarInfo;
 import daikon.inv.GuardingImplication;
-import daikon.inv.Implication;
 import daikon.inv.Invariant;
 import daikon.inv.OutputFormat;
 import java.util.ArrayList;
@@ -163,8 +162,8 @@ public class InvariantFilters {
       invariant.log(df, "filtering");
     }
 
-    if (invariant instanceof GuardingImplication) {
-      invariant = ((Implication) invariant).right;
+    if (invariant instanceof GuardingImplication gi) {
+      invariant = gi.right;
     }
 
     // Do variable filters first since they eliminate more invariants.

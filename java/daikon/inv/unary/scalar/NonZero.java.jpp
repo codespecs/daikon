@@ -154,17 +154,11 @@ public class NONZERO extends SINGLESCALAR {
       #endif
     }
 
-    if ((format == OutputFormat.DAIKON)
-        || (format == OutputFormat.ESCJAVA)
-        || (format == OutputFormat.CSHARPCONTRACT)) {
-      return name + " != " + zero(format);
-    }
-
-    if (format == OutputFormat.SIMPLIFY) {
-      return "(NEQ " + var().simplifyFixup(name) + " " + zero(format) + ")";
-    }
-
-    return format_unimplemented(format);
+    return switch (format) {
+      case DAIKON, ESCJAVA, CSHARPCONTRACT -> name + " != " + zero(format);
+      case SIMPLIFY -> "(NEQ " + var().simplifyFixup(name) + " " + zero(format) + ")";
+      default -> format_unimplemented(format);
+    };
   }
 
   @Override
@@ -330,8 +324,7 @@ public class NONZERO extends SINGLESCALAR {
     }
 
     if ((var.derived != null)
-        && (var.derived instanceof SEQUENCEINITIAL)) {
-      SEQUENCEINITIAL si = (SEQUENCEINITIAL) var.derived;
+        && (var.derived instanceof SEQUENCEINITIAL si)) {
       if (si.index == 0) {
 
         // For each sequence variable, if var is an obvious member, and

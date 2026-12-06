@@ -1,43 +1,41 @@
 package daikon.inv.unary.string.dates;
 
-import static daikon.inv.unary.string.dates.DateRegexes.*;
-
 import daikon.PptSlice;
+import daikon.Quant;
 import daikon.inv.Invariant;
-import daikon.inv.InvariantStatus;
 import daikon.inv.OutputFormat;
-import daikon.inv.unary.string.SingleString;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import daikon.inv.unary.string.SingleStringMatches;
+import java.time.format.DateTimeFormatter;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.nullness.qual.EnsuresNonNullIf;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import typequals.prototype.qual.Prototype;
 
 /**
- * Indicates that the value of a string variable is always a date following the format DD/MM/YYYY,
- * DD-MM-YYYY, or DD.MM.YYYY. Prints as {@code x is a Date. Format: DD/MM/YYYY}.
+ * Indicates that the value of a string variable is always a date in the format DD/MM/YYYY,
+ * DD-MM-YYYY, or DD.MM.YYYY. Prints as {@code x is a date in DD/MM/YYYY format (separator: /, -, or
+ * .)}.
+ *
+ * <p>The date must exist (for example, it is not February 30), and its year must be from 1900 to
+ * 2050.
  */
-public class IsDateDDMMYYYY extends SingleString {
+public class IsDateDDMMYYYY extends SingleStringMatches {
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
 
   // Variables starting with dkconfig_ should only be set via the
   // daikon.config.Configuration interface.
   /** Boolean. True iff IsDateDDMMYYYY invariants should be considered. */
-  public static boolean dkconfig_enabled = true;
+  public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
-  /**
-   * This regex matches a date in DD/MM/YYYY format (Year min: 1900, Year max: 2050). For example:
-   * "01/12/1900", "25.01.2019", "30-10-2050".
-   */
-  public static final Pattern PATTERN =
-      Pattern.compile(
-          ("^" + DAY_OF_MONTH + "/" + MONTH_NUMBER + "/" + YYYY2050 + "$")
-              + "|"
-              + ("^" + DAY_OF_MONTH + "-" + MONTH_NUMBER + "-" + YYYY2050 + "$")
-              + "|"
-              + ("^" + DAY_OF_MONTH + "[.]" + MONTH_NUMBER + "[.]" + YYYY2050 + "$"));
+  /** The formats of a date, such as "25/01/2019", "25-01-2019", and "25.01.2019". */
+  private static final DateTimeFormatter[] FORMATS = {
+    DateFormats.strictDate("dd/MM/uuuu"),
+    DateFormats.strictDate("dd-MM-uuuu"),
+    DateFormats.strictDate("dd.MM.uuuu")
+  };
 
   //
   // Required methods
@@ -46,7 +44,7 @@ public class IsDateDDMMYYYY extends SingleString {
   /**
    * Creates a new IsDateDDMMYYYY.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private IsDateDDMMYYYY(PptSlice ppt) {
     super(ppt);
@@ -79,36 +77,48 @@ public class IsDateDDMMYYYY extends SingleString {
     return new IsDateDDMMYYYY(slice);
   }
 
+  @Override
+  protected boolean matches(String v) {
+    return isValid(v);
+  }
+
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsDateDDMMYYYY this, OutputFormat format) {
-    return var().name() + " is a Date. Format: DD/MM/YYYY";
+    return switch (format) {
+      // C# could use DateTime.TryParseExact; this is not yet done.
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON -> var().name() + " is a date in DD/MM/YYYY format (separator: /, -, or .)";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.dates.IsDateDDMMYYYY.isValid(" + var().name_using(format) + ")";
+    };
   }
 
-  @Override
-  public InvariantStatus check_modified(String v, int count) {
-    Matcher matcher = PATTERN.matcher(v);
-
-    if (matcher.matches()) {
-      return InvariantStatus.NO_CHANGE;
-    }
-    return InvariantStatus.FALSIFIED;
-  }
-
-  @Override
-  public InvariantStatus add_modified(String v, int count) {
-    return check_modified(v, count);
-  }
-
-  @Override
-  protected double computeConfidence() {
-    return 1 - Math.pow(.1, ppt.num_samples());
-  }
-
+  /**
+   * Returns true if {@code v} is a date in DD/MM/YYYY format, as defined by {@link IsDateDDMMYYYY}.
+   *
+   * @param v a string
+   * @return true if {@code v} is a date in DD/MM/YYYY format
+   */
   @Pure
-  @Override
-  public boolean isSameFormula(Invariant other) {
-    assert other instanceof IsDateDDMMYYYY;
-    return true;
+  public static boolean isValid(String v) {
+    return DateFormats.isDate(v, FORMATS);
+  }
+
+  /**
+   * Returns true if every non-null element of {@code seq} is a date in DD/MM/YYYY format, as
+   * defined by {@link IsDateDDMMYYYY}. Null elements are ignored.
+   *
+   * @param seq a sequence, such as {"25/01/2019", null}; its type is {@code Object[]} so that it
+   *     can be the result of {@link Quant#collectObject(Object, String)}
+   * @return true if {@code seq} is non-null and every non-null element of {@code seq} is a date in
+   *     DD/MM/YYYY format
+   */
+  @EnsuresNonNullIf(result = true, expression = "#1")
+  @Pure
+  public static boolean eltsAreValid(@Nullable Object @Nullable [] seq) {
+    return Quant.eltsSatisfy(seq, IsDateDDMMYYYY::isValid);
   }
 }

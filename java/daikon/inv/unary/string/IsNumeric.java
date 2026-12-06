@@ -17,15 +17,12 @@ import typequals.prototype.qual.Prototype;
  * -1,234.5} or {@code 6.02e23}. Prints as {@code x is numeric}.
  *
  * <p>A string is numeric if {@link BigDecimal#BigDecimal(String)} accepts it, after removal of the
- * commas that separate groups of digits in its integer part. That is, a number has an optional
- * sign, an integer part, an optional fractional part, and an optional exponent, as in {@code
- * +1.5E-3}. It has at least one digit, before or after the decimal point, as in {@code 5.} and
- * {@code .5}, and it can have leading zeros, as in {@code 007}. If its integer part contains a
- * comma, then the commas must separate the integer part into groups of three digits, except that
- * the first group can have one or two digits, as in {@code 1,234,567}. A digit is any character for
- * which {@link Character#isDigit(char)} is true. The following strings are not numeric: {@code
- * NaN}, {@code Infinity}, {@code 0x1F}, a string that contains whitespace, and a string such as
- * {@code 1e9999999999} whose exponent is too large for {@code BigDecimal}.
+ * commas that separate groups of digits in its integer part. If its integer part contains a comma,
+ * then the commas must separate the integer part into groups of three digits, except that the first
+ * group can have one or two digits, as in {@code 1,234,567}. A digit is any character for which
+ * {@link Character#isDigit(char)} is true. The following strings are not numeric: {@code NaN},
+ * {@code Infinity}, {@code 0x1F}, a string that contains whitespace, and a string such as {@code
+ * 1e9999999999} whose exponent is too large for {@code BigDecimal}.
  */
 public class IsNumeric extends SingleStringMatches {
   /** UID for serialization. */
@@ -152,21 +149,13 @@ public class IsNumeric extends SingleStringMatches {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied IsNumeric this, OutputFormat format) {
-    switch (format) {
-      case CSHARPCONTRACT:
-        return format_unimplemented(format);
-      case ESCJAVA:
-      case SIMPLIFY:
-        // ESC/Java and Simplify cannot reason about string contents.
-        return format_unimplemented(format);
-      case DAIKON:
-        return var().name() + " is numeric";
-      case DBCJAVA:
-      case JAVA:
-      case JML:
-        return "daikon.inv.unary.string.IsNumeric.isNumeric(" + var().name_using(format) + ")";
-      default:
-        throw new Error("non-exhaustive switch: " + format);
-    }
+    return switch (format) {
+      case CSHARPCONTRACT -> format_unimplemented(format);
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+      case DAIKON -> var().name() + " is numeric";
+      case DBCJAVA, JAVA, JML ->
+          "daikon.inv.unary.string.IsNumeric.isNumeric(" + var().name_using(format) + ")";
+    };
   }
 }

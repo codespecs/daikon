@@ -313,25 +313,13 @@ public class DtraceNonceFixer {
     return castNonNull(pptName.getNameWithoutPoint());
   }
 
-  /** A method call whose ENTER sample has been seen, but whose EXIT sample has not. */
-  private static final class Call {
-    /** The program point name, without the part starting at ":::". */
-    final String method;
-
-    /** The nonce of the ENTER sample. */
-    final int nonce;
-
-    /**
-     * Creates a new Call.
-     *
-     * @param method the program point name, without the part starting at ":::"
-     * @param nonce the nonce of the ENTER sample
-     */
-    Call(String method, int nonce) {
-      this.method = method;
-      this.nonce = nonce;
-    }
-  }
+  /**
+   * A method call whose ENTER sample has been seen, but whose EXIT sample has not.
+   *
+   * @param method the program point name, without the part starting at ":::"
+   * @param nonce the nonce of the ENTER sample
+   */
+  private record Call(String method, int nonce) {}
 
   /**
    * The ENTER samples that have not yet been matched by an EXIT sample, and that will not be
@@ -369,14 +357,15 @@ public class DtraceNonceFixer {
       }
       while (true) {
         Call call = stack.pop();
-        Integer count = castNonNull(counts.get(call.method)); // every call in the stack is counted
+        Integer count =
+            castNonNull(counts.get(call.method())); // every call in the stack is counted
         if (count == 1) {
-          counts.remove(call.method);
+          counts.remove(call.method());
         } else {
-          counts.put(call.method, count - 1);
+          counts.put(call.method(), count - 1);
         }
-        if (call.method.equals(method)) {
-          return call.nonce;
+        if (call.method().equals(method)) {
+          return call.nonce();
         }
       }
     }
