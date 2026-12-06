@@ -39,6 +39,7 @@ import org.junit.runners.Suite;
   daikon.test.ProglangTypeTest.class,
   daikon.test.SampleProcessingTest.class,
   daikon.test.SampleTester.class,
+  daikon.test.SequencesJoinTest.class,
   daikon.test.SplitDtraceTest.class,
   daikon.test.split.FileCompilerTest.class,
   daikon.test.split.NullComparisonsSplitterTest.class,
