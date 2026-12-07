@@ -52,17 +52,21 @@ s.toString is printable
 agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::ENTER
 a.getClass().getName() == java.lang.String[].class
 All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+All the elements of a[].toString have LENGTH=10
 size(a[]) one of { 0, 2, 3 }
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::EXIT
 a[] == orig(a[])
 All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+All the elements of a[].toString have LENGTH=10
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::ENTER
+LENGTH(s.toString)==10
 s.toString is printable
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::EXIT
 s.toString == orig(s.toString)
+LENGTH(s.toString)==10
 s.toString is printable
 ===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::ENTER
