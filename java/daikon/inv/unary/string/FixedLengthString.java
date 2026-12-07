@@ -5,12 +5,8 @@ import daikon.VarInfo;
 import daikon.inv.*;
 import daikon.inv.unary.string.dates.IsDateDDMMYYYY;
 import daikon.inv.unary.string.dates.IsDateMMDDYYYY;
-import daikon.inv.unary.string.dates.IsDateYYYYMMDD;
-import daikon.suppress.NISuppressee;
-import daikon.suppress.NISuppression;
-import daikon.suppress.NISuppressionSet;
-import daikon.suppress.NISuppressor;
 import java.util.List;
+import java.util.Objects;
 import org.checkerframework.checker.interning.qual.Interned;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -23,7 +19,7 @@ import typequals.prototype.qual.Prototype;
  * Indicates that the value of a string variable always has a fixed length n. Prints as {@code
  * LENGTH(x)==n}.
  */
-public class FixedLengthString extends SingleString {
+public class FixedLengthString extends SingleStringFormat {
 
   /** UID for serialization. */
   static final long serialVersionUID = 20230704L;
@@ -31,7 +27,7 @@ public class FixedLengthString extends SingleString {
   // Variables starting with dkconfig_ should only be set via the
   // daikon.config.Configuration interface.
   /** Boolean. True iff FixedLengthString invariants should be considered. */
-  public static boolean dkconfig_enabled = true;
+  public static boolean dkconfig_enabled = Invariant.invariantEnabledDefault;
 
   /** Numerical variable specifying the string length */
   @Unused(when = Prototype.class)
@@ -44,7 +40,7 @@ public class FixedLengthString extends SingleString {
   /**
    * Creates a new FixedLengthString.
    *
-   * @param ppt the slice with the variable of interest
+   * @param ppt a slice with the variable of interest
    */
   private FixedLengthString(PptSlice ppt) {
     super(ppt);
@@ -80,19 +76,29 @@ public class FixedLengthString extends SingleString {
   @SideEffectFree
   @Override
   public String format_using(@GuardSatisfied FixedLengthString this, OutputFormat format) {
-    return "LENGTH(" + var().name() + ")==" + length;
+    return switch (format) {
+      case DAIKON -> "LENGTH(" + var().name() + ")==" + length;
+      case DBCJAVA, JAVA, JML -> var().name_using(format) + ".length() == " + length;
+      case CSHARPCONTRACT -> var().csharp_name() + ".Length == " + length;
+      // ESC/Java and Simplify cannot reason about string contents.
+      case ESCJAVA, SIMPLIFY -> format_unimplemented(format);
+    };
   }
 
   @Override
   public InvariantStatus add_modified(@Interned String a, int count) {
+    // Initialize the length the first time
+    if (length == null) {
+      length = a.length();
+    }
     return check_modified(a, count);
   }
 
   @Override
   public InvariantStatus check_modified(@Interned String v, int count) {
-    // Initialize the length the first time
+    // This method must not change the state of the invariant.
     if (length == null) {
-      length = v.length();
+      return InvariantStatus.NO_CHANGE;
     }
 
     if (v.length() == length) {
@@ -113,40 +119,31 @@ public class FixedLengthString extends SingleString {
     assert other instanceof FixedLengthString;
 
     FixedLengthString o = (FixedLengthString) other;
-    if (o.length != null && !o.length.equals(length)) {
-      return false;
-    }
+    // An unknown length (null) is the same formula only as another unknown length.
+    return Objects.equals(length, o.length);
+  }
 
+  /**
+   * Returns true, because {@link #merge} combines invariants whose lengths differ only in that some
+   * are unknown (null).
+   */
+  @Pure
+  @Override
+  public boolean mergeFormulasOk(@Prototype FixedLengthString this) {
     return true;
   }
 
-  /** NI suppressions, initialized in get_ni_suppressions(). */
-  private static @Nullable NISuppressionSet suppressions = null;
+  // This invariant does not use NI suppression.  NI suppression would create the invariant when its
+  // suppressor is falsified, and the new invariant would see only the falsifying sample, not the
+  // earlier samples whose lengths might differ.  Instead, isObviousDynamically() omits this
+  // invariant when a date invariant that implies it holds.
 
-  @Pure
-  @Override
-  public NISuppressionSet get_ni_suppressions() {
-    if (suppressions == null) {
-
-      NISuppressee suppressee = new NISuppressee(FixedLengthString.class, 1);
-
-      // suppressor definitions (used in suppressions below)
-      NISuppressor isDateMMDDYYYY = new NISuppressor(0, IsDateMMDDYYYY.class);
-      NISuppressor isDateDDMMYYYY = new NISuppressor(0, IsDateDDMMYYYY.class);
-      NISuppressor isDateYYYYMMDD = new NISuppressor(0, IsDateYYYYMMDD.class);
-
-      suppressions =
-          new NISuppressionSet(
-              new NISuppression[] {
-                new NISuppression(isDateMMDDYYYY, suppressee),
-                new NISuppression(isDateDDMMYYYY, suppressee),
-                new NISuppression(isDateYYYYMMDD, suppressee)
-              });
-    }
-    return suppressions;
-  }
-
-  /** FixedLengthString invariant will not be reported if OneOfString is not falsified */
+  /**
+   * In addition to the cases in {@link SingleStringFormat#isObviousDynamically}, a
+   * FixedLengthString invariant is not reported if a fixed-length date invariant (IsDateMMDDYYYY or
+   * IsDateDDMMYYYY) holds. IsDateYYYYMMDD does not imply this invariant, because it permits dates
+   * both with and without separators.
+   */
   @Pure
   @Override
   public @Nullable DiscardInfo isObviousDynamically(VarInfo[] vis) {
@@ -163,40 +160,32 @@ public class FixedLengthString extends SingleString {
     }
 
     for (Invariant inv : ppt_over1.invs) {
-      if (inv instanceof OneOfString) {
+      if (inv instanceof IsDateMMDDYYYY || inv instanceof IsDateDDMMYYYY) {
         return new DiscardInfo(
             this,
             DiscardCode.obvious,
-            "FixedLengthString is obvious if OneOfString is not discarded");
+            "FixedLengthString is implied by " + inv.getClass().getSimpleName());
       }
     }
 
     return null;
   }
 
-  @SideEffectFree
-  @Override
-  public FixedLengthString clone(@GuardSatisfied FixedLengthString this) {
-    FixedLengthString result = (FixedLengthString) super.clone();
-    result.length = length;
-    return result;
-  }
-
   /**
-   * Merge the invariants in invs to form a new invariant. Each must be a FixedLengthString
-   * invariant. This code finds all of the FixedLengthString values from each of the invariants and
-   * returns the merged invariant (if any).
+   * Returns the invariant formed by merging {@code invs}, or null if two of them have different
+   * lengths.
    *
-   * @param invs list of invariants to merge. The invariants must all be of the same type and should
-   *     come from the children of parent_ppt.
-   * @param parent_ppt slice that will contain the new invariant.
+   * @param invs a list of FixedLengthString invariants to merge; they should come from the children
+   *     of parent_ppt
+   * @param parent_ppt the slice that will contain the new invariant
+   * @return the merged invariant, or null if two of {@code invs} have different lengths
    */
   @Override
   public @Nullable Invariant merge(List<Invariant> invs, PptSlice parent_ppt) {
 
     // Create the initial parent invariant from the first child
     FixedLengthString first = (FixedLengthString) invs.get(0);
-    FixedLengthString result = first.clone();
+    FixedLengthString result = (FixedLengthString) first.clone();
     result.ppt = parent_ppt;
 
     // Loop through the rest of the child invariants

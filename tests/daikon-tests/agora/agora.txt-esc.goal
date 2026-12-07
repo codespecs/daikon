@@ -65,20 +65,24 @@ agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::ENTER
     Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
 \typeof(a) == \type(java.lang.String[])
 warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMMDD.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+warning: method daikon.inv.unary.stringsequence.SequenceFixedLengthString.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString have LENGTH=10
 a.length == 0 || a.length == 2 || a.length == 3
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::EXIT
     Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
       Unmodified variables: this a a.getClass().getName() a[] a[].toString size(a[])
 warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMMDD.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+warning: method daikon.inv.unary.stringsequence.SequenceFixedLengthString.format(OutputFormat:ESC/Java) needs to be implemented: All the elements of a[].toString have LENGTH=10
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::ENTER
     Variables: this s s.toString
+warning: method daikon.inv.unary.string.FixedLengthString.format(OutputFormat:ESC/Java) needs to be implemented: LENGTH(s.toString)==10
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::EXIT
     Variables: this s s.toString orig(this) orig(s) orig(s.toString)
       Unmodified variables: this s s.toString
+warning: method daikon.inv.unary.string.FixedLengthString.format(OutputFormat:ESC/Java) needs to be implemented: LENGTH(s.toString)==10
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:ESC/Java) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::ENTER

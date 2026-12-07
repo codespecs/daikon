@@ -52,17 +52,21 @@ warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simp
 agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::ENTER
 (EQ (typeof |a|) |T_java.lang.String[]|)
 warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMMDD.format(OutputFormat:Simplify) needs to be implemented: All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+warning: method daikon.inv.unary.stringsequence.SequenceFixedLengthString.format(OutputFormat:Simplify) needs to be implemented: All the elements of a[].toString have LENGTH=10
 (OR (EQ (arrayLength |a|) 0) (EQ (arrayLength |a|) 2) (EQ (arrayLength |a|) 3))
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::EXIT
 (FORALL (|i| |j|) (IMPLIES (AND (<= 0 |i|) (<= |i| (- (arrayLength |a|) 1)) (<= 0 |j|) (<= |j| (- (arrayLength |__orig__a|) 1)) (EQ |i| |j|)) (EQ (select (select elems |a|) |i|) (select (select elems |__orig__a|) |j|))))
 warning: method daikon.inv.unary.stringsequence.dates.SequenceStringElementsAreDateYYYYMMDD.format(OutputFormat:Simplify) needs to be implemented: All the elements of a[].toString are dates in YYYY-MM-DD format (separator: -, /, ., or none)
+warning: method daikon.inv.unary.stringsequence.SequenceFixedLengthString.format(OutputFormat:Simplify) needs to be implemented: All the elements of a[].toString have LENGTH=10
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::ENTER
+warning: method daikon.inv.unary.string.FixedLengthString.format(OutputFormat:Simplify) needs to be implemented: LENGTH(s.toString)==10
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::EXIT
 (EQ (select |toString| |s|) (select |toString| |__orig__s|))
+warning: method daikon.inv.unary.string.FixedLengthString.format(OutputFormat:Simplify) needs to be implemented: LENGTH(s.toString)==10
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:Simplify) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::ENTER
