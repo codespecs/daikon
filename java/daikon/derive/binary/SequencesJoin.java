@@ -166,15 +166,14 @@ public final class SequencesJoin extends BinaryDerivation {
    * @return a 32-bit hash of {@code element}
    */
   private static int elementHash(Object element) {
-    if (element instanceof Long) {
-      long value = (Long) element;
+    if (element instanceof Long boxedLong) {
+      long value = boxedLong;
       // Long.hashCode(value) would be the same for -1 and 0, for -2 and 1, and so on.
       return (value == (int) value) ? (int) value : Long.hashCode(value);
     }
-    if (element instanceof Double) {
-      double value = (Double) element;
+    if (element instanceof Double boxedDouble) {
       // Adding 0.0 converts -0.0 to 0.0 and leaves every other value unchanged.
-      return Double.hashCode(value + 0.0);
+      return Double.hashCode(boxedDouble + 0.0);
     }
     return element.hashCode();
   }
