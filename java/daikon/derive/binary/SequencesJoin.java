@@ -6,6 +6,7 @@ import java.lang.reflect.Array;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.checkerframework.checker.lock.qual.GuardSatisfied;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 import org.plumelib.util.Intern;
@@ -16,6 +17,11 @@ import org.plumelib.util.Intern;
  * sequences and generate a hashcode of the join value. This allows us to detect uniqueness and
  * equality style invariants across the data structure rather than just one slice of it. Works for
  * number and string arrays.
+ *
+ * <p>Each join element holds a 32-bit code for each of its two elements, so two distinct elements
+ * can have the same code, as the strings "Aa" and "BB" do. Then two distinct pairs can produce
+ * equal join elements, and Daikon can fail to report an invariant, such as that the join contains
+ * no duplicates.
  */
 public final class SequencesJoin extends BinaryDerivation {
   static final long serialVersionUID = 20020122L;
@@ -67,18 +73,17 @@ public final class SequencesJoin extends BinaryDerivation {
 
     long[] result = new long[length1];
 
+    // In a hashcode[] value, a null reference is stored as 0, which is indistinguishable from a
+    // numeric 0.  Whether a 0 element is null therefore depends on the file rep type of the base.
+    boolean isHashcode1 = var1().file_rep_type.baseIsHashcode();
+    boolean isHashcode2 = var2().file_rep_type.baseIsHashcode();
+
     for (int i = 0; i < length1; i++) {
-      // Array.get boxes a primitive element, as in a long[], into a wrapper such as a Long.
-      Object e1 = (val1 == null) ? null : Array.get(val1, i);
-      Object e2 = (val2 == null) ? null : Array.get(val2, i);
-      if (e1 == null) {
-        e1 = Long.valueOf(0);
-      }
-      if (e2 == null) {
-        e2 = Long.valueOf(0);
-      }
-      // Loses top 8 bits, but we're just mixing two hashCodes.
-      result[i] = ((long) e1.hashCode() << 8L) + e2.hashCode();
+      Object e1 = element(val1, i, isHashcode1);
+      Object e2 = element(val2, i, isHashcode2);
+      // The high 32 bits hold the code of e1, and the low 32 bits hold the code of e2.  Daikon
+      // reads a hashcode of 0 as null, and a join element is 0 only if both elements are null.
+      result[i] = ((long) elementCode(e1) << 32) | (elementCode(e2) & 0xFFFFFFFFL);
     }
 
     int mod = ValueTuple.UNMODIFIED;
@@ -108,6 +113,71 @@ public final class SequencesJoin extends BinaryDerivation {
     return new ValueAndModified(Intern.intern(result), mod);
   }
 
+  /**
+   * Returns element {@code i} of {@code array}, or null if the element represents a null reference.
+   *
+   * @param array null, or an array such as a long[], a double[], or a String[]
+   * @param i an index into {@code array}
+   * @param isHashcode true if {@code array} is the value of a hashcode[] variable, in which a null
+   *     reference is stored as 0
+   * @return element {@code i} of {@code array}, boxed if it is primitive, or null if it represents
+   *     a null reference
+   */
+  private static @Nullable Object element(@Nullable Object array, int i, boolean isHashcode) {
+    if (array == null) {
+      return null;
+    }
+    if (isHashcode && ((long[]) array)[i] == 0) {
+      return null;
+    }
+    // Array.get boxes a primitive element, as in a long[], into a wrapper such as a Long.
+    return Array.get(array, i);
+  }
+
+  /**
+   * An arbitrary constant that {@link #elementCode} combines with the hash code of each non-null
+   * element. Common values such as 0, 0.0, and "" have hash code 0, which is the code of null; the
+   * constant makes their codes differ from the code of null.
+   */
+  private static final int HASH_MASK = 0x9E3779B9;
+
+  /**
+   * Returns a 32-bit code for {@code element}, an element of a sequence. The code is 0 if {@code
+   * element} is null, and otherwise it is the {@link #elementHash} of {@code element}, XORed with
+   * {@link #HASH_MASK}, or 1 if that would be 0. Thus the code of a non-null element is never 0.
+   * Two distinct elements can have the same code.
+   *
+   * @param element an element of a sequence, such as a Long, a Double, or a String, or null
+   * @return a 32-bit code for {@code element}, which is 0 iff {@code element} is null
+   */
+  private static int elementCode(@Nullable Object element) {
+    if (element == null) {
+      return 0;
+    }
+    int code = elementHash(element) ^ HASH_MASK;
+    return (code == 0) ? 1 : code;
+  }
+
+  /**
+   * Returns a 32-bit hash of {@code element}. Distinct Longs in the range of an int have distinct
+   * hashes, and the Doubles 0.0 and -0.0 have the same hash, because {@code 0.0 == -0.0}.
+   *
+   * @param element an element of a sequence, such as a Long, a Double, or a String
+   * @return a 32-bit hash of {@code element}
+   */
+  private static int elementHash(Object element) {
+    if (element instanceof Long boxedLong) {
+      long value = boxedLong;
+      // Long.hashCode(value) would be the same for -1 and 0, for -2 and 1, and so on.
+      return (value == (int) value) ? (int) value : Long.hashCode(value);
+    }
+    if (element instanceof Double boxedDouble) {
+      // Adding 0.0 converts -0.0 to 0.0 and leaves every other value unchanged.
+      return Double.hashCode(boxedDouble + 0.0);
+    }
+    return element.hashCode();
+  }
+
   @Override
   protected VarInfo makeVarInfo() {
     VarInfo var1 = var1();
@@ -122,7 +192,7 @@ public final class SequencesJoin extends BinaryDerivation {
       debug.fine("New decl type is " + vi.type.toString());
     }
     vi.file_rep_type = ProglangType.HASHCODE_ARRAY;
-    // make_function copied the rep type of var1, which might be an array of strings or doubles.
+    // make_function copied the rep type of var1, which might differ from the type of the result.
     vi.rep_type = vi.file_rep_type.fileTypeToRepType();
 
     // Generate a new comparability based on base comparabilities' indices
