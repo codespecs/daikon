@@ -65,20 +65,24 @@ agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::ENTER
     Variables: this a a.getClass().getName() a[] a[].toString size(a[]) size(a[])-1
 a.getClass().getName() == java.lang.String[].class.getName()
 daikon.inv.unary.string.dates.IsDateYYYYMMDD.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.eltsHaveLength(daikon.Quant.collectObject(a, "toString()"), 10)
 daikon.Quant.size(a) == 0 || daikon.Quant.size(a) == 2 || daikon.Quant.size(a) == 3
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDArray(java.lang.String[]):::EXIT
     Variables: this a a.getClass().getName() a[] a[].toString orig(this) orig(a) orig(a.getClass().getName()) orig(a[]) orig(a[].toString) size(a[]) size(a[])-1 orig(size(a[])) orig(size(a[]))-1
 daikon.Quant.pairwiseEqual(a, \old(a))
 daikon.inv.unary.string.dates.IsDateYYYYMMDD.eltsAreValid(daikon.Quant.collectObject(a, "toString()"))
+daikon.Quant.eltsHaveLength(daikon.Quant.collectObject(a, "toString()"), 10)
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::ENTER
     Variables: this s s.toString
+s.toString().length() == 10
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.dateYYYYMMDDOutOfRange(java.lang.String):::EXIT
     Variables: this s s.toString orig(this) orig(s) orig(s.toString)
 s.toString().equals(\old(s.toString()))
+s.toString().length() == 10
 warning: method daikon.inv.unary.string.PrintableString.format(OutputFormat:JML) needs to be implemented: s.toString is printable
 ===========================================================================
 agora.AgoraTest.emailParameter(java.lang.String):::ENTER
