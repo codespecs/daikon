@@ -85,6 +85,10 @@ endif
 ifeq ($(OS_ID),Rocky)
 # All versions of Rocky will use goal-Rocky if it exists
 # otherwise the default goal file
+ifeq ($(OS_REL),9.9)
+       GOAL := goal-Rocky9
+endif
+
 endif
 
 ifeq ($(OS_ID),Ubuntu)
