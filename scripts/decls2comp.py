@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#! /usr/bin/env python3
 
 """Converts a .decls file to a file organized by variable comparability sets at each program point.
 
