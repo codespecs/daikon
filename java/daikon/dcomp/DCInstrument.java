@@ -3801,10 +3801,11 @@ public class DCInstrument extends InstructionListUtils {
   @RequiresNonNull("tagFrameLocal")
   InstructionList return_tag(MethodGen mgen, Instruction inst) {
     Type type = mgen.getReturnType();
+    int tagFrameIndex = tagFrameLocal.getIndex();
     InstructionList il = new InstructionList();
 
     // Push the tag frame
-    il.append(InstructionFactory.createLoad(CD_Object_array, tagFrameLocal.getIndex()));
+    il.append(InstructionFactory.createLoad(CD_Object_array, tagFrameIndex));
 
     if ((type instanceof BasicType) && (type != CD_void)) {
       il.append(dcr_call("normal_exit_primitive", CD_void, new Type[] {CD_Object_array}));
