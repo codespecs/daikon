@@ -130,7 +130,7 @@ public class SplitterObject implements Comparable<SplitterObject> {
               dbcFormat,
               csharpFormat,
               dummyDesired);
-      splitter.makeDummyInvariantFactory(dummy);
+      newSplitter.makeDummyInvariantFactory(dummy);
       errorMessage = "Splitter exists " + this.toString();
       exists = true;
     } else {
