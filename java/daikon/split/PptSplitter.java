@@ -77,7 +77,7 @@ public class PptSplitter implements Serializable {
   public static final Logger debug = Logger.getLogger("daikon.split.PptSplitter");
 
   /** PptTopLevel that contains this split. */
-  private PptTopLevel parent;
+  private final PptTopLevel parent;
 
   /**
    * Splitter that chooses which PptConditional a sample is applied to. May be null if no

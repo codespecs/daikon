@@ -3,6 +3,7 @@ package daikon.inv;
 import daikon.Global;
 import daikon.VarInfo;
 import org.checkerframework.checker.signature.qual.ClassGetName;
+import org.checkerframework.dataflow.qual.Pure;
 import org.checkerframework.dataflow.qual.SideEffectFree;
 
 /**
@@ -67,6 +68,7 @@ public final class DiscardInfo {
     return this.discardString;
   }
 
+  @Pure
   public @ClassGetName String className() {
     return this.inv.getClass().getName();
   }
